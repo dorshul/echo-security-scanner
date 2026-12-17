@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql, type Kysely } from 'kysely';
 import pino from 'pino';
 import type { Database } from '../../src/db/database.js';
+import { claimNextJob } from '../../src/scanner/queue.js';
 import { ScanError } from '../../src/scanner/errors.js';
 import { syncImages } from '../../src/scanner/image-sync.js';
 import type { ScanOutcome } from '../../src/scanner/persist.js';
@@ -268,6 +269,86 @@ describe('ScanWorker', () => {
     const all = await runs();
     expect(all.find((r) => r.status === 'running')).toBeDefined();
     expect(lines.some((l) => l.level === 50)).toBe(true);
+  });
+});
+
+describe('ScanWorker re-claim and shutdown races', () => {
+  it('a reaped job re-claimed by the SAME worker: first result discarded, second owns the row', async () => {
+    await seedJobs(1);
+    const gates = [deferred(), deferred()];
+    const digests = ['sha256:' + 'a'.repeat(64), 'sha256:' + 'b'.repeat(64)];
+    let calls = 0;
+    const { worker, lines } = makeWorker(async () => {
+      const i = calls++;
+      await gates[i]!.promise;
+      return { ...outcome(), digest: digests[i]! };
+    });
+    worker.start();
+    await waitFor(() => calls === 1);
+    const firstOwner = (await runs())[0]?.locked_by;
+    // reaped, immediately claimable again
+    await sql`UPDATE scan_runs SET status='pending', locked_by=NULL, locked_at=NULL, run_after=now()`.execute(
+      db,
+    );
+    await waitFor(() => calls === 2);
+    const owner = (await runs())[0]?.locked_by;
+    expect(owner).toBeTruthy();
+    expect(owner).not.toBe(firstOwner);
+
+    gates[0]!.resolve();
+    await waitFor(() => lines.some((l) => l.msg === 'scan job finished'));
+    expect(lines.find((l) => l.msg === 'scan job finished')).toMatchObject({
+      status: 'not_applied',
+    });
+    let row = (await runs())[0]!;
+    expect(row.status).toBe('running');
+    expect(row.locked_by).toBe(owner);
+    expect(row.image_digest).toBeNull();
+
+    gates[1]!.resolve();
+    await waitFor(async () => (await runs())[0]?.status === 'succeeded');
+    await worker.stop(5_000);
+    row = (await runs())[0]!;
+    expect(row.image_digest).toBe(digests[1]);
+  });
+
+  it('stop() is prompt even with a long poll interval', async () => {
+    const { worker } = makeWorker(async () => outcome(), { pollIntervalMs: 60_000 });
+    worker.start();
+    await new Promise((r) => setTimeout(r, 100));
+    const started = Date.now();
+    await worker.stop(10_000);
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  it('a job claimed after stop() began is released, not started', async () => {
+    await seedJobs(1);
+    const gate = deferred();
+    let claimStarted = false;
+    let scans = 0;
+    const { worker } = makeWorker(
+      async () => {
+        scans++;
+        return outcome();
+      },
+      {
+        claim: async (d, id) => {
+          claimStarted = true;
+          await gate.promise;
+          return claimNextJob(d, id);
+        },
+      },
+    );
+    worker.start();
+    await waitFor(() => claimStarted);
+    const stopping = worker.stop(5_000);
+    gate.resolve();
+    await stopping;
+    expect(scans).toBe(0);
+    const row = (await runs())[0]!;
+    expect(row.status).toBe('pending');
+    expect(row.locked_by).toBeNull();
+    expect(row.attempt).toBe(0);
   });
 });
 

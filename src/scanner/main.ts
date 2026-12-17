@@ -55,8 +55,9 @@ async function main(): Promise<void> {
     logger,
     signal: startup.signal,
   });
+  // Shutdown began during the wait: never start the worker or timers after it.
+  if (shuttingDown) return;
   if (!ready) {
-    if (shuttingDown) return;
     logger.fatal(
       { url: config.trivyServerUrl },
       'trivy server did not become healthy within 10 minutes',

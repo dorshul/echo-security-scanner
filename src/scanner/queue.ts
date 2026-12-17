@@ -87,13 +87,36 @@ export async function heartbeat(
 }
 
 /**
+ * Gives back a job that was claimed but never started (shutdown began while the claim query was in
+ * flight). Ownership-guarded. `attempt` is decremented because the claim incremented it but no
+ * scan ran: without this, repeated restarts would burn attempts without ever trying the image.
+ */
+export async function releaseClaim(db: Kysely<Database>, job: ScanJob): Promise<boolean> {
+  const result = await db
+    .updateTable('scan_runs')
+    .set({
+      status: 'pending',
+      locked_by: null,
+      locked_at: null,
+      heartbeat_at: null,
+      started_at: null,
+      attempt: sql<number>`attempt - 1`,
+    })
+    .where('id', '=', job.id)
+    .where('status', '=', 'running')
+    .where('locked_by', '=', job.workerId)
+    .executeTakeFirst();
+  return Number(result.numUpdatedRows) > 0;
+}
+
+/**
  * Recovers jobs whose worker died. Every update is conditional on `status = 'running' AND
  * heartbeat_at < cutoff`, so a job that heartbeats or finishes concurrently is never clobbered.
  *
- * Clock note: the cutoff and the written timestamps use the caller's `now`, while heartbeat_at is
- * written with DB time. That mixes two clocks, which is safe because staleness is 120s against a
- * 30s heartbeat: only skew approaching ~90s between app host and DB could cause a spurious reap,
- * and a reaped-but-alive worker is still handled by the ownership-guarded writes (spec 6.5).
+ * Clock note: heartbeat_at is written with DB time, so callers must pass DB time as `now`. In
+ * production `runSchedulerTick` reads `SELECT now()` once and passes it here, which removes
+ * app/DB clock skew from the staleness check. (Tests may pass any Date.) Even a spurious reap is
+ * safe: a reaped-but-alive worker is stopped by the ownership-guarded writes (spec 6.5).
  */
 export async function reapStaleJobs(
   db: Kysely<Database>,

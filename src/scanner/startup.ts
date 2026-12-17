@@ -22,12 +22,16 @@ export async function waitForTrivyServer(
   for (;;) {
     if (opts.signal?.aborted) return false;
     try {
-      const res = await fetchFn(url, { signal: AbortSignal.timeout(5_000) });
+      const timeout = AbortSignal.timeout(5_000);
+      const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
+      const res = await fetchFn(url, { signal });
       if (res.ok) return true;
       opts.logger.info({ url, status: res.status }, 'waiting for trivy server');
     } catch (err) {
+      if (opts.signal?.aborted) return false;
       opts.logger.info({ url, err: (err as Error).message }, 'waiting for trivy server');
     }
+    if (opts.signal?.aborted) return false;
     if (Date.now() + opts.intervalMs > deadline) return false;
     await new Promise<void>((resolve) => {
       const done = (): void => {
@@ -36,7 +40,7 @@ export async function waitForTrivyServer(
         resolve();
       };
       const t = setTimeout(done, opts.intervalMs);
-      opts.signal?.addEventListener('abort', done);
+      opts.signal?.addEventListener('abort', done, { once: true });
     });
   }
 }

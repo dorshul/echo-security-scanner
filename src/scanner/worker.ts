@@ -4,7 +4,7 @@ import type { Database } from '../db/database.js';
 import { formatImageRef } from '../shared/image-ref.js';
 import { toScanError, type ScanError } from './errors.js';
 import { persistScanFailure, persistScanSuccess, type ScanOutcome } from './persist.js';
-import { claimNextJob, heartbeat, type ScanJob } from './queue.js';
+import { claimNextJob, heartbeat, releaseClaim, type ScanJob } from './queue.js';
 
 export interface ScanWorkerOptions {
   db: Kysely<Database>;
@@ -15,6 +15,8 @@ export interface ScanWorkerOptions {
   backoffMs: number[];
   scan: (job: ScanJob) => Promise<ScanOutcome>;
   logger: Logger;
+  /** Claim function; defaults to `claimNextJob`. Injectable so tests can hold a claim in flight. */
+  claim?: (db: Kysely<Database>, lockOwner: string) => Promise<ScanJob | null>;
   /** Clock for persisted timestamps (defaults to the app clock). */
   now?: () => Date;
 }
@@ -78,7 +80,7 @@ export class ScanWorker {
       try {
         // A unique lock owner per claim: if this job is reaped and re-claimed by this same process,
         // the first run's late result is still refused by the ownership guard.
-        job = await claimNextJob(db, `${workerId}#${++this.claimSeq}`);
+        job = await (this.opts.claim ?? claimNextJob)(db, `${workerId}#${++this.claimSeq}`);
       } catch (err) {
         logger.error({ err }, 'failed to claim a scan job');
       }
@@ -87,12 +89,22 @@ export class ScanWorker {
         await this.sleep(pollIntervalMs);
         continue;
       }
+      if (this.stopping) {
+        // Claimed while stop() was in flight: don't start it, hand it back right away.
+        try {
+          await releaseClaim(db, job);
+        } catch (err) {
+          logger.error({ err, jobId: job.id }, 'failed to release claim on shutdown; reaper will');
+        }
+        break;
+      }
       const p: Promise<void> = this.runJob(job).finally(() => this.inFlight.delete(p));
       this.inFlight.add(p);
     }
   }
 
   private sleep(ms: number): Promise<void> {
+    if (this.stopping) return Promise.resolve();
     return new Promise((resolve) => {
       const done = (): void => {
         clearTimeout(timer);
@@ -149,6 +161,7 @@ export class ScanWorker {
       }
 
       if (outcome) {
+        // App clock: only feeds finished_at/backoff timestamps, never ownership or reaping.
         const res = await persistScanSuccess(db, job, outcome, now());
         const fields = {
           image,
