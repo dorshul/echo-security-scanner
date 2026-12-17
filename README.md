@@ -12,6 +12,31 @@ The original assignment text is in [`docs/ASSIGNMENT.md`](docs/ASSIGNMENT.md).
 - **SBOM** (Software Bill of Materials): the list of packages and versions inside an image. Trivy can write it as a CycloneDX JSON document.
 - **Trivy client/server**: Trivy can run as a long-lived `trivy server` that holds the vulnerability database. A `trivy … --server <url>` client then sends it a package list and gets back the matching vulnerabilities, so the client never downloads the database itself.
 
+## Key decisions
+
+The simplest version of this service is one process with a timer that runs `trivy image` on each image and saves the output. That would be roughly 1,000 lines. This repo has about 3,250 lines of application code. The extra size comes from five decisions. Each one is listed with the simpler option and what it costs.
+
+1. **Check the digest before scanning, and cache the package list (SBOM) by digest.** Docker Hub limits anonymous pulls per IP: its docs say 100 per 6 hours, while the live response headers said 100 per hour. Running `trivy image` on 10 images every 15 minutes uses 40–80 counted pulls an hour, which breaks the documented limit within hours and is borderline even under the hourly one. A digest check is a manifest `HEAD`, which is not counted, so layers are pulled only when an image actually changes. The vulnerability match still runs every 15 minutes against the current database. Simpler option: scan the tag every time. Cost: a registry client and an SBOM table. Evidence: [Two-stage scan](#two-stage-scan).
+2. **Postgres is the database and the job queue.** Jobs are rows in `scan_runs`, claimed with `FOR UPDATE SKIP LOCKED`, with heartbeats and a reaper that recovers jobs from a dead worker. This makes several scanner replicas safe (`--scale scanner=3`, tested with 0 duplicate jobs). **For 10 images, one scanner is enough, and this part is more than the assignment needs.** I built it because "what happens with two instances, or when one crashes mid-scan" is the first question a scheduled worker raises in production. Simpler option: an in-process timer and a `for` loop. Cost: about 600 lines (`queue.ts`, `worker.ts`, and the ownership checks in `persist.ts`).
+3. **Store current findings only, and replace them atomically.** Each successful scan swaps the image's findings in one transaction, so the API never needs "latest scan per image" logic and never shows a half-written image. Simpler option: store every scan's full output. Cost: no per-finding history.
+4. **A failed scan never looks clean.** Errors are classified as permanent or temporary, temporary ones are retried, the last good findings are kept when a scan fails, and the API marks them `stale`. Simpler option: log the error and move on. Cost: an error table in code and a `scan` status block in every response.
+5. **Pin every third-party image by digest.** Trivy itself had a supply-chain compromise in March 2026, and tags can be moved. Cost: digests must be updated by hand on upgrade.
+
+## Where to start reading
+
+About 1,200 lines carry the design. Read them in this order:
+
+| File | Lines | What it does |
+|---|---|---|
+| `src/scanner/scan-image.ts` | 86 | One scan: check the digest, reuse or build the SBOM, match vulnerabilities |
+| `src/scanner/trivy-client.ts` | 200 | Runs the Trivy CLI as a child process and classifies its errors |
+| `src/scanner/persist.ts` | 298 | Saves a result in one transaction, and refuses it if the job was taken away |
+| `src/scanner/queue.ts` | 190 | Claims jobs, heartbeats, and recovers jobs from dead workers |
+| `src/db/migrations/0001_initial.ts` | 126 | The five tables and the indexes that enforce one active job per image |
+| `src/api/routes/images.ts`, `cves.ts` | 299 | The four endpoints |
+
+The rest is supporting code: config, the registry client, the worker loop, the SQL behind each route. Of the roughly 19,000 lines in the repository, about 5,400 are real Trivy reports used as test input (`test/fixtures/`), about 5,200 are `package-lock.json`, and about 4,000 are tests.
+
 ## Quick start
 
 Prerequisites: Docker with Compose v2 (Docker Desktop, OrbStack or Colima). Nothing else is needed on the host. Node 26 is only needed to run the tests or the smoke script.
