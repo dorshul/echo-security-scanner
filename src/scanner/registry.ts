@@ -31,12 +31,15 @@ const DEFAULT_EXPIRES_IN_S = 60; // Docker's documented default when omitted
 const noopLogger = { debug: () => undefined } as unknown as Logger;
 
 /** Map an unexpected HTTP status from the token endpoint or the registry to a ScanError. */
-function statusError(what: string, status: number): ScanError {
+function statusError(what: string, status: number, opts: { notFoundIsImage: boolean }): ScanError {
   const message = `${what} returned HTTP ${status}`;
-  if (status === 404) return new ScanError('IMAGE_NOT_FOUND', message, { transient: false });
+  // auth.docker.io issues a token even for missing repos, so a token 404 is an endpoint/proxy problem.
+  if (status === 404 && opts.notFoundIsImage)
+    return new ScanError('IMAGE_NOT_FOUND', message, { transient: false });
   if (status === 401 || status === 403)
     return new ScanError('UNAUTHORIZED', message, { transient: false });
   if (status === 429) return new ScanError('RATE_LIMITED', message, { transient: true });
+  // Any other non-2xx is transient: retries are bounded by max attempts, and wrongly marking it permanent would be worse.
   return new ScanError('REGISTRY_ERROR', message, { transient: true });
 }
 
@@ -74,7 +77,10 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
     } catch (err) {
       throw networkError('Docker Hub token request', err);
     }
-    if (!res.ok) throw statusError('Docker Hub token request', res.status);
+    if (!res.ok) {
+      await res.body?.cancel();
+      throw statusError('Docker Hub token request', res.status, { notFoundIsImage: false });
+    }
 
     let body: unknown;
     try {
@@ -126,7 +132,13 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
       if (remaining !== null)
         logger.debug({ repo, ratelimitRemaining: remaining }, 'registry rate limit');
 
-      if (!res.ok) throw statusError('Docker Hub manifest request', res.status);
+      if (!res.ok) {
+        await res.body?.cancel();
+        // A rejected bearer token may be stale; force a fresh one on the next attempt.
+        if (res.status === 401) tokenCache.delete(repo);
+        throw statusError('Docker Hub manifest request', res.status, { notFoundIsImage: true });
+      }
+      await res.body?.cancel();
       const digest = res.headers.get('docker-content-digest');
       if (!digest) {
         throw new ScanError(

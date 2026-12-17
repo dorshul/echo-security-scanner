@@ -186,6 +186,22 @@ describe('createDockerHubResolver', () => {
       );
     });
 
+    it('evicts the cached token on HEAD 401 so the next call fetches a new one', async () => {
+      const { calls, fetchFn } = fake({ headStatus: 401 });
+      const r = createDockerHubResolver({ fetchFn, now: () => 0 });
+      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+      expect(tokenCalls(calls)).toHaveLength(2);
+    });
+
+    it('keeps the cached token on HEAD 404', async () => {
+      const { calls, fetchFn } = fake({ headStatus: 404 });
+      const r = createDockerHubResolver({ fetchFn, now: () => 0 });
+      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'IMAGE_NOT_FOUND' });
+      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'IMAGE_NOT_FOUND' });
+      expect(tokenCalls(calls)).toHaveLength(1);
+    });
+
     it('maps 200 without a digest header to REGISTRY_ERROR', async () => {
       const { fetchFn } = fake({ headHeaders: {} });
       await expect(createDockerHubResolver({ fetchFn }).resolveDigest(NGINX)).rejects.toMatchObject(
@@ -201,6 +217,8 @@ describe('createDockerHubResolver', () => {
     it.each([
       [401, 'UNAUTHORIZED', false],
       [403, 'UNAUTHORIZED', false],
+      [404, 'REGISTRY_ERROR', true],
+      [400, 'REGISTRY_ERROR', true],
       [429, 'RATE_LIMITED', true],
       [500, 'REGISTRY_ERROR', true],
       [503, 'REGISTRY_ERROR', true],
