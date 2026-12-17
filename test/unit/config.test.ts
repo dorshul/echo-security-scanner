@@ -36,9 +36,9 @@ describe('loadConfig', () => {
       ...required,
       PORT: '8080',
       SCAN_CONCURRENCY: '5',
-      STALE_AFTER_MS: '60000',
+      STALE_AFTER_MS: '90000',
     });
-    expect(c).toMatchObject({ port: 8080, scanConcurrency: 5, staleAfterMs: 60_000 });
+    expect(c).toMatchObject({ port: 8080, scanConcurrency: 5, staleAfterMs: 90_000 });
   });
 
   it('treats empty optional credentials as unset', () => {
@@ -55,6 +55,55 @@ describe('loadConfig', () => {
   it('rejects non-positive numbers and names the variable', () => {
     expect(() => loadConfig({ ...required, SCAN_CONCURRENCY: '0' })).toThrow(/SCAN_CONCURRENCY/);
     expect(() => loadConfig({ ...required, PORT: 'abc' })).toThrow(/PORT/);
+  });
+
+  it('accepts the Docker Hub credentials as a pair', () => {
+    const c = loadConfig({ ...required, DOCKERHUB_USERNAME: 'u', DOCKERHUB_TOKEN: 't' });
+    expect(c).toMatchObject({ dockerhubUsername: 'u', dockerhubToken: 't' });
+  });
+
+  it('rejects only one of DOCKERHUB_USERNAME / DOCKERHUB_TOKEN', () => {
+    expect(() => loadConfig({ ...required, DOCKERHUB_USERNAME: 'u' })).toThrow(ConfigError);
+    expect(() => loadConfig({ ...required, DOCKERHUB_USERNAME: 'u' })).toThrow(
+      /DOCKERHUB_USERNAME and DOCKERHUB_TOKEN must be set together/,
+    );
+    expect(() => loadConfig({ ...required, DOCKERHUB_TOKEN: 't', DOCKERHUB_USERNAME: '' })).toThrow(
+      /DOCKERHUB_USERNAME and DOCKERHUB_TOKEN must be set together/,
+    );
+  });
+
+  it('rejects a PORT above 65535', () => {
+    expect(loadConfig({ ...required, PORT: '65535' }).port).toBe(65535);
+    expect(() => loadConfig({ ...required, PORT: '65536' })).toThrow(/PORT/);
+  });
+
+  it('accepts only pino log levels', () => {
+    for (const level of ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']) {
+      expect(loadConfig({ ...required, LOG_LEVEL: level }).logLevel).toBe(level);
+    }
+    expect(() => loadConfig({ ...required, LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL/);
+  });
+
+  it('requires TRIVY_SERVER_URL to be an http(s) URL', () => {
+    expect(loadConfig({ ...required, TRIVY_SERVER_URL: 'https://t:4954' }).trivyServerUrl).toBe(
+      'https://t:4954',
+    );
+    expect(() => loadConfig({ ...required, TRIVY_SERVER_URL: 'trivy:4954' })).toThrow(
+      /TRIVY_SERVER_URL/,
+    );
+    expect(() => loadConfig({ ...required, TRIVY_SERVER_URL: 'ftp://t:4954' })).toThrow(
+      /TRIVY_SERVER_URL/,
+    );
+  });
+
+  it('requires two heartbeats to fit inside STALE_AFTER_MS', () => {
+    expect(() =>
+      loadConfig({ ...required, HEARTBEAT_INTERVAL_MS: '60000', STALE_AFTER_MS: '120000' }),
+    ).toThrow(/HEARTBEAT_INTERVAL_MS \* 2 must be less than STALE_AFTER_MS/);
+    expect(
+      loadConfig({ ...required, HEARTBEAT_INTERVAL_MS: '59999', STALE_AFTER_MS: '120000' })
+        .heartbeatIntervalMs,
+    ).toBe(59_999);
   });
 
   it('lists all invalid variables at once', () => {

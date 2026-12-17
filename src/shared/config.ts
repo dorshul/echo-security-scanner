@@ -41,26 +41,54 @@ const optionalString = z.preprocess(
   z.string().min(1).optional(),
 );
 
-const envSchema = z.object({
-  DATABASE_URL: nonEmpty(),
-  TRIVY_SERVER_URL: nonEmpty(),
-  PORT: positiveInt(3000),
-  SCAN_INTERVAL_MINUTES: positiveInt(15),
-  SCAN_CONCURRENCY: positiveInt(3),
-  SCAN_TIMEOUT_SECONDS: positiveInt(600),
-  SCAN_MAX_ATTEMPTS: positiveInt(3),
-  SCAN_RUN_RETENTION_DAYS: positiveInt(7),
-  SCAN_PLATFORM: nonEmpty('linux/amd64'),
-  TRIVY_BINARY: nonEmpty('trivy'),
-  IMAGES_CONFIG_PATH: nonEmpty('config/images.json'),
-  LOG_LEVEL: nonEmpty('info'),
-  DOCKERHUB_USERNAME: optionalString,
-  DOCKERHUB_TOKEN: optionalString,
-  SCHEDULER_TICK_MS: positiveInt(30_000),
-  HEARTBEAT_INTERVAL_MS: positiveInt(30_000),
-  STALE_AFTER_MS: positiveInt(120_000),
-  POLL_INTERVAL_MS: positiveInt(2_000),
-});
+/** pino's levels, plus `silent`. */
+export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
+
+const envSchema = z
+  .object({
+    DATABASE_URL: nonEmpty(),
+    TRIVY_SERVER_URL: z.url({
+      protocol: /^https?$/,
+      error: 'must be an http(s) URL, e.g. http://trivy-server:4954',
+    }),
+    PORT: z.coerce.number().int().positive().max(65535).default(3000),
+    SCAN_INTERVAL_MINUTES: positiveInt(15),
+    SCAN_CONCURRENCY: positiveInt(3),
+    SCAN_TIMEOUT_SECONDS: positiveInt(600),
+    SCAN_MAX_ATTEMPTS: positiveInt(3),
+    SCAN_RUN_RETENTION_DAYS: positiveInt(7),
+    SCAN_PLATFORM: nonEmpty('linux/amd64'),
+    TRIVY_BINARY: nonEmpty('trivy'),
+    IMAGES_CONFIG_PATH: nonEmpty('config/images.json'),
+    LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+    DOCKERHUB_USERNAME: optionalString,
+    DOCKERHUB_TOKEN: optionalString,
+    SCHEDULER_TICK_MS: positiveInt(30_000),
+    HEARTBEAT_INTERVAL_MS: positiveInt(30_000),
+    STALE_AFTER_MS: positiveInt(120_000),
+    POLL_INTERVAL_MS: positiveInt(2_000),
+  })
+  .superRefine((e, ctx) => {
+    // A live job must be able to miss one heartbeat without being reaped.
+    if (e.HEARTBEAT_INTERVAL_MS * 2 >= e.STALE_AFTER_MS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['HEARTBEAT_INTERVAL_MS'],
+        message:
+          `HEARTBEAT_INTERVAL_MS * 2 must be less than STALE_AFTER_MS (got ` +
+          `${e.HEARTBEAT_INTERVAL_MS} and ${e.STALE_AFTER_MS}), or live jobs get reaped`,
+      });
+    }
+    // The same credentials authenticate the digest check and Trivy's layer pull; one without the
+    // other would silently fall back to anonymous pulls.
+    if ((e.DOCKERHUB_USERNAME === undefined) !== (e.DOCKERHUB_TOKEN === undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DOCKERHUB_USERNAME'],
+        message: 'DOCKERHUB_USERNAME and DOCKERHUB_TOKEN must be set together (or both left unset)',
+      });
+    }
+  });
 
 function describeIssues(error: z.ZodError): string {
   return error.issues.map((i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`).join('\n');

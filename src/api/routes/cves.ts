@@ -45,6 +45,8 @@ const cveImagesResponse = z.object({
           fixed_version: z.string().nullable(),
           severity: severityEnum,
           severity_source: z.string().nullable(),
+          /** `<Result.Class>/<Result.Type>`, e.g. `os-pkgs/debian`, `lang-pkgs/jar`. */
+          target: z.string(),
         }),
       ),
     }),
@@ -131,6 +133,7 @@ export function cveRoutes({ db, config, now }: AppContext): FastifyPluginAsyncZo
             fixed_version: r.fixed_version,
             severity: r.severity,
             severity_source: r.severity_source,
+            target: r.target,
           });
         }
         return { cve_id: cve.id, title: cve.title, data: [...images.values()] };

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { IMAGE_SCAN_STATUSES } from './scan-status.js';
 import { InvalidSeverityError, parseSeverityFilter, type Severity } from '../shared/severity.js';
 
 /** `limit` 1-500 (default 50), `offset` >= 0 (default 0). Query strings arrive as strings. */
@@ -46,7 +47,7 @@ export const errorResponse = z.object({
 });
 
 export const scanStatusSchema = z.object({
-  status: z.enum(['never_scanned', 'pending', 'running', 'succeeded', 'failed']),
+  status: z.enum(IMAGE_SCAN_STATUSES),
   last_scan_at: z.string().nullable(),
   last_success_at: z.string().nullable(),
   last_error: z.string().nullable(),

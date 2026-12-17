@@ -105,6 +105,7 @@ export interface CveImageRow {
   fixed_version: string | null;
   severity: Severity;
   severity_source: string | null;
+  target: string;
 }
 
 /** One query for every affected image and package; the route folds rows into images. */
@@ -127,6 +128,7 @@ export function listCveImageFindings(db: Kysely<Database>, id: string): Promise<
       'f.fixed_version',
       'f.severity',
       'f.severity_source',
+      'f.target',
     ])
     .orderBy('i.name')
     .orderBy('i.tag')

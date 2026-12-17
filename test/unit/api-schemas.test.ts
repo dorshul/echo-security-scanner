@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toScanStatus } from '../../src/api/scan-status.js';
-import { paginationQuery, severityQuery } from '../../src/api/schemas.js';
+import { paginationQuery, scanStatusSchema, severityQuery } from '../../src/api/schemas.js';
 
 const now = new Date('2026-12-17T12:00:00.000Z');
 const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000);
@@ -73,6 +73,13 @@ describe('toScanStatus', () => {
       last_error: 'registry unreachable',
       stale: true,
     });
+  });
+});
+
+describe('scanStatusSchema', () => {
+  it('advertises only the statuses an image can actually report', () => {
+    // images.last_scan_status is only ever written as succeeded or failed.
+    expect(scanStatusSchema.shape.status.options).toEqual(['never_scanned', 'succeeded', 'failed']);
   });
 });
 

@@ -1,7 +1,14 @@
 import type { ScanStatus } from '../db/database.js';
 
+/**
+ * What an image's scan status can be over the API. `images.last_scan_status` is only ever written
+ * as `succeeded` or `failed` (pending/running live on `scan_runs`), so those are not advertised.
+ */
+export const IMAGE_SCAN_STATUSES = ['never_scanned', 'succeeded', 'failed'] as const;
+export type ImageScanStatus = (typeof IMAGE_SCAN_STATUSES)[number];
+
 export interface ScanStatusView {
-  status: 'never_scanned' | ScanStatus;
+  status: ImageScanStatus;
   last_scan_at: string | null;
   last_success_at: string | null;
   last_error: string | null;
@@ -34,7 +41,10 @@ export function toScanStatus(
     now.getTime() - image.last_success_at.getTime() > staleThresholdMs(intervalMinutes);
 
   return {
-    status: image.last_scan_status ?? 'never_scanned',
+    status:
+      image.last_scan_status === 'succeeded' || image.last_scan_status === 'failed'
+        ? image.last_scan_status
+        : 'never_scanned',
     last_scan_at: image.last_scan_at?.toISOString() ?? null,
     last_success_at: image.last_success_at?.toISOString() ?? null,
     last_error: image.last_scan_error,

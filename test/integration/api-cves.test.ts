@@ -165,6 +165,7 @@ describe('GET /api/cves/:cve_id/images', () => {
       fixed_version: '1.1.1k-1',
       severity: 'HIGH',
       severity_source: 'debian',
+      target: 'os-pkgs/debian',
     });
     expect(a.data[0].name).toBe('nginx');
     expect(a.data[0].tag).toBe('1.19');
