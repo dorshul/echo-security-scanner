@@ -254,6 +254,22 @@ describe('ScanWorker', () => {
     });
   });
 
+  it('logs failed IMAGE_INACTIVE when the image is removed mid-scan', async () => {
+    await seedJobs(1);
+    const { worker, lines } = makeWorker(async () => {
+      await syncImages(db, []); // image removed from the config while the scan runs
+      return outcome();
+    });
+    worker.start();
+    await waitFor(() => lines.some((l) => l.msg === 'scan job finished'));
+    await worker.stop(5_000);
+    expect((await runs())[0]).toMatchObject({ status: 'failed', error_code: 'IMAGE_INACTIVE' });
+    expect(lines.find((l) => l.msg === 'scan job finished')).toMatchObject({
+      status: 'failed',
+      errorCode: 'IMAGE_INACTIVE',
+    });
+  });
+
   it('survives a throw inside persist: logs it, frees the slot, keeps working', async () => {
     await seedJobs(2);
     const { worker, lines } = makeWorker(

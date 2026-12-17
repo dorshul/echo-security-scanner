@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Kysely } from 'kysely';
 import type { Database } from '../../src/db/database.js';
+import { buildApp } from '../../src/api/app.js';
 import { ScanError } from '../../src/scanner/errors.js';
 import { syncImages } from '../../src/scanner/image-sync.js';
 import { persistScanFailure, persistScanSuccess } from '../../src/scanner/persist.js';
@@ -80,7 +81,7 @@ describe('persistScanSuccess', () => {
       outcome([finding('CVE-1'), finding('CVE-2'), finding('CVE-3')]),
       NOW,
     );
-    expect(res).toEqual({ applied: true, changed: true });
+    expect(res).toEqual({ applied: true, changed: true, status: 'succeeded' });
     const rows = await findingsOf(job.imageId);
     expect(rows).toHaveLength(3);
     expect(rows.every((r) => r.scan_run_id === job.id)).toBe(true);
@@ -115,7 +116,7 @@ describe('persistScanSuccess', () => {
       outcome([finding('CVE-2'), finding('CVE-1')]),
       t2,
     );
-    expect(res).toEqual({ applied: true, changed: false });
+    expect(res).toEqual({ applied: true, changed: false, status: 'succeeded' });
     const after = await findingsOf(job1.imageId);
     expect(after.map((f) => f.id)).toEqual(before.map((f) => f.id));
     expect(after.every((f) => f.scan_run_id === job1.id)).toBe(true);
@@ -133,7 +134,7 @@ describe('persistScanSuccess', () => {
     await persistScanSuccess(db, job1, outcome([finding('CVE-1')]), NOW);
     const job2 = await claim('w1', new Date(NOW.getTime() + 15 * 60_000));
     const res = await persistScanSuccess(db, job2, outcome([]), NOW);
-    expect(res).toEqual({ applied: true, changed: true });
+    expect(res).toEqual({ applied: true, changed: true, status: 'succeeded' });
     expect(await findingsOf(job1.imageId)).toHaveLength(0);
     expect((await runOf(job2.id)).findings_count).toBe(0);
   });
@@ -150,7 +151,7 @@ describe('persistScanSuccess', () => {
     expect(reclaimed?.id).toBe(job.id);
 
     const res = await persistScanSuccess(db, job, outcome([finding('CVE-1')]), later);
-    expect(res).toEqual({ applied: false, changed: false });
+    expect(res).toEqual({ applied: false, changed: false, status: 'succeeded' });
     expect(await findingsOf(job.imageId)).toHaveLength(0);
     expect(await db.selectFrom('vulnerabilities').selectAll().execute()).toHaveLength(0);
     const run = await runOf(job.id);
@@ -163,13 +164,58 @@ describe('persistScanSuccess', () => {
     const job = await claim();
     await syncImages(db, []);
     const res = await persistScanSuccess(db, job, outcome([finding('CVE-1')]), NOW);
-    expect(res).toEqual({ applied: true, changed: false });
+    expect(res).toEqual({ applied: true, changed: false, status: 'failed' });
     expect(await findingsOf(job.imageId)).toHaveLength(0);
     expect(await db.selectFrom('vulnerabilities').selectAll().execute()).toHaveLength(0);
     const run = await runOf(job.id);
     expect(run).toMatchObject({ status: 'failed', error_code: 'IMAGE_INACTIVE' });
     expect(run.error_message).toBeTruthy();
     expect((await imageOf(job.imageId)).last_scan_status).toBeNull();
+  });
+
+  it('a removed then re-added image rescans from scratch: same findings are re-inserted', async () => {
+    const ref = { name: 'img', tag: 'latest' };
+    const job1 = await claim();
+    const same = [finding('CVE-1'), finding('CVE-2')];
+    await persistScanSuccess(db, job1, outcome(same), NOW);
+    expect(await findingsOf(job1.imageId)).toHaveLength(2);
+
+    await syncImages(db, []); // removed from the config: findings deleted
+    await syncImages(db, [ref]); // re-added
+    // Until its next scan the re-added image must read as never scanned, not as clean.
+    expect(await imageOf(job1.imageId)).toMatchObject({
+      active: true,
+      current_digest: null,
+      current_findings_hash: null,
+      last_scan_at: null,
+      last_scan_status: null,
+      last_scan_error: null,
+      last_success_at: null,
+    });
+
+    const t2 = new Date(NOW.getTime() + 15 * 60_000);
+    const job2 = await claim('w1', t2);
+    expect(job2.imageId).toBe(job1.imageId);
+    const res = await persistScanSuccess(db, job2, outcome(same), t2);
+    expect(res).toMatchObject({ applied: true, changed: true, status: 'succeeded' });
+    expect(await findingsOf(job1.imageId)).toHaveLength(2);
+
+    const app = await buildApp({
+      db,
+      config: { scanIntervalMinutes: 15 },
+      logger: false,
+      now: () => t2,
+    });
+    try {
+      const body = (await app.inject({ method: 'GET', url: '/api/images/img/latest/cves' })).json<{
+        scan: { status: string };
+        data: unknown[];
+      }>();
+      expect(body.scan.status).toBe('succeeded');
+      expect(body.data).toHaveLength(2);
+    } finally {
+      await app.close();
+    }
   });
 
   it('vulnerabilities upsert keeps first_seen_at and bumps last_seen_at, title, url', async () => {
@@ -224,7 +270,7 @@ describe('persistScanSuccess', () => {
       outcome([finding('CVE-1', { severity: 'LOW' }), finding('CVE-1', { severity: 'CRITICAL' })]),
       NOW,
     );
-    expect(res).toEqual({ applied: true, changed: true });
+    expect(res).toEqual({ applied: true, changed: true, status: 'succeeded' });
     const rows = await findingsOf(job.imageId);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.severity).toBe('LOW');

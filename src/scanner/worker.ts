@@ -166,11 +166,12 @@ export class ScanWorker {
         const fields = {
           image,
           jobId: job.id,
-          status: res.applied ? 'succeeded' : 'not_applied',
+          // The image may have been deactivated mid-scan: then the run ends failed IMAGE_INACTIVE.
+          status: res.applied ? res.status : 'not_applied',
           changed: res.changed,
           sbomGenerated: outcome.sbomGenerated,
           durationMs: Date.now() - startedAt,
-          errorCode: null,
+          errorCode: res.applied && res.status === 'failed' ? 'IMAGE_INACTIVE' : null,
           attempt: job.attempt,
         };
         if (res.applied) logger.info(fields, 'scan job finished');

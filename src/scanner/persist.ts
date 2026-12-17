@@ -62,15 +62,16 @@ function uniqueVulnerabilities(findings: Finding[]) {
  * summary columns.
  *
  * Returns `applied: false` when this worker no longer owns the job (reaped / re-claimed): nothing
- * is written. An inactive image yields `applied: true, changed: false` with the run marked failed
- * `IMAGE_INACTIVE`: the worker did own the job, but its results must not be stored.
+ * is written. An inactive image yields `applied: true, changed: false, status: 'failed'` with the
+ * run marked failed `IMAGE_INACTIVE`: the worker did own the job, but its results must not be
+ * stored. `status` is the run's resulting status (`succeeded` when not applied, as attempted).
  */
 export async function persistScanSuccess(
   db: Kysely<Database>,
   job: ScanJob,
   outcome: ScanOutcome,
   now: Date,
-): Promise<{ applied: boolean; changed: boolean }> {
+): Promise<{ applied: boolean; changed: boolean; status: 'succeeded' | 'failed' }> {
   // Defensive dedupe on the DB unique key (first wins): one duplicate must never fail a scan,
   // even if the caller forgot to dedupe.
   const seen = new Set<string>();
@@ -90,7 +91,8 @@ export async function persistScanSuccess(
       .where('status', '=', 'running')
       .where('locked_by', '=', job.workerId)
       .executeTakeFirst();
-    if (Number(owned.numUpdatedRows) === 0) return { applied: false, changed: false };
+    if (Number(owned.numUpdatedRows) === 0)
+      return { applied: false, changed: false, status: 'succeeded' as const };
 
     // Step 0b: lock the image row. This serializes with syncImages' `SET active = false`: if sync
     // committed first we see inactive here; if we commit first, sync deletes our findings after.
@@ -112,7 +114,7 @@ export async function persistScanSuccess(
         })
         .where('id', '=', job.id)
         .execute();
-      return { applied: true, changed: false };
+      return { applied: true, changed: false, status: 'failed' as const };
     }
 
     // Step 1: CVE metadata. Title/URL refresh keeps an existing value if this scan has none.
@@ -195,7 +197,7 @@ export async function persistScanSuccess(
       .where('id', '=', job.imageId)
       .execute();
 
-    return { applied: true, changed };
+    return { applied: true, changed, status: 'succeeded' as const };
   });
 }
 
