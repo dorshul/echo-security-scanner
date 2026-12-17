@@ -31,6 +31,8 @@ export interface TrivyClientOptions {
    * Never set this in production code.
    */
   timeoutMsOverride?: number;
+  /** TEST ONLY. Overrides the stdout/stderr `maxBuffer` (bytes) to exercise overflow handling. */
+  maxBufferOverride?: number;
 }
 
 interface ExecFailure {
@@ -41,33 +43,53 @@ interface ExecFailure {
   message?: string;
 }
 
+function parseJsonOutput(stdout: string): unknown {
+  try {
+    return JSON.parse(stdout) as unknown;
+  } catch {
+    throw new ScanError('PARSE_ERROR', 'Trivy produced output that is not valid JSON', {
+      transient: false,
+      detail: stdout.slice(0, 4096),
+    });
+  }
+}
+
 export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
   const { binary, serverUrl, timeoutSeconds } = opts;
   const fetchFn = opts.fetchFn ?? fetch;
+  const maxBuffer = opts.maxBufferOverride ?? MAX_BUFFER_BYTES;
   const execTimeoutMs = opts.timeoutMsOverride ?? timeoutSeconds * 1000 + EXEC_TIMEOUT_GRACE_MS;
 
   async function run(args: string[]): Promise<string> {
     try {
       const { stdout } = await execFileAsync(binary, args, {
         timeout: execTimeoutMs,
-        maxBuffer: MAX_BUFFER_BYTES,
+        maxBuffer,
         encoding: 'utf8',
       });
       return stdout;
     } catch (e) {
       const err = e as ExecFailure;
+      // Node also sets `killed` on maxBuffer overflow; that is not a timeout.
+      if (err.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
+        throw new ScanError('PARSE_ERROR', 'Trivy output exceeded the maximum buffer size', {
+          transient: false,
+        });
+      }
+      // Classify on stderr only. `err.message` embeds the command line (image ref, paths),
+      // which could false-match; use it only for spawn errors (string code, e.g. ENOENT).
+      const spawnError = typeof err.code === 'string';
       throw classifyTrivyFailure({
-        // Spawn errors (e.g. ENOENT) have no stderr; fall back to the message.
-        stderr: err.stderr || err.message || '',
+        stderr: err.stderr || (spawnError ? (err.message ?? '') : ''),
         exitCode: typeof err.code === 'number' ? err.code : null,
-        timedOut: err.killed === true,
+        timedOut: err.killed === true && !spawnError,
       });
     }
   }
 
   return {
-    generateSbom(ref, platform) {
-      return run([
+    async generateSbom(ref, platform) {
+      const stdout = await run([
         'image',
         '--quiet',
         '--format',
@@ -80,6 +102,9 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
         `${timeoutSeconds}s`,
         ref,
       ]);
+      // Fail fast on exit 0 with empty/non-JSON output rather than storing a bad SBOM.
+      parseJsonOutput(stdout);
+      return stdout;
     },
 
     async scanSbom(sbomJson) {
@@ -100,16 +125,10 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
           `${timeoutSeconds}s`,
           file,
         ]);
-        try {
-          return JSON.parse(stdout) as unknown;
-        } catch {
-          throw new ScanError('PARSE_ERROR', 'Trivy produced output that is not valid JSON', {
-            transient: false,
-            detail: stdout.slice(0, 4096),
-          });
-        }
+        return parseJsonOutput(stdout);
       } finally {
-        await rm(dir, { recursive: true, force: true });
+        // Cleanup failure must never mask the original error.
+        await rm(dir, { recursive: true, force: true }).catch(() => {});
       }
     },
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Test double for the trivy binary. Echoes its argv as JSON on stdout, or misbehaves per
-// FAKE_TRIVY_MODE: 'fail-notfound' | 'sleep' | 'garbage'. If FAKE_TRIVY_LOG is set, the
+// FAKE_TRIVY_MODE: 'fail-notfound' | 'sleep' | 'garbage' | 'big' | 'empty'. If FAKE_TRIVY_LOG is set, the
 // last argument (image ref or SBOM file path) is appended to it, one per line.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 
@@ -16,6 +16,10 @@ if (mode === 'fail-notfound') {
   process.exit(1);
 } else if (mode === 'sleep') {
   setTimeout(() => {}, 60_000);
+} else if (mode === 'big') {
+  process.stdout.write('x'.repeat(100_000));
+} else if (mode === 'empty') {
+  // exit 0 with no output
 } else if (mode === 'garbage') {
   process.stdout.write('this is not json');
 } else {

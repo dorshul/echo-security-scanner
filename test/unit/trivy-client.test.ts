@@ -21,7 +21,10 @@ afterEach(() => {
   rmSync(logDir, { recursive: true, force: true });
 });
 
-function client(mode?: string, extra: { timeoutMsOverride?: number; fetchFn?: typeof fetch } = {}) {
+function client(
+  mode?: string,
+  extra: { timeoutMsOverride?: number; maxBufferOverride?: number; fetchFn?: typeof fetch } = {},
+) {
   if (mode) vi.stubEnv('FAKE_TRIVY_MODE', mode);
   return createTrivyClient({ binary: FAKE, serverUrl: SERVER, timeoutSeconds: 30, ...extra });
 }
@@ -59,6 +62,25 @@ describe('generateSbom', () => {
       transient: true,
     });
   });
+
+  it('does not report maxBuffer overflow as TIMEOUT', async () => {
+    await expect(
+      client('big', { maxBufferOverride: 1000 }).generateSbom('x:y', 'linux/amd64'),
+    ).rejects.toMatchObject({
+      code: 'PARSE_ERROR',
+      transient: false,
+    });
+  });
+
+  it.each(['empty', 'garbage'])(
+    'fails fast with PARSE_ERROR on exit 0 with %s stdout',
+    async (mode) => {
+      await expect(client(mode).generateSbom('x:y', 'linux/amd64')).rejects.toMatchObject({
+        code: 'PARSE_ERROR',
+        transient: false,
+      });
+    },
+  );
 
   it('reports a missing binary as UNKNOWN rather than throwing a raw error', async () => {
     const c = createTrivyClient({
@@ -123,6 +145,7 @@ describe('dbVersion', () => {
       '2@2026-12-17T13:12:33.173774472Z',
     );
     expect(fetchFn.mock.calls[0]![0]).toBe(`${SERVER}/version`);
+    expect(fetchFn.mock.calls[0]![1]?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it('returns null when the DB block is absent', async () => {

@@ -32,6 +32,32 @@ describe('classifyTrivyFailure (real captured stderr)', () => {
     expect(classify('open /tmp/x/sbom.json: file not found').code).toBe('UNKNOWN');
   });
 
+  describe('Trivy "unable to find the specified image" wrapper', () => {
+    const wrap = (cause: string) =>
+      `FATAL\tunable to find the specified image "a:b" in ["remote"]: 1 error occurred:\n\t* remote error: ${cause}\n`;
+    it('keeps wrapped network errors transient', () => {
+      expect(
+        classify(wrap('Get "https://index.docker.io/v2/": dial tcp 1.2.3.4:443: i/o timeout')),
+      ).toMatchObject({
+        code: 'NETWORK',
+        transient: true,
+      });
+    });
+    it('keeps wrapped 5xx errors transient', () => {
+      const r = classify(
+        wrap('GET https://index.docker.io/v2/: unexpected HTTP status: 503 Service Unavailable'),
+      );
+      expect(r).toMatchObject({ code: 'REGISTRY_ERROR', transient: true });
+    });
+    it('still classifies the real not-found sample as IMAGE_NOT_FOUND', () => {
+      expect(read('not-found.txt')).toContain('unable to find the specified image');
+      expect(classify(read('not-found.txt'))).toMatchObject({
+        code: 'IMAGE_NOT_FOUND',
+        transient: false,
+      });
+    });
+  });
+
   it('classifies timeouts', () => {
     expect(classify('', null, true)).toMatchObject({ code: 'TIMEOUT', transient: true });
     expect(classify('FATAL context deadline exceeded')).toMatchObject({

@@ -43,8 +43,9 @@ export function toScanError(e: unknown): ScanError {
 // Each is kept specific: bare "not found" or "429" would also match unrelated text
 // (file paths, digests, port numbers).
 const RATE_LIMITED = /TOOMANYREQUESTS|too many requests|rate limit|HTTP status: 429/i;
-const NOT_FOUND =
-  /MANIFEST_UNKNOWN|manifest unknown|NAME_UNKNOWN|unable to find the specified image|repository [^\s]+ not found/i;
+// Deliberately NOT "unable to find the specified image": Trivy wraps every image-source
+// failure (5xx, timeouts, DNS) in that sentence, so it would make transient errors permanent.
+const NOT_FOUND = /MANIFEST_UNKNOWN|manifest unknown|NAME_UNKNOWN|repository [^\s]+ not found/i;
 // DENIED is the registry error code; matched case-sensitively with its colon so that
 // "permission denied" (a local file error) is not mistaken for a registry refusal.
 const UNAUTHORIZED = /UNAUTHORIZED|\bDENIED:|authentication required|HTTP status: 40[13]/;
@@ -55,6 +56,8 @@ const DEADLINE = /context deadline exceeded/i;
 // identifies the server as the failing party, even if the underlying cause is
 // "connection refused" (which on its own would look like a registry NETWORK failure).
 const SERVER_UNAVAILABLE = /twirp error|\/twirp\//i;
+// Defensive: the HTTP-status patterns are not from captured samples; if they miss, the
+// failure falls through to NETWORK/UNKNOWN, which are also transient (safe fallback).
 const REGISTRY_ERROR = /HTTP status: 5\d\d|BAD_GATEWAY|SERVICE_UNAVAILABLE/i;
 const NETWORK =
   /connection refused|connection reset|no such host|i\/o timeout|TLS handshake|network is unreachable|unexpected EOF/i;
