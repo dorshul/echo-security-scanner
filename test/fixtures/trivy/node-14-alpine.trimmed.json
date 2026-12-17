@@ -1,0 +1,2519 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a28550-8d32-70bc-8faf-823af5e91f7f",
+  "CreatedAt": "2026-12-17T18:42:58.482107691Z",
+  "ArtifactName": "/tmp/x.cdx.json",
+  "ArtifactType": "cyclonedx",
+  "Metadata": {
+    "OS": {
+      "Family": "alpine",
+      "Name": "3.17.3",
+      "EOSL": true
+    },
+    "ImageID": "sha256:0dac3dc27b1ad570e6c3a7f7cd29e88e7130ff0cad31b2ec5a0f222fbe971bdb",
+    "DiffIDs": [
+      "sha256:31f710dc178ff013c28996875328ac9f7795b52c2bf703624adc52dd6ff25619",
+      "sha256:a599bf3e59b8ba4ad3e9b481f019b493c61154a616090fd32fc93197616909c9",
+      "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4",
+      "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+    ],
+    "RepoTags": ["node:14-alpine"],
+    "RepoDigests": ["node@sha256:434215b487a329c9e867202ff89e704d3a75e554822e07f3e0c0f9e606121b33"],
+    "Reference": "node:14-alpine"
+  },
+  "Results": [
+    {
+      "Target": "/tmp/x.cdx.json (alpine 3.17.3)",
+      "Class": "os-pkgs",
+      "Type": "alpine",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2023-42363",
+          "PkgID": "busybox@1.35.0-r29",
+          "PkgName": "busybox",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.35.0-r29?arch=x86_64&distro=3.17.3",
+            "UID": "4219f3a2bb0e9925",
+            "BOMRef": "pkg:apk/alpine/busybox@1.35.0-r29?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "1.35.0-r29",
+          "FixedVersion": "1.35.0-r31",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-42363",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:56ff9b977efc6182132ff22239259c3b8625e16a3a9e4fff65e1ed810dc2794e",
+          "Title": "busybox: use-after-free in awk",
+          "Description": "A use-after-free vulnerability was discovered in xasprintf function in xfuncs_printf.c:344 in BusyBox v.1.36.1.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-416"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.8
+            }
+          },
+          "References": [
+            "http://lists.busybox.net/pipermail/busybox/2024-May/090760.html",
+            "https://access.redhat.com/security/cve/CVE-2023-42363",
+            "https://bugs.busybox.net/show_bug.cgi?id=15865",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-42363",
+            "https://ubuntu.com/security/notices/USN-6961-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-42363"
+          ],
+          "PublishedDate": "2023-11-27T22:15:07.94Z",
+          "LastModifiedDate": "2026-06-17T06:23:46.477Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-42364",
+          "PkgID": "busybox@1.35.0-r29",
+          "PkgName": "busybox",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.35.0-r29?arch=x86_64&distro=3.17.3",
+            "UID": "4219f3a2bb0e9925",
+            "BOMRef": "pkg:apk/alpine/busybox@1.35.0-r29?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "1.35.0-r29",
+          "FixedVersion": "1.35.0-r31",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-42364",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:5275035840b633235d0639d878d338fa30ff024faab7073098900e72a9726d24",
+          "Title": "busybox: use-after-free",
+          "Description": "A use-after-free vulnerability in BusyBox v.1.36.1 allows attackers to cause a denial of service via a crafted awk pattern in the awk.c evaluate function.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-416"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.8
+            }
+          },
+          "References": [
+            "http://lists.busybox.net/pipermail/busybox/2024-May/090762.html",
+            "https://access.redhat.com/security/cve/CVE-2023-42364",
+            "https://bugs.busybox.net/show_bug.cgi?id=15868",
+            "https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/main/busybox/CVE-2023-42364-CVE-2023-42365.patch",
+            "https://lists.debian.org/debian-lts-announce/2025/01/msg00012.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-42364",
+            "https://ubuntu.com/security/notices/USN-6961-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-42364"
+          ],
+          "PublishedDate": "2023-11-27T23:15:07.313Z",
+          "LastModifiedDate": "2026-06-17T06:23:46.627Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-42365",
+          "PkgID": "busybox@1.35.0-r29",
+          "PkgName": "busybox",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.35.0-r29?arch=x86_64&distro=3.17.3",
+            "UID": "4219f3a2bb0e9925",
+            "BOMRef": "pkg:apk/alpine/busybox@1.35.0-r29?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "1.35.0-r29",
+          "FixedVersion": "1.35.0-r31",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-42365",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:c4f76aac8a41447b04a952354de9304b531578b251859cb1a051b5fe72f7d393",
+          "Title": "busybox: use-after-free",
+          "Description": "A use-after-free vulnerability was discovered in BusyBox v.1.36.1 via a crafted awk pattern in the awk.c copyvar function.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-416"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.8
+            }
+          },
+          "References": [
+            "http://lists.busybox.net/pipermail/busybox/2024-May/090762.html",
+            "https://access.redhat.com/security/cve/CVE-2023-42365",
+            "https://bugs.busybox.net/show_bug.cgi?id=15871",
+            "https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/main/busybox/CVE-2023-42364-CVE-2023-42365.patch",
+            "https://lists.debian.org/debian-lts-announce/2025/01/msg00012.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-42365",
+            "https://ubuntu.com/security/notices/USN-6961-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-42365"
+          ],
+          "PublishedDate": "2023-11-27T23:15:07.373Z",
+          "LastModifiedDate": "2026-06-17T06:23:46.837Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-42366",
+          "PkgID": "busybox@1.35.0-r29",
+          "PkgName": "busybox",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.35.0-r29?arch=x86_64&distro=3.17.3",
+            "UID": "4219f3a2bb0e9925",
+            "BOMRef": "pkg:apk/alpine/busybox@1.35.0-r29?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "1.35.0-r29",
+          "FixedVersion": "1.35.0-r30",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-42366",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:f45b5d1425ecaf4d64f8ff98f34a6a027b1c306f81109e961839f7c0442c21bb",
+          "Title": "busybox: A heap-buffer-overflow",
+          "Description": "A heap-buffer-overflow was discovered in BusyBox v.1.36.1 in the next_token function at awk.c:1159.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-787"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:H",
+              "V3Score": 7.1
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2023-42366",
+            "https://bugs.busybox.net/show_bug.cgi?id=15874",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-42366",
+            "https://security.netapp.com/advisory/ntap-20241206-0007/",
+            "https://www.cve.org/CVERecord?id=CVE-2023-42366"
+          ],
+          "PublishedDate": "2023-11-27T23:15:07.42Z",
+          "LastModifiedDate": "2026-10-08T22:17:24.96Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-42363",
+          "PkgID": "busybox-binsh@1.35.0-r29",
+          "PkgName": "busybox-binsh",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.35.0-r29?arch=x86_64&distro=3.17.3",
+            "UID": "1cc94494c10e7823",
+            "BOMRef": "pkg:apk/alpine/busybox-binsh@1.35.0-r29?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "1.35.0-r29",
+          "FixedVersion": "1.35.0-r31",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-42363",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:73f6df2de03c68e6e4ccf962d9477ca48bbf0e2e85264bfa0ef10da3f780fcfc",
+          "Title": "busybox: use-after-free in awk",
+          "Description": "A use-after-free vulnerability was discovered in xasprintf function in xfuncs_printf.c:344 in BusyBox v.1.36.1.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-416"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.8
+            }
+          },
+          "References": [
+            "http://lists.busybox.net/pipermail/busybox/2024-May/090760.html",
+            "https://access.redhat.com/security/cve/CVE-2023-42363",
+            "https://bugs.busybox.net/show_bug.cgi?id=15865",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-42363",
+            "https://ubuntu.com/security/notices/USN-6961-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-42363"
+          ],
+          "PublishedDate": "2023-11-27T22:15:07.94Z",
+          "LastModifiedDate": "2026-06-17T06:23:46.477Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-42364",
+          "PkgID": "busybox-binsh@1.35.0-r29",
+          "PkgName": "busybox-binsh",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.35.0-r29?arch=x86_64&distro=3.17.3",
+            "UID": "1cc94494c10e7823",
+            "BOMRef": "pkg:apk/alpine/busybox-binsh@1.35.0-r29?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "1.35.0-r29",
+          "FixedVersion": "1.35.0-r31",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-42364",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:51265d743bbad2abe04a15ffe71c1d2a4f000275e2437ca2d8b46efb482b46d8",
+          "Title": "busybox: use-after-free",
+          "Description": "A use-after-free vulnerability in BusyBox v.1.36.1 allows attackers to cause a denial of service via a crafted awk pattern in the awk.c evaluate function.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-416"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.8
+            }
+          },
+          "References": [
+            "http://lists.busybox.net/pipermail/busybox/2024-May/090762.html",
+            "https://access.redhat.com/security/cve/CVE-2023-42364",
+            "https://bugs.busybox.net/show_bug.cgi?id=15868",
+            "https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/main/busybox/CVE-2023-42364-CVE-2023-42365.patch",
+            "https://lists.debian.org/debian-lts-announce/2025/01/msg00012.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-42364",
+            "https://ubuntu.com/security/notices/USN-6961-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-42364"
+          ],
+          "PublishedDate": "2023-11-27T23:15:07.313Z",
+          "LastModifiedDate": "2026-06-17T06:23:46.627Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-42365",
+          "PkgID": "busybox-binsh@1.35.0-r29",
+          "PkgName": "busybox-binsh",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.35.0-r29?arch=x86_64&distro=3.17.3",
+            "UID": "1cc94494c10e7823",
+            "BOMRef": "pkg:apk/alpine/busybox-binsh@1.35.0-r29?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "1.35.0-r29",
+          "FixedVersion": "1.35.0-r31",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-42365",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:e963545500378ce642f209373663bacd0d0b70d04dc8bf4226f26a9f735b759e",
+          "Title": "busybox: use-after-free",
+          "Description": "A use-after-free vulnerability was discovered in BusyBox v.1.36.1 via a crafted awk pattern in the awk.c copyvar function.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-416"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.8
+            }
+          },
+          "References": [
+            "http://lists.busybox.net/pipermail/busybox/2024-May/090762.html",
+            "https://access.redhat.com/security/cve/CVE-2023-42365",
+            "https://bugs.busybox.net/show_bug.cgi?id=15871",
+            "https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/main/busybox/CVE-2023-42364-CVE-2023-42365.patch",
+            "https://lists.debian.org/debian-lts-announce/2025/01/msg00012.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-42365",
+            "https://ubuntu.com/security/notices/USN-6961-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-42365"
+          ],
+          "PublishedDate": "2023-11-27T23:15:07.373Z",
+          "LastModifiedDate": "2026-06-17T06:23:46.837Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-42366",
+          "PkgID": "busybox-binsh@1.35.0-r29",
+          "PkgName": "busybox-binsh",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.35.0-r29?arch=x86_64&distro=3.17.3",
+            "UID": "1cc94494c10e7823",
+            "BOMRef": "pkg:apk/alpine/busybox-binsh@1.35.0-r29?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "1.35.0-r29",
+          "FixedVersion": "1.35.0-r30",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-42366",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:ae0545db27eb3e01043e8f9ee067555de1c921fc10e2c59f02bd62058b06acc4",
+          "Title": "busybox: A heap-buffer-overflow",
+          "Description": "A heap-buffer-overflow was discovered in BusyBox v.1.36.1 in the next_token function at awk.c:1159.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-787"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:H",
+              "V3Score": 7.1
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2023-42366",
+            "https://bugs.busybox.net/show_bug.cgi?id=15874",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-42366",
+            "https://security.netapp.com/advisory/ntap-20241206-0007/",
+            "https://www.cve.org/CVERecord?id=CVE-2023-42366"
+          ],
+          "PublishedDate": "2023-11-27T23:15:07.42Z",
+          "LastModifiedDate": "2026-10-08T22:17:24.96Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-5363",
+          "PkgID": "libcrypto3@3.0.8-r3",
+          "PkgName": "libcrypto3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3",
+            "UID": "b116a6d485106adb",
+            "BOMRef": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "3.0.8-r3",
+          "FixedVersion": "3.0.12-r0",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-5363",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:9cde62063b4540f21db09638c884a7c115c07a77c8dc229ba952a7519fa38cbc",
+          "Title": "openssl: Incorrect cipher key and IV length processing",
+          "Description": "Issue summary: A bug has been identified in the processing of key and\ninitialisation vector (IV) lengths.  This can lead to potential truncation\nor overruns during the initialisation of some symmetric ciphers.\n\nImpact summary: A truncation in the IV can result in non-uniqueness,\nwhich could result in loss of confidentiality for some cipher modes.\n\nWhen calling EVP_EncryptInit_ex2(), EVP_DecryptInit_ex2() or\nEVP_CipherInit_ex2() the provided OSSL_PARAM array is processed after\nthe key and IV have been established.  Any alterations to the key length,\nvia the \"keylen\" parameter or the IV length, via the \"ivlen\" parameter,\nwithin the OSSL_PARAM array will not take effect as intended, potentially\ncausing truncation or overreading of these values.  The following ciphers\nand cipher modes are impacted: RC2, RC4, RC5, CCM, GCM and OCB.\n\nFor the CCM, GCM and OCB cipher modes, truncation of the IV can result in\nloss of confidentiality.  For example, when following NIST's SP 800-38D\nsection 8.2.1 guidance for constructing a deterministic IV for AES in\nGCM mode, truncation of the counter portion could lead to IV reuse.\n\nBoth truncations and overruns of the key and overruns of the IV will\nproduce incorrect results and could, in some cases, trigger a memory\nexception.  However, these issues are not currently assessed as security\ncritical.\n\nChanging the key and/or IV lengths is not considered to be a common operation\nand the vulnerable API was recently introduced. Furthermore it is likely that\napplication developers will have spotted this problem during testing since\ndecryption would fail unless both peers in the communication were similarly\nvulnerable. For these reasons we expect the probability of an application being\nvulnerable to this to be quite low. However if an application is vulnerable then\nthis issue is considered very serious. For these reasons we have assessed this\nissue as Moderate severity overall.\n\nThe OpenSSL SSL/TLS implementation is not affected by this issue.\n\nThe OpenSSL 3.0 and 3.1 FIPS providers are not affected by this because\nthe issue lies outside of the FIPS provider boundary.\n\nOpenSSL 3.1 and 3.0 are vulnerable to this issue.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-684"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 3,
+            "azure": 3,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "nvd": 3,
+            "oracle-oval": 3,
+            "photon": 3,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2023/10/24/1",
+            "https://access.redhat.com/errata/RHSA-2024:0310",
+            "https://access.redhat.com/security/cve/CVE-2023-5363",
+            "https://bugzilla.redhat.com/2243839",
+            "https://cert-portal.siemens.com/productcert/html/ssa-082556.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-093430.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-277137.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-331112.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-769027.html",
+            "https://errata.almalinux.org/9/ALSA-2024-0310.html",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=0df40630850fb2740e6be6890bb905d3fc623b2d",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=5f69f5c65e483928c4b28ed16af6e5742929f1ee",
+            "https://github.com/advisories/GHSA-xw78-pcr6-wrg8",
+            "https://linux.oracle.com/cve/CVE-2023-5363.html",
+            "https://linux.oracle.com/errata/ELSA-2024-12093.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-5363",
+            "https://security.netapp.com/advisory/ntap-20231027-0010",
+            "https://security.netapp.com/advisory/ntap-20231027-0010/",
+            "https://security.netapp.com/advisory/ntap-20240201-0003",
+            "https://security.netapp.com/advisory/ntap-20240201-0003/",
+            "https://security.netapp.com/advisory/ntap-20240201-0004",
+            "https://security.netapp.com/advisory/ntap-20240201-0004/",
+            "https://security.netapp.com/advisory/ntap-20241108-0002",
+            "https://security.netapp.com/advisory/ntap-20241108-0002/",
+            "https://ubuntu.com/security/notices/USN-6450-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-5363",
+            "https://www.debian.org/security/2023/dsa-5532",
+            "https://www.openssl.org/news/secadv/20231024.txt"
+          ],
+          "PublishedDate": "2023-10-25T18:17:43.613Z",
+          "LastModifiedDate": "2026-06-17T06:48:25.703Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-6119",
+          "PkgID": "libcrypto3@3.0.8-r3",
+          "PkgName": "libcrypto3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3",
+            "UID": "b116a6d485106adb",
+            "BOMRef": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "3.0.8-r3",
+          "FixedVersion": "3.0.15-r0",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-6119",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:8740a170d955172befe624b6b1bd05ad0eec8c2e4e401c5a667f570f111915d0",
+          "Title": "openssl: Possible denial of service in X.509 name checks",
+          "Description": "Issue summary: Applications performing certificate name checks (e.g., TLS\nclients checking server certificates) may attempt to read an invalid memory\naddress resulting in abnormal termination of the application process.\n\nImpact summary: Abnormal termination of an application can a cause a denial of\nservice.\n\nApplications performing certificate name checks (e.g., TLS clients checking\nserver certificates) may attempt to read an invalid memory address when\ncomparing the expected name with an `otherName` subject alternative name of an\nX.509 certificate. This may result in an exception that terminates the\napplication program.\n\nNote that basic certificate chain validation (signatures, dates, ...) is not\naffected, the denial of service can occur only when the application also\nspecifies an expected DNS name, Email address or IP address.\n\nTLS servers rarely solicit client certificates, and even when they do, they\ngenerally don't perform a name check against a reference identifier (expected\nidentity), but rather extract the presented identity after checking the\ncertificate chain.  So TLS servers are generally not affected and the severity\nof the issue is Moderate.\n\nThe FIPS modules in 3.3, 3.2, 3.1 and 3.0 are not affected by this issue.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-843"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 3,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "nvd": 3,
+            "oracle-oval": 2,
+            "photon": 3,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.9
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2024/09/03/4",
+            "https://access.redhat.com/errata/RHSA-2024:6783",
+            "https://access.redhat.com/errata/RHSA-2024:8935",
+            "https://access.redhat.com/security/cve/CVE-2024-6119",
+            "https://bugzilla.redhat.com/2306158",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2306158",
+            "https://cert-portal.siemens.com/productcert/html/ssa-082556.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-613116.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-769027.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-6119",
+            "https://errata.almalinux.org/9/ALSA-2024-8935.html",
+            "https://errata.rockylinux.org/RLSA-2024:6783",
+            "https://github.com/advisories/GHSA-7m4m-pwhv-49c5",
+            "https://github.com/openssl/openssl/commit/05f360d9e849a1b277db628f1f13083a7f8dd04f",
+            "https://github.com/openssl/openssl/commit/06d1dc3fa96a2ba5a3e22735a033012aadc9f0d6",
+            "https://github.com/openssl/openssl/commit/621f3729831b05ee828a3203eddb621d014ff2b2",
+            "https://github.com/openssl/openssl/commit/7dfcee2cd2a63b2c64b9b4b0850be64cb695b0a0",
+            "https://github.com/openssl/openssl/security/advisories/GHSA-5qrj-vq78-58fj",
+            "https://linux.oracle.com/cve/CVE-2024-6119.html",
+            "https://linux.oracle.com/errata/ELSA-2024-8935.html",
+            "https://lists.freebsd.org/archives/freebsd-security/2024-September/000303.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-6119",
+            "https://openssl-library.org/news/secadv/20240903.txt",
+            "https://security.netapp.com/advisory/ntap-20240912-0001",
+            "https://security.netapp.com/advisory/ntap-20240912-0001/",
+            "https://ubuntu.com/security/notices/USN-6986-1",
+            "https://ubuntu.com/security/notices/USN-7894-1",
+            "https://www.cve.org/CVERecord?id=CVE-2024-6119"
+          ],
+          "PublishedDate": "2024-09-03T16:15:07.177Z",
+          "LastModifiedDate": "2026-06-17T08:17:19.693Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-15467",
+          "PkgID": "libcrypto3@3.0.8-r3",
+          "PkgName": "libcrypto3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3",
+            "UID": "b116a6d485106adb",
+            "BOMRef": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "3.0.8-r3",
+          "FixedVersion": "3.0.19-r0",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-15467",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:7fa35855ca460b765d93adaa3b59fcf92f3d8a450ebbd563dc543d8be8e44928",
+          "Title": "openssl: OpenSSL: Remote code execution or Denial of Service via oversized Initialization Vector in CMS parsing",
+          "Description": "Issue summary: Parsing CMS AuthEnvelopedData or EnvelopedData message with\nmaliciously crafted AEAD parameters can trigger a stack buffer overflow.\n\nImpact summary: A stack buffer overflow may lead to a crash, causing Denial\nof Service, or potentially remote code execution.\n\nWhen parsing CMS (Auth)EnvelopedData structures that use AEAD ciphers such as\nAES-GCM, the IV (Initialization Vector) encoded in the ASN.1 parameters is\ncopied into a fixed-size stack buffer without verifying that its length fits\nthe destination. An attacker can supply a crafted CMS message with an\noversized IV, causing a stack-based out-of-bounds write before any\nauthentication or tag verification occurs.\n\nApplications and services that parse untrusted CMS or PKCS#7 content using\nAEAD ciphers (e.g., S/MIME (Auth)EnvelopedData with AES-GCM) are vulnerable.\nBecause the overflow occurs prior to authentication, no valid key material\nis required to trigger it. While exploitability to remote code execution\ndepends on platform and toolchain mitigations, the stack-based write\nprimitive represents a severe risk.\n\nThe FIPS modules in 3.6, 3.5, 3.4, 3.3 and 3.0 are not affected by this\nissue, as the CMS implementation is outside the OpenSSL FIPS module\nboundary.\n\nOpenSSL 3.6, 3.5, 3.4, 3.3 and 3.0 are vulnerable to this issue.\n\nOpenSSL 1.1.1 and 1.0.2 are not affected by this issue.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-787", "CWE-120"],
+          "VendorSeverity": {
+            "alma": 3,
+            "amazon": 3,
+            "azure": 4,
+            "julia": 3,
+            "oracle-oval": 3,
+            "photon": 4,
+            "redhat": 3,
+            "rocky": 3,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 8.8
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 9.8
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2026/01/27/10",
+            "http://www.openwall.com/lists/oss-security/2026/02/25/6",
+            "https://access.redhat.com/errata/RHSA-2026:1472",
+            "https://access.redhat.com/errata/RHSA-2026:1473",
+            "https://access.redhat.com/errata/RHSA-2026:1496",
+            "https://access.redhat.com/errata/RHSA-2026:1503",
+            "https://access.redhat.com/errata/RHSA-2026:1519",
+            "https://access.redhat.com/errata/RHSA-2026:1594",
+            "https://access.redhat.com/errata/RHSA-2026:1733",
+            "https://access.redhat.com/errata/RHSA-2026:1736",
+            "https://access.redhat.com/errata/RHSA-2026:2072",
+            "https://access.redhat.com/errata/RHSA-2026:2077",
+            "https://access.redhat.com/errata/RHSA-2026:2485",
+            "https://access.redhat.com/errata/RHSA-2026:2563",
+            "https://access.redhat.com/errata/RHSA-2026:2633",
+            "https://access.redhat.com/errata/RHSA-2026:2659",
+            "https://access.redhat.com/errata/RHSA-2026:2671",
+            "https://access.redhat.com/errata/RHSA-2026:2844",
+            "https://access.redhat.com/errata/RHSA-2026:2974",
+            "https://access.redhat.com/errata/RHSA-2026:2995",
+            "https://access.redhat.com/errata/RHSA-2026:3228",
+            "https://access.redhat.com/errata/RHSA-2026:3415",
+            "https://access.redhat.com/errata/RHSA-2026:3461",
+            "https://access.redhat.com/errata/RHSA-2026:3462",
+            "https://access.redhat.com/errata/RHSA-2026:4419",
+            "https://access.redhat.com/errata/RHSA-2026:4943",
+            "https://access.redhat.com/errata/RHSA-2026:6481",
+            "https://access.redhat.com/errata/RHSA-2026:7261",
+            "https://access.redhat.com/security/cve/CVE-2025-15467",
+            "https://bugzilla.redhat.com/2430375",
+            "https://bugzilla.redhat.com/2430376",
+            "https://bugzilla.redhat.com/2430377",
+            "https://bugzilla.redhat.com/2430378",
+            "https://bugzilla.redhat.com/2430379",
+            "https://bugzilla.redhat.com/2430380",
+            "https://bugzilla.redhat.com/2430381",
+            "https://bugzilla.redhat.com/2430386",
+            "https://bugzilla.redhat.com/2430387",
+            "https://bugzilla.redhat.com/2430388",
+            "https://bugzilla.redhat.com/2430389",
+            "https://bugzilla.redhat.com/2430390",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430375",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430376",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430377",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430378",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430379",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430380",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430381",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430386",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430387",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430388",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430389",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430390",
+            "https://cert-portal.siemens.com/productcert/html/ssa-434797.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-734552.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-11187",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-15467",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-15468",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-15469",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-66199",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-68160",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69418",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69419",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69420",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69421",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-22795",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-22796",
+            "https://errata.almalinux.org/9/ALSA-2026-1473.html",
+            "https://errata.rockylinux.org/RLSA-2026:1472",
+            "https://github.com/advisories/GHSA-wvhq-3h88-rf6g",
+            "https://github.com/guiimoraes/CVE-2025-15467",
+            "https://github.com/openssl/openssl/commit/2c8f0e5fa9b6ee5508a0349e4572ddb74db5a703",
+            "https://github.com/openssl/openssl/commit/5f26d4202f5b89664c5c3f3c62086276026ba9a9",
+            "https://github.com/openssl/openssl/commit/6ced0fe6b10faa560e410e3ee8d6c82f06c65ea3",
+            "https://github.com/openssl/openssl/commit/ce39170276daec87f55c39dad1f629b56344429e",
+            "https://github.com/openssl/openssl/commit/d0071a0799f20cc8101730145349ed4487c268dc",
+            "https://linux.oracle.com/cve/CVE-2025-15467.html",
+            "https://linux.oracle.com/errata/ELSA-2026-50081.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-15467",
+            "https://openssl-library.org/news/secadv/20260127.txt",
+            "https://security.access.redhat.com/data/csaf/v2/vex/2025/cve-2025-15467.json",
+            "https://ubuntu.com/security/notices/USN-7980-1",
+            "https://www.cve.org/CVERecord?id=CVE-2025-15467"
+          ],
+          "PublishedDate": "2026-01-27T16:16:14.257Z",
+          "LastModifiedDate": "2026-12-08T13:18:02.55Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-69421",
+          "PkgID": "libcrypto3@3.0.8-r3",
+          "PkgName": "libcrypto3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3",
+            "UID": "b116a6d485106adb",
+            "BOMRef": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "3.0.8-r3",
+          "FixedVersion": "3.0.19-r0",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-69421",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:9b4eae8d050a088d4bc0109b3e725d3dfd625b4d480f8fec4d72826998cdaa75",
+          "Title": "openssl: OpenSSL: Denial of Service via malformed PKCS#12 file processing",
+          "Description": "Issue summary: Processing a malformed PKCS#12 file can trigger a NULL pointer\ndereference in the PKCS12_item_decrypt_d2i_ex() function.\n\nImpact summary: A NULL pointer dereference can trigger a crash which leads to\nDenial of Service for an application processing PKCS#12 files.\n\nThe PKCS12_item_decrypt_d2i_ex() function does not check whether the oct\nparameter is NULL before dereferencing it. When called from\nPKCS12_unpack_p7encdata() with a malformed PKCS#12 file, this parameter can\nbe NULL, causing a crash. The vulnerability is limited to Denial of Service\nand cannot be escalated to achieve code execution or memory disclosure.\n\nExploiting this issue requires an attacker to provide a malformed PKCS#12 file\nto an application that processes it. For that reason the issue was assessed as\nLow severity according to our Security Policy.\n\nThe FIPS modules in 3.6, 3.5, 3.4, 3.3 and 3.0 are not affected by this issue,\nas the PKCS#12 implementation is outside the OpenSSL FIPS module boundary.\n\nOpenSSL 3.6, 3.5, 3.4, 3.3, 3.0, 1.1.1 and 1.0.2 are vulnerable to this issue.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-476"],
+          "VendorSeverity": {
+            "alma": 3,
+            "amazon": 3,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 3,
+            "nvd": 3,
+            "oracle-oval": 3,
+            "photon": 3,
+            "redhat": 1,
+            "rocky": 3,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2026:1472",
+            "https://access.redhat.com/errata/RHSA-2026:1473",
+            "https://access.redhat.com/security/cve/CVE-2025-69421",
+            "https://bugzilla.redhat.com/2430375",
+            "https://bugzilla.redhat.com/2430376",
+            "https://bugzilla.redhat.com/2430377",
+            "https://bugzilla.redhat.com/2430378",
+            "https://bugzilla.redhat.com/2430379",
+            "https://bugzilla.redhat.com/2430380",
+            "https://bugzilla.redhat.com/2430381",
+            "https://bugzilla.redhat.com/2430386",
+            "https://bugzilla.redhat.com/2430387",
+            "https://bugzilla.redhat.com/2430388",
+            "https://bugzilla.redhat.com/2430389",
+            "https://bugzilla.redhat.com/2430390",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430375",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430376",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430377",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430378",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430379",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430380",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430381",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430386",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430387",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430388",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430389",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2430390",
+            "https://cert-portal.siemens.com/productcert/html/ssa-265688.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-11187",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-15467",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-15468",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-15469",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-66199",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-68160",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69418",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69419",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69420",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-69421",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-22795",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-22796",
+            "https://errata.almalinux.org/9/ALSA-2026-1473.html",
+            "https://errata.rockylinux.org/RLSA-2026:1472",
+            "https://github.com/advisories/GHSA-w9rv-xc8m-cmqp",
+            "https://github.com/openssl/openssl/commit/3524a29271f8191b8fd8a5257eb05173982a097b",
+            "https://github.com/openssl/openssl/commit/36ecb4960872a4ce04bf6f1e1f4e78d75ec0c0c7",
+            "https://github.com/openssl/openssl/commit/4bbc8d41a72c842ce4077a8a3eccd1109aaf74bd",
+            "https://github.com/openssl/openssl/commit/643986985cd1c21221f941129d76fe0c2785aeb3",
+            "https://github.com/openssl/openssl/commit/a2dbc539f0f9cc63832709fa5aa33ad9495eb19c",
+            "https://linux.oracle.com/cve/CVE-2025-69421.html",
+            "https://linux.oracle.com/errata/ELSA-2026-50081.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-69421",
+            "https://openssl-library.org/news/secadv/20260127.txt",
+            "https://ubuntu.com/security/notices/USN-7980-1",
+            "https://ubuntu.com/security/notices/USN-7980-2",
+            "https://www.cve.org/CVERecord?id=CVE-2025-69421"
+          ],
+          "PublishedDate": "2026-01-27T16:16:34.437Z",
+          "LastModifiedDate": "2026-06-17T10:00:40.683Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-1255",
+          "PkgID": "libcrypto3@3.0.8-r3",
+          "PkgName": "libcrypto3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3",
+            "UID": "b116a6d485106adb",
+            "BOMRef": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "3.0.8-r3",
+          "FixedVersion": "3.0.8-r4",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-1255",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:b67e9202e245dbe66817cdd751615f5c5da55903ee96d05f15a23c3f0e448276",
+          "Title": "openssl: Input buffer over-read in AES-XTS implementation on 64 bit ARM",
+          "Description": "Issue summary: The AES-XTS cipher decryption implementation for 64 bit ARM\nplatform contains a bug that could cause it to read past the input buffer,\nleading to a crash.\n\nImpact summary: Applications that use the AES-XTS algorithm on the 64 bit ARM\nplatform can crash in rare circumstances. The AES-XTS algorithm is usually\nused for disk encryption.\n\nThe AES-XTS cipher decryption implementation for 64 bit ARM platform will read\npast the end of the ciphertext buffer if the ciphertext size is 4 mod 5 in 16\nbyte blocks, e.g. 144 bytes or 1024 bytes. If the memory after the ciphertext\nbuffer is unmapped, this will trigger a crash which results in a denial of\nservice.\n\nIf an attacker can control the size and location of the ciphertext buffer\nbeing decrypted by an application using AES-XTS on 64 bit ARM, the\napplication is affected. This is fairly unlikely making this issue\na Low severity one.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-125"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 1,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.9
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.9
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.1
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2023/04/20/13",
+            "https://access.redhat.com/errata/RHSA-2023:3722",
+            "https://access.redhat.com/security/cve/CVE-2023-1255",
+            "https://bugzilla.redhat.com/2181082",
+            "https://bugzilla.redhat.com/2182561",
+            "https://bugzilla.redhat.com/2182565",
+            "https://bugzilla.redhat.com/2188461",
+            "https://bugzilla.redhat.com/2207947",
+            "https://errata.almalinux.org/9/ALSA-2023-3722.html",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=02ac9c9420275868472f33b01def01218742b8bb",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=bc2f61ad70971869b242fc1cb445b98bad50074a",
+            "https://github.com/advisories/GHSA-4wp2-xw7p-2gfx",
+            "https://linux.oracle.com/cve/CVE-2023-1255.html",
+            "https://linux.oracle.com/errata/ELSA-2023-3722.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-1255",
+            "https://security.netapp.com/advisory/ntap-20230908-0006/",
+            "https://ubuntu.com/security/notices/USN-6119-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-1255",
+            "https://www.openssl.org/news/secadv/20230419.txt",
+            "https://www.openssl.org/news/secadv/20230420.txt"
+          ],
+          "PublishedDate": "2023-04-20T17:15:06.883Z",
+          "LastModifiedDate": "2026-06-17T05:27:28.607Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-2650",
+          "PkgID": "libcrypto3@3.0.8-r3",
+          "PkgName": "libcrypto3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3",
+            "UID": "b116a6d485106adb",
+            "BOMRef": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "3.0.8-r3",
+          "FixedVersion": "3.0.9-r0",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-2650",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:772fdd0d47dd01c99aa01380c86195b743491d006ad9bc92fb65c2e781382554",
+          "Title": "openssl: Possible DoS translating ASN.1 object identifiers",
+          "Description": "Issue summary: Processing some specially crafted ASN.1 object identifiers or\ndata containing them may be very slow.\n\nImpact summary: Applications that use OBJ_obj2txt() directly, or use any of\nthe OpenSSL subsystems OCSP, PKCS7/SMIME, CMS, CMP/CRMF or TS with no message\nsize limit may experience notable to very long delays when processing those\nmessages, which may lead to a Denial of Service.\n\nAn OBJECT IDENTIFIER is composed of a series of numbers - sub-identifiers -\nmost of which have no size limit.  OBJ_obj2txt() may be used to translate\nan ASN.1 OBJECT IDENTIFIER given in DER encoding form (using the OpenSSL\ntype ASN1_OBJECT) to its canonical numeric text form, which are the\nsub-identifiers of the OBJECT IDENTIFIER in decimal form, separated by\nperiods.\n\nWhen one of the sub-identifiers in the OBJECT IDENTIFIER is very large\n(these are sizes that are seen as absurdly large, taking up tens or hundreds\nof KiBs), the translation to a decimal number in text may take a very long\ntime.  The time complexity is O(n^2) with 'n' being the size of the\nsub-identifiers in bytes (*).\n\nWith OpenSSL 3.0, support to fetch cryptographic algorithms using names /\nidentifiers in string form was introduced.  This includes using OBJECT\nIDENTIFIERs in canonical numeric text form as identifiers for fetching\nalgorithms.\n\nSuch OBJECT IDENTIFIERs may be received through the ASN.1 structure\nAlgorithmIdentifier, which is commonly used in multiple protocols to specify\nwhat cryptographic algorithm should be used to sign or verify, encrypt or\ndecrypt, or digest passed data.\n\nApplications that call OBJ_obj2txt() directly with untrusted data are\naffected, with any version of OpenSSL.  If the use is for the mere purpose\nof display, the severity is considered low.\n\nIn OpenSSL 3.0 and newer, this affects the subsystems OCSP, PKCS7/SMIME,\nCMS, CMP/CRMF or TS.  It also impacts anything that processes X.509\ncertificates, including simple things like verifying its signature.\n\nThe impact on TLS is relatively low, because all versions of OpenSSL have a\n100KiB limit on the peer's certificate chain.  Additionally, this only\nimpacts clients, or servers that have explicitly enabled client\nauthentication.\n\nIn OpenSSL 1.1.1 and 1.0.2, this only affects displaying diverse objects,\nsuch as X.509 certificates.  This is assumed to not happen in such a way\nthat it would cause a Denial of Service, so these versions are considered\nnot affected by this issue in such a way that it would be cause for concern,\nand the severity is therefore considered low.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-770"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 3,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2023/05/30/1",
+            "https://access.redhat.com/errata/RHSA-2023:6330",
+            "https://access.redhat.com/security/cve/CVE-2023-2650",
+            "https://bugzilla.redhat.com/1858038",
+            "https://bugzilla.redhat.com/2207947",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-699386.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-943925.html",
+            "https://errata.almalinux.org/9/ALSA-2023-6330.html",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=423a2bc737a908ad0c77bda470b2b59dc879936b",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=853c5e56ee0b8650c73140816bb8b91d6163422c",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=9e209944b35cf82368071f160a744b6178f9b098",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=db779b0e10b047f2585615e0b8f2acdf21f8544a",
+            "https://github.com/advisories/GHSA-gqxg-9vfr-p9cg",
+            "https://linux.oracle.com/cve/CVE-2023-2650.html",
+            "https://linux.oracle.com/errata/ELSA-2023-6330.html",
+            "https://lists.debian.org/debian-lts-announce/2023/06/msg00011.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-2650",
+            "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2023-0009",
+            "https://security.gentoo.org/glsa/202402-08",
+            "https://security.netapp.com/advisory/ntap-20230703-0001/",
+            "https://security.netapp.com/advisory/ntap-20231027-0009/",
+            "https://ubuntu.com/security/notices/USN-6119-1",
+            "https://ubuntu.com/security/notices/USN-6188-1",
+            "https://ubuntu.com/security/notices/USN-6672-1",
+            "https://ubuntu.com/security/notices/USN-7894-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-2650",
+            "https://www.debian.org/security/2023/dsa-5417",
+            "https://www.openssl.org/news/secadv/20230530.txt"
+          ],
+          "PublishedDate": "2023-05-30T14:15:09.683Z",
+          "LastModifiedDate": "2026-10-14T21:17:15.14Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-2975",
+          "PkgID": "libcrypto3@3.0.8-r3",
+          "PkgName": "libcrypto3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3",
+            "UID": "b116a6d485106adb",
+            "BOMRef": "pkg:apk/alpine/libcrypto3@3.0.8-r3?arch=x86_64&distro=3.17.3"
+          },
+          "InstalledVersion": "3.0.8-r3",
+          "FixedVersion": "3.0.9-r2",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:f56be85fc22e46face30e2c3de3f7fe7c15f8fd7c4e5add29d7f64b87abdaa09",
+            "DiffID": "sha256:f1417ff83b319fbdae6dd9cd6d8c9c88002dcd75ecf6ec201c8c6894681cf2b5"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-2975",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:50a35a275d7f7f8691d96d6ee0658ca04798b2bdfc39368eb21f204eff20a5c0",
+          "Title": "openssl: AES-SIV cipher implementation contains a bug that causes it to ignore empty associated data entries",
+          "Description": "Issue summary: The AES-SIV cipher implementation contains a bug that causes\nit to ignore empty associated data entries which are unauthenticated as\na consequence.\n\nImpact summary: Applications that use the AES-SIV algorithm and want to\nauthenticate empty data entries as associated data can be misled by removing,\nadding or reordering such empty entries as these are ignored by the OpenSSL\nimplementation. We are currently unaware of any such applications.\n\nThe AES-SIV algorithm allows for authentication of multiple associated\ndata entries along with the encryption. To authenticate empty data the\napplication has to call EVP_EncryptUpdate() (or EVP_CipherUpdate()) with\nNULL pointer as the output buffer and 0 as the input buffer length.\nThe AES-SIV implementation in OpenSSL just returns success for such a call\ninstead of performing the associated data authentication operation.\nThe empty data thus will not be authenticated.\n\nAs this issue does not affect non-empty associated data authentication and\nwe expect it to be rare for an application to use empty associated data\nentries this is qualified as Low severity issue.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-354", "CWE-287"],
+          "VendorSeverity": {
+            "alma": 1,
+            "amazon": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 1,
+            "photon": 2,
+            "redhat": 1,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+              "V3Score": 5.3
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+              "V3Score": 5.3
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+              "V3Score": 5.3
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2023/07/15/1",
+            "http://www.openwall.com/lists/oss-security/2023/07/19/5",
+            "https://access.redhat.com/errata/RHSA-2024:2447",
+            "https://access.redhat.com/security/cve/CVE-2023-2975",
+            "https://bugzilla.redhat.com/2223016",
+            "https://bugzilla.redhat.com/2224962",
+            "https://bugzilla.redhat.com/2227852",
+            "https://bugzilla.redhat.com/2248616",
+            "https://bugzilla.redhat.com/2257571",
+            "https://bugzilla.redhat.com/2258502",
+            "https://bugzilla.redhat.com/2259944",
+            "https://errata.almalinux.org/9/ALSA-2024-2447.html",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=00e2f5eea29994d19293ec4e8c8775ba73678598",
+            "https://git.openssl.org/gitweb/?p=openssl.git;a=commitdiff;h=6a83f0c958811f07e0d11dfc6b5a6a98edfd5bdc",
+            "https://github.com/advisories/GHSA-hpqg-7fjp-436p",
+            "https://linux.oracle.com/cve/CVE-2023-2975.html",
+            "https://linux.oracle.com/errata/ELSA-2024-2447.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-2975",
+            "https://security.gentoo.org/glsa/202402-08",
+            "https://security.netapp.com/advisory/ntap-20230725-0004",
+            "https://security.netapp.com/advisory/ntap-20230725-0004/",
+            "https://ubuntu.com/security/notices/USN-6450-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-2975",
+            "https://www.openssl.org/news/secadv/20230714.txt"
+          ],
+          "PublishedDate": "2023-07-14T12:15:09.023Z",
+          "LastModifiedDate": "2026-06-17T05:53:55.287Z"
+        }
+      ]
+    },
+    {
+      "Target": "Node.js",
+      "Class": "lang-pkgs",
+      "Type": "node-pkg",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2025-69873",
+          "VendorIDs": ["GHSA-2g4f-4pwh-qvx6"],
+          "PkgID": "ajv@6.12.6",
+          "PkgName": "ajv",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/har-validator/node_modules/ajv/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/ajv@6.12.6",
+            "UID": "b9718956ea8c95ce",
+            "BOMRef": "pkg:npm/ajv@6.12.6"
+          },
+          "InstalledVersion": "6.12.6",
+          "FixedVersion": "8.18.0, 6.14.0",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-69873",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:e60019248483252c8fa38c4e881c8fef790df69427334906b2a7ffcd67000d8c",
+          "Title": "ajv: ReDoS via $data reference",
+          "Description": "ajv (Another JSON Schema Validator) before 8.18.0 is vulnerable to Regular Expression Denial of Service (ReDoS) when the $data option is enabled. The pattern keyword accepts runtime data via JSON Pointer syntax ($data reference), which is passed directly to the JavaScript RegExp() constructor without validation. An attacker can inject a malicious regex pattern (e.g., \"^(a|a)*$\") combined with crafted input to cause catastrophic backtracking. A 31-character payload causes approximately 44 seconds of CPU blocking, with each additional character doubling execution time. This enables complete denial of service with a single HTTP request against any API using ajv with $data: true for dynamic schema validation. This issue is also fixed in version 6.14.0.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-1333", "CWE-400"],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "redhat": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N/E:P",
+              "V40Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2026:10093",
+            "https://access.redhat.com/errata/RHSA-2026:13512",
+            "https://access.redhat.com/errata/RHSA-2026:14774",
+            "https://access.redhat.com/errata/RHSA-2026:15091",
+            "https://access.redhat.com/errata/RHSA-2026:16874",
+            "https://access.redhat.com/errata/RHSA-2026:19712",
+            "https://access.redhat.com/errata/RHSA-2026:26211",
+            "https://access.redhat.com/errata/RHSA-2026:26214",
+            "https://access.redhat.com/errata/RHSA-2026:33371",
+            "https://access.redhat.com/errata/RHSA-2026:36651",
+            "https://access.redhat.com/errata/RHSA-2026:40118",
+            "https://access.redhat.com/errata/RHSA-2026:40945",
+            "https://access.redhat.com/errata/RHSA-2026:40984",
+            "https://access.redhat.com/errata/RHSA-2026:41941",
+            "https://access.redhat.com/errata/RHSA-2026:41944",
+            "https://access.redhat.com/errata/RHSA-2026:5168",
+            "https://access.redhat.com/errata/RHSA-2026:5807",
+            "https://access.redhat.com/errata/RHSA-2026:5907",
+            "https://access.redhat.com/errata/RHSA-2026:5910",
+            "https://access.redhat.com/errata/RHSA-2026:6192",
+            "https://access.redhat.com/errata/RHSA-2026:6277",
+            "https://access.redhat.com/errata/RHSA-2026:6309",
+            "https://access.redhat.com/errata/RHSA-2026:6497",
+            "https://access.redhat.com/errata/RHSA-2026:6567",
+            "https://access.redhat.com/errata/RHSA-2026:6568",
+            "https://access.redhat.com/errata/RHSA-2026:6802",
+            "https://access.redhat.com/errata/RHSA-2026:7314",
+            "https://access.redhat.com/errata/RHSA-2026:9742",
+            "https://access.redhat.com/security/cve/CVE-2025-69873",
+            "https://advisory.echohq.com/cve/CVE-2025-69873",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2439070",
+            "https://github.com/EthanKim88/ethan-cve-disclosures/blob/main/CVE-2025-69873-ajv-ReDoS.md",
+            "https://github.com/advisories/GHSA-2g4f-4pwh-qvx6",
+            "https://github.com/ajv-validator/ajv",
+            "https://github.com/ajv-validator/ajv/commit/720a23fa453ffae8340e92c9b0fe886c54cfe0d5",
+            "https://github.com/ajv-validator/ajv/pull/2586",
+            "https://github.com/ajv-validator/ajv/pull/2588",
+            "https://github.com/ajv-validator/ajv/pull/2590",
+            "https://github.com/ajv-validator/ajv/releases/tag/v6.14.0",
+            "https://github.com/ajv-validator/ajv/releases/tag/v8.18.0",
+            "https://github.com/github/advisory-database/pull/6991",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-69873",
+            "https://security.access.redhat.com/data/csaf/v2/vex/2025/cve-2025-69873.json",
+            "https://www.cve.org/CVERecord?id=CVE-2025-69873"
+          ],
+          "PublishedDate": "2026-02-11T19:15:50.467Z",
+          "LastModifiedDate": "2026-09-10T13:17:29.42Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2021-3807",
+          "VendorIDs": ["GHSA-93q8-gq69-wqmw"],
+          "PkgID": "ansi-regex@3.0.0",
+          "PkgName": "ansi-regex",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/string-width/node_modules/ansi-regex/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/ansi-regex@3.0.0",
+            "UID": "bb32d0a374fe236d",
+            "BOMRef": "pkg:npm/ansi-regex@3.0.0"
+          },
+          "InstalledVersion": "3.0.0",
+          "FixedVersion": "6.0.1, 5.0.1, 4.1.1, 3.0.1",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2021-3807",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:8f1b26d8bdacf78a24dc0cea7f815fa4a995ac40a2f4c8a4ee30cfc7a2e06017",
+          "Title": "nodejs-ansi-regex: Regular expression denial of service (ReDoS) matching ANSI escape codes",
+          "Description": "ansi-regex is vulnerable to Inefficient Regular Expression Complexity",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-1333"],
+          "VendorSeverity": {
+            "alma": 2,
+            "ghsa": 3,
+            "nvd": 3,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V2Score": 7.8,
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2022:6595",
+            "https://access.redhat.com/security/cve/CVE-2021-3807",
+            "https://app.snyk.io/vuln/SNYK-JS-ANSIREGEX-1583908",
+            "https://bugzilla.redhat.com/1907444",
+            "https://bugzilla.redhat.com/1945459",
+            "https://bugzilla.redhat.com/1964461",
+            "https://bugzilla.redhat.com/2007557",
+            "https://bugzilla.redhat.com/2098556",
+            "https://bugzilla.redhat.com/2102001",
+            "https://bugzilla.redhat.com/2105422",
+            "https://bugzilla.redhat.com/2105426",
+            "https://bugzilla.redhat.com/2105428",
+            "https://bugzilla.redhat.com/2105430",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1907444",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1945459",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1964461",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2007557",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2098556",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2102001",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2105422",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2105426",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2105428",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2105430",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2121019",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2124299",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-28469",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-7788",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-33502",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3807",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-29244",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32212",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32213",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32214",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32215",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-33987",
+            "https://errata.almalinux.org/9/ALSA-2022-6595.html",
+            "https://errata.rockylinux.org/RLSA-2022:6595",
+            "https://github.com/chalk/ansi-regex",
+            "https://github.com/chalk/ansi-regex/commit/419250fa510bf31b4cc672e76537a64f9332e1f1",
+            "https://github.com/chalk/ansi-regex/commit/75a657da7af875b2e2724fd6331bf0a4b23d3c9a",
+            "https://github.com/chalk/ansi-regex/commit/8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9",
+            "https://github.com/chalk/ansi-regex/commit/c3c0b3f2736b9c01feec0fef33980c43720dcde8",
+            "https://github.com/chalk/ansi-regex/issues/38#issuecomment-924086311",
+            "https://github.com/chalk/ansi-regex/issues/38#issuecomment-925924774",
+            "https://github.com/chalk/ansi-regex/releases/tag/v6.0.1",
+            "https://huntr.dev/bounties/5b3cf33b-ede0-4398-9974-800876dfd994",
+            "https://linux.oracle.com/cve/CVE-2021-3807.html",
+            "https://linux.oracle.com/errata/ELSA-2022-6595.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2021-3807",
+            "https://security.netapp.com/advisory/ntap-20221014-0002",
+            "https://security.netapp.com/advisory/ntap-20221014-0002/",
+            "https://www.cve.org/CVERecord?id=CVE-2021-3807",
+            "https://www.oracle.com/security-alerts/cpuapr2022.html"
+          ],
+          "PublishedDate": "2021-09-17T07:15:09.273Z",
+          "LastModifiedDate": "2026-10-08T22:17:11.557Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2021-3807",
+          "VendorIDs": ["GHSA-93q8-gq69-wqmw"],
+          "PkgID": "ansi-regex@4.1.0",
+          "PkgName": "ansi-regex",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/yargs/node_modules/ansi-regex/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/ansi-regex@4.1.0",
+            "UID": "e9b1944e4074d177",
+            "BOMRef": "pkg:npm/ansi-regex@4.1.0"
+          },
+          "InstalledVersion": "4.1.0",
+          "FixedVersion": "6.0.1, 5.0.1, 4.1.1, 3.0.1",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2021-3807",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:eb0d6589fe1390890f8ec96534e1ebf06aeb3a04513984e5b90ae53931892faf",
+          "Title": "nodejs-ansi-regex: Regular expression denial of service (ReDoS) matching ANSI escape codes",
+          "Description": "ansi-regex is vulnerable to Inefficient Regular Expression Complexity",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-1333"],
+          "VendorSeverity": {
+            "alma": 2,
+            "ghsa": 3,
+            "nvd": 3,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:L/Au:N/C:N/I:N/A:C",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V2Score": 7.8,
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2022:6595",
+            "https://access.redhat.com/security/cve/CVE-2021-3807",
+            "https://app.snyk.io/vuln/SNYK-JS-ANSIREGEX-1583908",
+            "https://bugzilla.redhat.com/1907444",
+            "https://bugzilla.redhat.com/1945459",
+            "https://bugzilla.redhat.com/1964461",
+            "https://bugzilla.redhat.com/2007557",
+            "https://bugzilla.redhat.com/2098556",
+            "https://bugzilla.redhat.com/2102001",
+            "https://bugzilla.redhat.com/2105422",
+            "https://bugzilla.redhat.com/2105426",
+            "https://bugzilla.redhat.com/2105428",
+            "https://bugzilla.redhat.com/2105430",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1907444",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1945459",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1964461",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2007557",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2098556",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2102001",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2105422",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2105426",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2105428",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2105430",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2121019",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2124299",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-28469",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-7788",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-33502",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3807",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-29244",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32212",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32213",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32214",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32215",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-33987",
+            "https://errata.almalinux.org/9/ALSA-2022-6595.html",
+            "https://errata.rockylinux.org/RLSA-2022:6595",
+            "https://github.com/chalk/ansi-regex",
+            "https://github.com/chalk/ansi-regex/commit/419250fa510bf31b4cc672e76537a64f9332e1f1",
+            "https://github.com/chalk/ansi-regex/commit/75a657da7af875b2e2724fd6331bf0a4b23d3c9a",
+            "https://github.com/chalk/ansi-regex/commit/8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9",
+            "https://github.com/chalk/ansi-regex/commit/c3c0b3f2736b9c01feec0fef33980c43720dcde8",
+            "https://github.com/chalk/ansi-regex/issues/38#issuecomment-924086311",
+            "https://github.com/chalk/ansi-regex/issues/38#issuecomment-925924774",
+            "https://github.com/chalk/ansi-regex/releases/tag/v6.0.1",
+            "https://huntr.dev/bounties/5b3cf33b-ede0-4398-9974-800876dfd994",
+            "https://linux.oracle.com/cve/CVE-2021-3807.html",
+            "https://linux.oracle.com/errata/ELSA-2022-6595.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2021-3807",
+            "https://security.netapp.com/advisory/ntap-20221014-0002",
+            "https://security.netapp.com/advisory/ntap-20221014-0002/",
+            "https://www.cve.org/CVERecord?id=CVE-2021-3807",
+            "https://www.oracle.com/security-alerts/cpuapr2022.html"
+          ],
+          "PublishedDate": "2021-09-17T07:15:09.273Z",
+          "LastModifiedDate": "2026-10-08T22:17:11.557Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-102276",
+          "VendorIDs": ["GHSA-6j4f-fj2g-mc7p"],
+          "PkgID": "brace-expansion@1.1.11",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@1.1.11",
+            "UID": "a9fdc03124bfa15b",
+            "BOMRef": "pkg:npm/brace-expansion@1.1.11"
+          },
+          "InstalledVersion": "1.1.11",
+          "FixedVersion": "5.0.10, 3.0.7, 2.1.5, 1.1.19",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-102276",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:d100a1cfff450ae31a36f91513e144c73860d3ced3cc655f5e43561ddcf2f0ff",
+          "Title": "brace-expansion: brace-expansion: Denial of Service via stack exhaustion from crafted brace patterns",
+          "Description": "The brace-expansion library generates arbitrary strings containing a common prefix and suffix. Prior to 1.1.19, 2.1.5, 3.0.7, and 5.0.10, crafted brace patterns can exhaust the native stack in parseCommaParts because parseCommaParts recursively processes the remainder once per brace group and uses push.apply to pass every element of a very large comma-part array as a function argument. Patterns containing many comma-separated brace groups trigger the recursive path, while the large array triggers the argument-array path without deep recursion. These paths cause recursive and argument-array native stack exhaustion before max or maxLength can limit output, potentially terminating the Node.js process in a process-terminating denial of service. This issue is fixed in versions 1.1.19, 2.1.5, 3.0.7, and 5.0.10.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-400", "CWE-674"],
+          "VendorSeverity": {
+            "alma": 3,
+            "amazon": 3,
+            "ghsa": 3,
+            "oracle-oval": 3,
+            "redhat": 3,
+            "rocky": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2026:98522",
+            "https://access.redhat.com/errata/RHSA-2026:98619",
+            "https://access.redhat.com/security/cve/CVE-2026-102276",
+            "https://advisory.echohq.com/cve/CVE-2026-102276",
+            "https://bugzilla.redhat.com/2542700",
+            "https://bugzilla.redhat.com/2542707",
+            "https://bugzilla.redhat.com/2553656",
+            "https://bugzilla.redhat.com/2553677",
+            "https://bugzilla.redhat.com/2553678",
+            "https://bugzilla.redhat.com/2553679",
+            "https://bugzilla.redhat.com/2558973",
+            "https://bugzilla.redhat.com/2559870",
+            "https://bugzilla.redhat.com/2559873",
+            "https://bugzilla.redhat.com/2559875",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2490521",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2491494",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493325",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493326",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493329",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493331",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493332",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493333",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493335",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493336",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493337",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2508485",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509171",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509175",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509178",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509179",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509653",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510853",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510854",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510857",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510858",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2511089",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2542700",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2542707",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2553656",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2553677",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2553678",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2553679",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559870",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559873",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559875",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102276",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102278",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-105482",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-105483",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-106069",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-109383",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-109829",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-109869",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13697",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48615",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48617",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48618",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48619",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48928",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48930",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48931",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48933",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48934",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48935",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48936",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56847",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56848",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56850",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58039",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58040",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58041",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58042",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58043",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58044",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58045",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-87018",
+            "https://errata.almalinux.org/9/ALSA-2026-98522.html",
+            "https://errata.rockylinux.org/RLSA-2026:98619",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/commit/0bcbfc0a5928c3073d48f42999d1ce4fc1c42fbc",
+            "https://github.com/juliangruber/brace-expansion/commit/316359e6019c39b3254c8ba8e25dc586a480652c",
+            "https://github.com/juliangruber/brace-expansion/commit/5171e681c0922b7ae8bfaf9a331e309107be6edc",
+            "https://github.com/juliangruber/brace-expansion/commit/6735c94873ca570bcdd6a0690033bdd3126379d3",
+            "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-6j4f-fj2g-mc7p",
+            "https://linux.oracle.com/cve/CVE-2026-102276.html",
+            "https://linux.oracle.com/errata/ELSA-2026-98619.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-102276",
+            "https://www.cve.org/CVERecord?id=CVE-2026-102276"
+          ],
+          "PublishedDate": "2026-09-28T21:17:16.033Z",
+          "LastModifiedDate": "2026-09-30T19:57:08.043Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-102278",
+          "VendorIDs": ["GHSA-qhr7-859c-m2p7"],
+          "PkgID": "brace-expansion@1.1.11",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@1.1.11",
+            "UID": "a9fdc03124bfa15b",
+            "BOMRef": "pkg:npm/brace-expansion@1.1.11"
+          },
+          "InstalledVersion": "1.1.11",
+          "FixedVersion": "5.0.11, 3.0.8, 2.1.6, 1.1.20",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-102278",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:a52f5d46a004a303d6bd5491cbc0e2a6c5c028058fd01c09f7953846ef2a94d9",
+          "Title": "brace-expansion: brace-expansion: Denial of Service via uncontrolled recursion in nested brace patterns",
+          "Description": "The brace-expansion library generates arbitrary strings containing a common prefix and suffix. Prior to 1.1.20, 2.1.6, 3.0.8, and 5.0.11, deeply nested brace groups cause expand_() to recurse once per nesting level at comma-member and single-set expansion sites, exhausting the native stack before output limits can apply and potentially terminating the Node.js process. expand_ performs uncontrolled recursion for nested brace alternatives and single-part sets. deeply nested brace groups supplied as an untrusted pattern. expand_ is affected. expand is affected. Comma members is affected. Single set is affected. native stack exhaustion during nested sub-expansion. process-terminating denial of service. This issue is fixed in versions 1.1.20, 2.1.6, 3.0.8, and 5.0.11.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-400", "CWE-674"],
+          "VendorSeverity": {
+            "alma": 3,
+            "amazon": 2,
+            "ghsa": 3,
+            "oracle-oval": 3,
+            "redhat": 3,
+            "rocky": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2026:98522",
+            "https://access.redhat.com/errata/RHSA-2026:98619",
+            "https://access.redhat.com/security/cve/CVE-2026-102278",
+            "https://advisory.echohq.com/cve/CVE-2026-102278",
+            "https://bugzilla.redhat.com/2542700",
+            "https://bugzilla.redhat.com/2542707",
+            "https://bugzilla.redhat.com/2553656",
+            "https://bugzilla.redhat.com/2553677",
+            "https://bugzilla.redhat.com/2553678",
+            "https://bugzilla.redhat.com/2553679",
+            "https://bugzilla.redhat.com/2558973",
+            "https://bugzilla.redhat.com/2559870",
+            "https://bugzilla.redhat.com/2559873",
+            "https://bugzilla.redhat.com/2559875",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2490521",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2491494",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493325",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493326",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493329",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493331",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493332",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493333",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493335",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493336",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2493337",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2508485",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509171",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509175",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509178",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509179",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2509653",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510853",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510854",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510857",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510858",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2511089",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2542700",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2542707",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2553656",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2553677",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2553678",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2553679",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559870",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559873",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559875",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102276",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102278",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-105482",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-105483",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-106069",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-109383",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-109829",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-109869",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13697",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48615",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48617",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48618",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48619",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48928",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48930",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48931",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48933",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48934",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48935",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-48936",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56847",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56848",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56850",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58039",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58040",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58041",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58042",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58043",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58044",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-58045",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-87018",
+            "https://errata.almalinux.org/9/ALSA-2026-98522.html",
+            "https://errata.rockylinux.org/RLSA-2026:98619",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/commit/1efee7c397c191da6287a78ec19512476a966a7b",
+            "https://github.com/juliangruber/brace-expansion/commit/935d78f32f335b2ff76578e5c5e877d31ae9888c",
+            "https://github.com/juliangruber/brace-expansion/commit/de84f144e9816f30e25fc8179e2e1249ab6df0db",
+            "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-qhr7-859c-m2p7",
+            "https://linux.oracle.com/cve/CVE-2026-102278.html",
+            "https://linux.oracle.com/errata/ELSA-2026-98619.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-102278",
+            "https://www.cve.org/CVERecord?id=CVE-2026-102278"
+          ],
+          "PublishedDate": "2026-09-28T21:17:16.517Z",
+          "LastModifiedDate": "2026-10-01T15:17:25.593Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-13149",
+          "VendorIDs": ["GHSA-3jxr-9vmj-r5cp"],
+          "PkgID": "brace-expansion@1.1.11",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@1.1.11",
+            "UID": "a9fdc03124bfa15b",
+            "BOMRef": "pkg:npm/brace-expansion@1.1.11"
+          },
+          "InstalledVersion": "1.1.11",
+          "FixedVersion": "5.0.7, 1.1.16, 2.1.2",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-13149",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:f5c85129831e0329c27edbb3c76578fb753d0efddb1705193ce865c639d06c52",
+          "Title": "brace-expansion: Brace-expansion: Denial of Service due to exponential-time complexity",
+          "Description": "brace-expansion through 5.0.6 is vulnerable to denial of service. The expand() function exhibits exponential-time complexity in the number of consecutive non-expanding '{}' brace groups. An attacker who passes a crafted string to expand(), directly or transitively, can cause significant CPU consumption and event-loop blocking. The max option does not mitigate this, as it bounds the output size rather than the recursion work.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-400", "CWE-407"],
+          "VendorSeverity": {
+            "alma": 3,
+            "amazon": 3,
+            "ghsa": 3,
+            "oracle-oval": 3,
+            "redhat": 3,
+            "rocky": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P/S:N/AU:Y/R:U/V:D/RE:M/U:Amber",
+              "V3Score": 5.3,
+              "V40Score": 7.7
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2026:47058",
+            "https://access.redhat.com/errata/RHSA-2026:48034",
+            "https://access.redhat.com/security/cve/CVE-2026-13149",
+            "https://advisory.echohq.com/cve/CVE-2026-13149",
+            "https://bugzilla.redhat.com/2494813",
+            "https://bugzilla.redhat.com/2498116",
+            "https://bugzilla.redhat.com/2498120",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2494813",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2498116",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2498120",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-13149",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-59873",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-59874",
+            "https://errata.almalinux.org/9/ALSA-2026-47058.html",
+            "https://errata.rockylinux.org/RLSA-2026:48034",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/commit/835d6be91201122d9adffb0c0c8c094189ace265",
+            "https://github.com/juliangruber/brace-expansion/commit/c7e33ec13ac1a684c116720843ce24e208611754",
+            "https://github.com/juliangruber/brace-expansion/commit/d74e63030c012e3b7ae81657b8d665619cd51b95",
+            "https://github.com/juliangruber/brace-expansion/pull/122",
+            "https://github.com/juliangruber/brace-expansion/pull/123",
+            "https://github.com/juliangruber/brace-expansion/releases/tag/v1.1.16",
+            "https://github.com/juliangruber/brace-expansion/releases/tag/v2.1.2",
+            "https://github.com/juliangruber/brace-expansion/releases/tag/v5.0.7",
+            "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-3jxr-9vmj-r5cp",
+            "https://linux.oracle.com/cve/CVE-2026-13149.html",
+            "https://linux.oracle.com/errata/ELSA-2026-48034.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-13149",
+            "https://www.cve.org/CVERecord?id=CVE-2026-13149",
+            "https://www.npmjs.com/package/brace-expansion"
+          ],
+          "PublishedDate": "2026-06-30T10:16:34.56Z",
+          "LastModifiedDate": "2026-10-25T21:10:00.77Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-14257",
+          "VendorIDs": ["GHSA-mh99-v99m-4gvg"],
+          "PkgID": "brace-expansion@1.1.11",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@1.1.11",
+            "UID": "a9fdc03124bfa15b",
+            "BOMRef": "pkg:npm/brace-expansion@1.1.11"
+          },
+          "InstalledVersion": "1.1.11",
+          "FixedVersion": "5.0.8, 3.0.3, 2.1.3, 1.1.17",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-14257",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:ca99ba41fa683cb4c88fe8ecf8d0e75ba45dd94d5b62f2ca37d35fad16e17b62",
+          "Title": "brace-expansion: Brace-expansion: Denial of Service via memory exhaustion in expand() function",
+          "Description": "brace-expansion through 5.0.7 is vulnerable to denial of service via memory exhaustion. The expand() function limits the number of results with a max option (default 100,000) but does not bound the length of each result string. By chaining multiple brace groups, an attacker keeps the result count under the limit while making each result progressively longer, so total memory scales with both count and string length until the process hits a fatal, uncatchable out-of-memory error. About 7.5 KB of input ('{a,b}'.repeat(1500)) crashes a default Node.js process. Any application that passes attacker-influenced strings to brace-expansion.expand() - directly or transitively via minimatch / glob brace patterns - can be crashed by a small request. Fixed in 5.0.8 by adding a maxLength option (default 4,000,000) that bounds accumulated output and intermediate arrays.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-400", "CWE-770"],
+          "VendorSeverity": {
+            "alma": 3,
+            "amazon": 3,
+            "ghsa": 3,
+            "oracle-oval": 3,
+            "redhat": 3,
+            "rocky": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2026:55603",
+            "https://access.redhat.com/errata/RHSA-2026:58819",
+            "https://access.redhat.com/security/cve/CVE-2026-14257",
+            "https://advisory.echohq.com/cve/CVE-2026-14257",
+            "https://bugzilla.redhat.com/2506433",
+            "https://bugzilla.redhat.com/2507593",
+            "https://bugzilla.redhat.com/2510722",
+            "https://bugzilla.redhat.com/2510801",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2506433",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2507593",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510722",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510801",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-14257",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-54272",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-69152",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-69192",
+            "https://errata.almalinux.org/9/ALSA-2026-55603.html",
+            "https://errata.rockylinux.org/RLSA-2026:58819",
+            "https://github.com/advisories/GHSA-mh99-v99m-4gvg",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/commit/139d015104e71433ad52a41d19467c48ecbb2c7d",
+            "https://github.com/juliangruber/brace-expansion/commit/a1bd33999ea75262c4749fff3bbb0d1372bd07b5",
+            "https://github.com/juliangruber/brace-expansion/commit/cb4b9e47cc2ec777c14b2b4492fb431a56f6a031",
+            "https://github.com/juliangruber/brace-expansion/commit/d13ff455a58b0d56704f0111e3c2a0b16ceb06eb",
+            "https://github.com/juliangruber/brace-expansion/pull/129",
+            "https://github.com/juliangruber/brace-expansion/pull/130",
+            "https://github.com/juliangruber/brace-expansion/pull/136",
+            "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-mh99-v99m-4gvg",
+            "https://linux.oracle.com/cve/CVE-2026-14257.html",
+            "https://linux.oracle.com/errata/ELSA-2026-58819.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-14257",
+            "https://www.cve.org/CVERecord?id=CVE-2026-14257",
+            "https://www.npmjs.com/package/brace-expansion"
+          ],
+          "PublishedDate": "2026-07-23T14:17:00.25Z",
+          "LastModifiedDate": "2026-10-24T13:10:00.147Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-69152",
+          "VendorIDs": ["GHSA-rgw5-rvv9-x895"],
+          "PkgID": "brace-expansion@1.1.11",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@1.1.11",
+            "UID": "a9fdc03124bfa15b",
+            "BOMRef": "pkg:npm/brace-expansion@1.1.11"
+          },
+          "InstalledVersion": "1.1.11",
+          "FixedVersion": "1.1.18, 2.1.4, 3.0.6, 5.0.9",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-69152",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:cf23ae7c6a49d1cf139c74cd10f37f0798f7536d3c4db5a97d5d8c8c0ea9fd56",
+          "Title": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation",
+          "Description": "The brace-expansion library generates arbitrary strings containing a common prefix and suffix. Prior to 1.1.18, 2.1.4, 3.0.6, and 5.0.9, expand() does not apply maxLength while constructing comma-alternative intermediate arrays or padded sequences, allowing attacker-controlled input to exhaust memory or block the event loop. The fix for CVE-2026-14257 is bypassed by the vulnerability. This issue is fixed in versions 1.1.18, 2.1.4, 3.0.6, and 5.0.9.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-400", "CWE-770"],
+          "VendorSeverity": {
+            "alma": 3,
+            "amazon": 3,
+            "ghsa": 3,
+            "oracle-oval": 3,
+            "redhat": 3,
+            "rocky": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2026:55603",
+            "https://access.redhat.com/errata/RHSA-2026:58819",
+            "https://access.redhat.com/security/cve/CVE-2026-69152",
+            "https://advisory.echohq.com/cve/CVE-2026-69152",
+            "https://bugzilla.redhat.com/2506433",
+            "https://bugzilla.redhat.com/2507593",
+            "https://bugzilla.redhat.com/2510722",
+            "https://bugzilla.redhat.com/2510801",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2506433",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2507593",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510722",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2510801",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-14257",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-54272",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-69152",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-69192",
+            "https://errata.almalinux.org/9/ALSA-2026-55603.html",
+            "https://errata.rockylinux.org/RLSA-2026:58819",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/commit/139d015104e71433ad52a41d19467c48ecbb2c7d",
+            "https://github.com/juliangruber/brace-expansion/commit/1e30c930238d7162802d88a94189182def178dac",
+            "https://github.com/juliangruber/brace-expansion/commit/688a99eeaab02627c2b89ba8ba4821fecfa659cf",
+            "https://github.com/juliangruber/brace-expansion/commit/cb4b9e47cc2ec777c14b2b4492fb431a56f6a031",
+            "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-rgw5-rvv9-x895",
+            "https://linux.oracle.com/cve/CVE-2026-69152.html",
+            "https://linux.oracle.com/errata/ELSA-2026-58819.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-69152",
+            "https://www.cve.org/CVERecord?id=CVE-2026-69152"
+          ],
+          "PublishedDate": "2026-08-03T17:16:45.953Z",
+          "LastModifiedDate": "2026-10-23T21:10:00.157Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-102277",
+          "VendorIDs": ["GHSA-q2hr-2g5m-vwhr"],
+          "PkgID": "brace-expansion@1.1.11",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@1.1.11",
+            "UID": "a9fdc03124bfa15b",
+            "BOMRef": "pkg:npm/brace-expansion@1.1.11"
+          },
+          "InstalledVersion": "1.1.11",
+          "FixedVersion": "5.0.12, 3.0.9, 2.1.7, 1.1.21",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-102277",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:93d9350edfee35d2776104590c7a29f3b5a1e7c9fa74b75132ec5737888c2783",
+          "Title": "brace-expansion: brace-expansion: Denial of Service via crafted brace patterns",
+          "Description": "The brace-expansion library generates arbitrary strings containing a common prefix and suffix. Prior to 1.1.21, 2.1.7, 3.0.9, and 5.0.12, the expand function handles untrusted {a},b}-shaped patterns with many trailing closing braces by restarting its scan once for each trailing closing brace. The successive full-input rescans with linear working-string growth cause quadratic CPU time and memory pressure that can block the Node.js event loop. The process eventually recovers, making the impact a recoverable CPU denial of service. This issue is fixed in versions 1.1.21, 2.1.7, 3.0.9, and 5.0.12.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-400", "CWE-407"],
+          "VendorSeverity": {
+            "alma": 3,
+            "amazon": 2,
+            "ghsa": 2,
+            "oracle-oval": 3,
+            "redhat": 2,
+            "rocky": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+              "V3Score": 5.3
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+              "V3Score": 5.3
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2026:92378",
+            "https://access.redhat.com/security/cve/CVE-2026-102277",
+            "https://advisory.echohq.com/cve/CVE-2026-102277",
+            "https://bugzilla.redhat.com/2542596",
+            "https://bugzilla.redhat.com/2542700",
+            "https://bugzilla.redhat.com/2542706",
+            "https://bugzilla.redhat.com/2542707",
+            "https://bugzilla.redhat.com/2558973",
+            "https://bugzilla.redhat.com/2559870",
+            "https://bugzilla.redhat.com/2559873",
+            "https://bugzilla.redhat.com/2559875",
+            "https://bugzilla.redhat.com/2560016",
+            "https://bugzilla.redhat.com/2560018",
+            "https://bugzilla.redhat.com/2560019",
+            "https://bugzilla.redhat.com/2560021",
+            "https://bugzilla.redhat.com/2560022",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2542596",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2542700",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2542706",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2542707",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2558973",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559870",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559873",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2559875",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2560016",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2560018",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2560019",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2560021",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2560022",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-101911",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102276",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102277",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102278",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-105481",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-105482",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-105483",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-106069",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-106071",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-106072",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-106073",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-106074",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-111497",
+            "https://errata.almalinux.org/9/ALSA-2026-92378.html",
+            "https://errata.rockylinux.org/RLSA-2026:92378",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/commit/33a5ef17b8d800bbfa8c52b14c39043b6aac1a96",
+            "https://github.com/juliangruber/brace-expansion/commit/bdff773f98e5988616b7039cc9b508df5d640b22",
+            "https://github.com/juliangruber/brace-expansion/commit/c55e67d8d8b1c56a2474afff15c2891166b2d364",
+            "https://github.com/juliangruber/brace-expansion/commit/ffdfa3e3806bed17c0874b8f1439b084de354a7e",
+            "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-q2hr-2g5m-vwhr",
+            "https://linux.oracle.com/cve/CVE-2026-102277.html",
+            "https://linux.oracle.com/errata/ELSA-2026-92378.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-102277",
+            "https://www.cve.org/CVERecord?id=CVE-2026-102277"
+          ],
+          "PublishedDate": "2026-09-28T21:17:16.3Z",
+          "LastModifiedDate": "2026-09-30T19:57:08.043Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-33750",
+          "VendorIDs": ["GHSA-f886-m6hf-6m8v"],
+          "PkgID": "brace-expansion@1.1.11",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@1.1.11",
+            "UID": "a9fdc03124bfa15b",
+            "BOMRef": "pkg:npm/brace-expansion@1.1.11"
+          },
+          "InstalledVersion": "1.1.11",
+          "FixedVersion": "5.0.5, 3.0.2, 2.0.3, 1.1.13",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-33750",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:679c7f64cfb697be36771a80eb5737736c17d20beee34d61bd88fade4b61a343",
+          "Title": "brace-expansion: brace-expansion: Denial of Service via zero step value in brace pattern",
+          "Description": "The brace-expansion library generates arbitrary strings containing a common prefix and suffix. Prior to versions 5.0.5, 3.0.2, 2.0.3, and 1.1.13, a brace pattern with a zero step value (e.g., `{1..2..0}`) causes the sequence generation loop to run indefinitely, making the process hang for seconds and allocate heaps of memory. Versions 5.0.5, 3.0.2, 2.0.3, and 1.1.13 fix the issue. As a workaround, sanitize strings passed to `expand()` to ensure a step value of `0` is not used.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-400"],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "nvd": 3,
+            "redhat": 2
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-33750",
+            "https://advisory.echohq.com/cve/CVE-2026-33750",
+            "https://github.com/advisories/GHSA-f886-m6hf-6m8v",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/blob/daa71bcb4a30a2df9bcb7f7b8daaf2ab30e5794a/src/index.ts#L107-L113",
+            "https://github.com/juliangruber/brace-expansion/blob/daa71bcb4a30a2df9bcb7f7b8daaf2ab30e5794a/src/index.ts#L184",
+            "https://github.com/juliangruber/brace-expansion/commit/311ac0d54994158c0a384e286a7d6cbb17ee8ed5",
+            "https://github.com/juliangruber/brace-expansion/commit/7fd684f89fdde3549563d0a6522226a9189472a2",
+            "https://github.com/juliangruber/brace-expansion/commit/b9cacd9e55e7a1fa588fe4b7bb1159d52f1d902a",
+            "https://github.com/juliangruber/brace-expansion/issues/98",
+            "https://github.com/juliangruber/brace-expansion/pull/95",
+            "https://github.com/juliangruber/brace-expansion/pull/96",
+            "https://github.com/juliangruber/brace-expansion/pull/97",
+            "https://github.com/juliangruber/brace-expansion/security/advisories/GHSA-f886-m6hf-6m8v",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-33750",
+            "https://www.cve.org/CVERecord?id=CVE-2026-33750"
+          ],
+          "PublishedDate": "2026-03-27T15:16:57.297Z",
+          "LastModifiedDate": "2026-10-26T22:10:00.163Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-5889",
+          "VendorIDs": ["GHSA-v6h2-p8h4-qcjw"],
+          "PkgID": "brace-expansion@1.1.11",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@1.1.11",
+            "UID": "a9fdc03124bfa15b",
+            "BOMRef": "pkg:npm/brace-expansion@1.1.11"
+          },
+          "InstalledVersion": "1.1.11",
+          "FixedVersion": "2.0.2, 1.1.12, 3.0.1, 4.0.1",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-5889",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:06ebdb4c59dcb781bff80d4da4ec3728c596b1342635b8dad45d0181ab5374a6",
+          "Title": "brace-expansion: juliangruber brace-expansion index.js expand redos",
+          "Description": "A vulnerability was found in juliangruber brace-expansion up to 1.1.11/2.0.1/3.0.0/4.0.0. It has been rated as problematic. Affected by this issue is the function expand of the file index.js. The manipulation leads to inefficient regular expression complexity. The attack may be launched remotely. The complexity of an attack is rather high. The exploitation is known to be difficult. The exploit has been disclosed to the public and may be used. Upgrading to version 1.1.12, 2.0.2, 3.0.1 and 4.0.1 is able to address this issue. The name of the patch is a5b98a4f30d7813266b221435e1eaaf25a1b0ac5. It is recommended to upgrade the affected component.",
+          "Severity": "LOW",
+          "CweIDs": ["CWE-400", "CWE-1333"],
+          "VendorSeverity": {
+            "amazon": 3,
+            "cbl-mariner": 1,
+            "ghsa": 1,
+            "redhat": 1
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:L",
+              "V40Vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:L/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N/E:P",
+              "V3Score": 3.1,
+              "V40Score": 1.3
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:L",
+              "V3Score": 3.1
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2025-5889",
+            "https://advisory.echohq.com/cve/CVE-2025-5889",
+            "https://gist.github.com/mmmsssttt404/37a40ce7d6e5ca604858fe30814d9466",
+            "https://github.com/advisories/GHSA-v6h2-p8h4-qcjw",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/commit/0b6a9781e18e9d2769bb2931f4856d1360243ed2",
+            "https://github.com/juliangruber/brace-expansion/commit/15f9b3c75ebf5988198241fecaebdc45eff28a9f",
+            "https://github.com/juliangruber/brace-expansion/commit/36603d5f3599a37af9e85eda30acd7d28599c36e",
+            "https://github.com/juliangruber/brace-expansion/commit/c3c73c8b088defc70851843be88ccc3af08e7217",
+            "https://github.com/juliangruber/brace-expansion/pull/65/commits/a5b98a4f30d7813266b221435e1eaaf25a1b0ac5",
+            "https://github.com/juliangruber/brace-expansion/releases/tag/v4.0.1",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-5889",
+            "https://vuldb.com/?ctiid.311660",
+            "https://vuldb.com/?id.311660",
+            "https://vuldb.com/?submit.585717",
+            "https://www.cve.org/CVERecord?id=CVE-2025-5889"
+          ],
+          "PublishedDate": "2025-06-09T19:15:25.46Z",
+          "LastModifiedDate": "2026-06-17T09:48:57.653Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-137199",
+          "VendorIDs": ["GHSA-ghv9-86vm-4v8m"],
+          "PkgID": "cross-spawn@5.1.0",
+          "PkgName": "cross-spawn",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/cross-spawn/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/cross-spawn@5.1.0",
+            "UID": "d505146258bd9a96",
+            "BOMRef": "pkg:npm/cross-spawn@5.1.0"
+          },
+          "InstalledVersion": "5.1.0",
+          "FixedVersion": "7.1.0, 6.0.7",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137199",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:b51ca895e78f9c83a69f5b910ce07b6008fc11e27748182a38a42c115ca123a5",
+          "Title": "cross-spawn: cross-spawn: Command injection on Windows when spawning batch files",
+          "Description": "cross-spawn is a cross-platform solution for Node.js spawn and spawnSync. Prior to 6.0.7 and 7.1.0, Windows applications that pass untrusted arguments to commands routed through cmd.exe can be vulnerable because cross-spawn did not account for the second cmd.exe parse performed when a batch file outside node_modules/.bin forwards its arguments. A crafted argument could break out of its quotes and execute arbitrary commands through npm.cmd, globally installed package shims, or user batch files. Trailing dots or spaces could bypass batch-file detection. A percent-delimited variable in an argument could be expanded when an environment variable with the same name followed by a caret existed, and an exclamation-delimited variable could be expanded when delayed expansion was enabled in the registry. Other platforms and the intentionally unescaped options.shell mode are not affected. This issue is fixed in versions 6.0.7 and 7.1.0.",
+          "Severity": "CRITICAL",
+          "CweIDs": ["CWE-78"],
+          "VendorSeverity": {
+            "ghsa": 4,
+            "redhat": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V40Vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "V40Score": 9.2
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 8.1
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-137199",
+            "https://advisory.echohq.com/cve/CVE-2026-137199",
+            "https://github.com/moxystudio/node-cross-spawn",
+            "https://github.com/moxystudio/node-cross-spawn/commit/1b71aa519a2e4f97d1f3ee27f0e2fc24ba17cf1a",
+            "https://github.com/moxystudio/node-cross-spawn/commit/244ffeaa8473de0080c93ebbf779bb953b94114b",
+            "https://github.com/moxystudio/node-cross-spawn/issues/171",
+            "https://github.com/moxystudio/node-cross-spawn/pull/191",
+            "https://github.com/moxystudio/node-cross-spawn/pull/192",
+            "https://github.com/moxystudio/node-cross-spawn/releases/tag/v6.0.7",
+            "https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.0",
+            "https://github.com/moxystudio/node-cross-spawn/security/advisories/GHSA-ghv9-86vm-4v8m",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-137199",
+            "https://www.cve.org/CVERecord?id=CVE-2026-137199"
+          ],
+          "PublishedDate": "2026-11-30T21:17:25.533Z",
+          "LastModifiedDate": "2026-12-01T20:18:49.763Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-21538",
+          "VendorIDs": ["GHSA-3xgq-45jj-v275"],
+          "PkgID": "cross-spawn@5.1.0",
+          "PkgName": "cross-spawn",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/cross-spawn/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/cross-spawn@5.1.0",
+            "UID": "d505146258bd9a96",
+            "BOMRef": "pkg:npm/cross-spawn@5.1.0"
+          },
+          "InstalledVersion": "5.1.0",
+          "FixedVersion": "7.0.5, 6.0.6",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-21538",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:367b9ee84b3a2572001730c35242d0b133c961596da41eded2be3f1240245227",
+          "Title": "cross-spawn: regular expression denial of service",
+          "Description": "Versions of the package cross-spawn before 6.0.6, from 7.0.0 and before 7.0.5 are vulnerable to Regular Expression Denial of Service (ReDoS) due to improper input sanitization. An attacker can increase the CPU usage and crash the program by crafting a very large and well crafted string.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-1333"],
+          "VendorSeverity": {
+            "amazon": 2,
+            "azure": 3,
+            "cbl-mariner": 3,
+            "ghsa": 3,
+            "redhat": 1
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P",
+              "V3Score": 7.5,
+              "V40Score": 7.7
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 4.4
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2024-21538",
+            "https://advisory.echohq.com/cve/CVE-2024-21538",
+            "https://github.com/advisories/GHSA-3xgq-45jj-v275",
+            "https://github.com/moxystudio/node-cross-spawn",
+            "https://github.com/moxystudio/node-cross-spawn/commit/5ff3a07d9add449021d806e45c4168203aa833ff",
+            "https://github.com/moxystudio/node-cross-spawn/commit/640d391fde65388548601d95abedccc12943374f",
+            "https://github.com/moxystudio/node-cross-spawn/commit/d35c865b877d2f9ded7c1ed87521c2fdb689c8dd",
+            "https://github.com/moxystudio/node-cross-spawn/issues/165",
+            "https://github.com/moxystudio/node-cross-spawn/pull/160",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-21538",
+            "https://security.snyk.io/vuln/SNYK-JAVA-ORGWEBJARSNPM-8366349",
+            "https://security.snyk.io/vuln/SNYK-JS-CROSSSPAWN-8303230",
+            "https://www.cve.org/CVERecord?id=CVE-2024-21538"
+          ],
+          "PublishedDate": "2024-11-08T05:15:06.453Z",
+          "LastModifiedDate": "2026-07-28T16:17:25.663Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-137197",
+          "VendorIDs": ["GHSA-w3gc-668g-rf8f"],
+          "PkgID": "cross-spawn@5.1.0",
+          "PkgName": "cross-spawn",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/cross-spawn/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/cross-spawn@5.1.0",
+            "UID": "d505146258bd9a96",
+            "BOMRef": "pkg:npm/cross-spawn@5.1.0"
+          },
+          "InstalledVersion": "5.1.0",
+          "FixedVersion": "7.1.1, 6.0.8",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137197",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:dabd81dd4a477550984e88df6de1dc819e263fd72460c3a9759d13ed67ed2601",
+          "Title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+          "Description": "cross-spawn is a cross-platform solution for Node.js spawn and spawnSync. Prior to 6.0.8 and 7.1.1, applications running on Windows that pass untrusted arguments can be vulnerable when a command sent through cmd.exe is not written as a plain program name or path. Commands containing quotes, command-name delimiters, trailing whitespace, or a child-specific PATHEXT could cause cross-spawn to miss that cmd.exe would resolve a batch file. The arguments were then escaped as though the target were a regular program, allowing command metacharacters in an argument to be interpreted by cmd.exe and execute arbitrary commands. Applications are affected only when they use one of these command forms and pass untrusted input as arguments. This issue is fixed in versions 6.0.8 and 7.1.1.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-78"],
+          "VendorSeverity": {
+            "ghsa": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 8.1
+            }
+          },
+          "References": [
+            "https://advisory.echohq.com/cve/CVE-2026-137197",
+            "https://github.com/advisories/GHSA-w3gc-668g-rf8f",
+            "https://github.com/moxystudio/node-cross-spawn",
+            "https://github.com/moxystudio/node-cross-spawn/commit/4a15965b05415e9f817315206771b25558804b16",
+            "https://github.com/moxystudio/node-cross-spawn/commit/d0ead352a7380492cbb0f6548fa86f19448323c9",
+            "https://github.com/moxystudio/node-cross-spawn/pull/196",
+            "https://github.com/moxystudio/node-cross-spawn/pull/197",
+            "https://github.com/moxystudio/node-cross-spawn/releases/tag/v6.0.8",
+            "https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.1",
+            "https://github.com/moxystudio/node-cross-spawn/security/advisories/GHSA-w3gc-668g-rf8f",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-137197"
+          ],
+          "PublishedDate": "2026-11-30T21:17:25.223Z",
+          "LastModifiedDate": "2026-12-01T14:18:13.147Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-29415",
+          "VendorIDs": ["GHSA-2p57-rm9w-gvfp"],
+          "PkgID": "ip@1.1.5",
+          "PkgName": "ip",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/ip/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/ip@1.1.5",
+            "UID": "1be6ffa49fd51e89",
+            "BOMRef": "pkg:npm/ip@1.1.5"
+          },
+          "InstalledVersion": "1.1.5",
+          "Status": "affected",
+          "Layer": {
+            "Digest": "sha256:8f665685b215c7daf9164545f1bbdd74d800af77d0d267db31fe0345c0c8fb8b",
+            "DiffID": "sha256:e67e8085abaec1979f9493d537ebb0545d6f7b7410f90050c0bf8cde09b9c0b4"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-29415",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Fingerprint": "sha256:3b844052365888052cbf14e859b9b840d47e449c6b475372e06ff2daf4f747b5",
+          "Title": "node-ip: Incomplete fix for CVE-2023-42282",
+          "Description": "The ip package through 2.0.1 for Node.js might allow SSRF because some IP addresses (such as 127.1, 01200034567, 012.1.2.3, 000:0:0000::01, and ::fFFf:127.0.0.1) are improperly categorized as globally routable via isPublic. NOTE: this issue exists because of an incomplete fix for CVE-2023-42282.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-918", "CWE-941"],
+          "VendorSeverity": {
+            "ghsa": 3,
+            "redhat": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 8.1
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 9.8
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2024-29415",
+            "https://cosmosofcyberspace.github.io/npm_ip_cve/npm_ip_cve.html",
+            "https://github.com/indutny/node-ip",
+            "https://github.com/indutny/node-ip/issues/150",
+            "https://github.com/indutny/node-ip/pull/143",
+            "https://github.com/indutny/node-ip/pull/144",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-29415",
+            "https://security.netapp.com/advisory/ntap-20250117-0010",
+            "https://security.netapp.com/advisory/ntap-20250117-0010/",
+            "https://www.cve.org/CVERecord?id=CVE-2024-29415"
+          ],
+          "PublishedDate": "2024-05-27T20:15:08.97Z",
+          "LastModifiedDate": "2026-06-17T07:22:48.58Z"
+        }
+      ]
+    }
+  ]
+}

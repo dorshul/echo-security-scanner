@@ -1,0 +1,13 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "x",
+  "ArtifactType": "cyclonedx",
+  "Results": [
+    {
+      "Target": "/tmp/x.cdx.json (alpine 3.19.0)",
+      "Class": "os-pkgs",
+      "Type": "alpine",
+      "Vulnerabilities": null
+    }
+  ]
+}
