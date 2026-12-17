@@ -48,7 +48,7 @@ function fakes(opts: {
     },
     trivy: {
       generateSbom: async (ref, platform) => {
-        calls.generate.push(`${ref}@${platform}`);
+        calls.generate.push(`${ref} ${platform}`);
         return SBOM;
       },
       scanSbom: async (sbom) => {
@@ -100,7 +100,9 @@ describe('scanImage', () => {
   it('first scan generates and stores the SBOM, then scans it', async () => {
     const f = fakes({});
     const out = await run(f);
-    expect(f.calls.generate).toEqual([`nginx:1.19@${P}`]);
+    // Pulls the exact digest that was checked (not the tag, which may have moved since), for the
+    // configured platform; official images keep their short name (no `library/`).
+    expect(f.calls.generate).toEqual([`nginx@${D1} ${P}`]);
     expect(f.calls.scan).toEqual([SBOM]);
     expect(out.sbomGenerated).toBe(true);
     expect(out.digest).toBe(D1);

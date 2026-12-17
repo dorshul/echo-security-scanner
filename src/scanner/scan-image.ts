@@ -55,11 +55,16 @@ export async function scanImage(deps: ScanDeps, job: ScanJob): Promise<ScanOutco
   let sbomGenerated = false;
   sbom ??= await getSbom(db, digest, platform);
   if (sbom === null) {
-    sbom = await trivy.generateSbom(formatImageRef(job), platform);
+    // Pull by the digest just checked, not the tag: the tag may have moved since the HEAD, and the
+    // SBOM is stored under this digest. For a multi-arch index digest, `--platform` makes Trivy
+    // pick the platform manifest.
+    const pullRef = `${job.name}@${digest}`;
+    sbom = await trivy.generateSbom(pullRef, platform);
     // Stored before the vuln scan so a failure there doesn't waste the expensive step.
     await saveSbom(db, { imageId: job.imageId, digest, platform, sbomJson: sbom });
     sbomGenerated = true;
-    log.debug('generated and stored SBOM');
+    // info, not debug: this is the rare, expensive step (a layer pull).
+    log.info({ pullRef, platform }, 'generated and stored SBOM');
   }
 
   // Stage 3: match the SBOM against the current vulnerability DB (every job).
