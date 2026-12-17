@@ -18,13 +18,7 @@ function severityCondition(severities: Severity[] | undefined) {
     : sql``;
 }
 
-/**
- * CVEs with at least one finding on an active image that matches the severity filter. Matching
- * only decides WHICH CVEs are listed (the EXISTS); the summary columns are aggregated over all of
- * the CVE's active findings, so a `?severity=HIGH` listing still shows that the same CVE is LOW
- * elsewhere. Sorting relies on `severity` being a Postgres enum, so max() and ORDER BY follow
- * UNKNOWN < LOW < MEDIUM < HIGH < CRITICAL rather than alphabetical order.
- */
+/** Number of CVEs `listCveSummaries` would list for the same filter. */
 export async function countCves(
   db: Kysely<Database>,
   severities: Severity[] | undefined,
@@ -40,6 +34,13 @@ export async function countCves(
   return rows[0]!.total;
 }
 
+/**
+ * CVEs with at least one finding on an active image that matches the severity filter. Matching
+ * only decides WHICH CVEs are listed (the EXISTS); the summary columns are aggregated over all of
+ * the CVE's active findings, so a `?severity=HIGH` listing still shows that the same CVE is LOW
+ * elsewhere. Sorting relies on `severity` being a Postgres enum, so max() and ORDER BY follow
+ * UNKNOWN < LOW < MEDIUM < HIGH < CRITICAL rather than alphabetical order.
+ */
 export async function listCveSummaries(
   db: Kysely<Database>,
   severities: Severity[] | undefined,
@@ -92,6 +93,7 @@ export function findActiveCve(db: Kysely<Database>, id: string): Promise<CveHead
 }
 
 export interface CveImageRow {
+  image_id: number;
   name: string;
   tag: string;
   last_scan_status: ScanStatus | null;
@@ -113,6 +115,7 @@ export function listCveImageFindings(db: Kysely<Database>, id: string): Promise<
     .where('f.vulnerability_id', '=', id)
     .where('i.active', '=', true)
     .select([
+      'i.id as image_id',
       'i.name',
       'i.tag',
       'i.last_scan_status',

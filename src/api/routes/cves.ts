@@ -95,6 +95,7 @@ export function cveRoutes({ db, config, now }: AppContext): FastifyPluginAsyncZo
         },
       },
       async (request) => {
+        // Ids are stored uppercase (parseTrivyReport uppercases vulnerabilityId, GHSA ids included).
         const cveId = request.params.cve_id.toUpperCase();
         const cve = await findActiveCve(db, cveId);
         if (!cve) throw new NotFoundError(`No active image is affected by ${cveId}`);
@@ -103,7 +104,7 @@ export function cveRoutes({ db, config, now }: AppContext): FastifyPluginAsyncZo
         const at = now();
         // Rows arrive ordered by image, then package, so consecutive rows of one image are adjacent.
         const images = new Map<
-          string,
+          number,
           {
             image: string;
             name: string;
@@ -113,17 +114,16 @@ export function cveRoutes({ db, config, now }: AppContext): FastifyPluginAsyncZo
           }
         >();
         for (const r of rows) {
-          const key = `${r.name}:${r.tag}`;
-          let entry = images.get(key);
+          let entry = images.get(r.image_id);
           if (!entry) {
             entry = {
-              image: key,
+              image: `${r.name}:${r.tag}`,
               name: r.name,
               tag: r.tag,
               scan: toScanStatus(r, at, config.scanIntervalMinutes),
               packages: [],
             };
-            images.set(key, entry);
+            images.set(r.image_id, entry);
           }
           entry.packages.push({
             name: r.package_name,

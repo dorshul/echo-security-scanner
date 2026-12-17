@@ -79,6 +79,76 @@ describe('GET /api/cves', () => {
   });
 });
 
+describe('edge cases with temporary rows', () => {
+  async function addImageWithFindings(
+    name: string,
+    active: boolean,
+    findings: { cve: string; pkg: string; severity: 'LOW' | 'CRITICAL' }[],
+  ): Promise<number> {
+    const { db } = testDb;
+    const image = await db
+      .insertInto('images')
+      .values({ name, tag: '1', active })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto('findings')
+      .values(
+        findings.map((f) => ({
+          image_id: image.id,
+          vulnerability_id: f.cve,
+          package_name: f.pkg,
+          installed_version: '1',
+          severity: f.severity,
+          target: 'os-pkgs/debian',
+          scan_run_id: 1,
+        })),
+      )
+      .execute();
+    return image.id;
+  }
+
+  it('ignores inactive images in the summary and in the image list', async () => {
+    const id = await addImageWithFindings('ghost', false, [
+      { cve: CVE.D, pkg: 'ghostpkg', severity: 'CRITICAL' },
+    ]);
+    try {
+      const list = await get('/api/cves');
+      const d = list.data.find((c: { cve_id: string }) => c.cve_id === CVE.D);
+      expect(d).toMatchObject({
+        severities: ['MEDIUM'],
+        max_severity: 'MEDIUM',
+        affected_images_count: 1,
+        affected_packages: ['nodejs'],
+      });
+      const images = await get(`/api/cves/${CVE.D}/images`);
+      expect(images.data.map((i: { image: string }) => i.image)).toEqual([IMAGE.node]);
+    } finally {
+      await testDb.db.deleteFrom('images').where('id', '=', id).execute();
+    }
+  });
+
+  it('breaks ties on max severity and image count by CVE id', async () => {
+    const { db } = testDb;
+    // Inserted in reverse id order; both tie with CVE.C (CRITICAL, 1 image) and sort before it.
+    await db
+      .insertInto('vulnerabilities')
+      .values([{ id: 'CVE-0000-0002' }, { id: 'CVE-0000-0001' }])
+      .execute();
+    const id = await addImageWithFindings('tie', true, [
+      { cve: 'CVE-0000-0002', pkg: 'p', severity: 'CRITICAL' },
+      { cve: 'CVE-0000-0001', pkg: 'p', severity: 'CRITICAL' },
+    ]);
+    try {
+      const list = await get('/api/cves');
+      expect(ids(list.data).slice(0, 3)).toEqual(['CVE-0000-0001', 'CVE-0000-0002', CVE.C]);
+    } finally {
+      await db.deleteFrom('images').where('id', '=', id).execute();
+      await db.deleteFrom('vulnerabilities').where('id', 'like', 'CVE-0000-%').execute();
+    }
+  });
+});
+
 describe('GET /api/cves/:cve_id/images', () => {
   it('finds the CVE in any case and lists each image once with its packages', async () => {
     const a = await get(`/api/cves/${CVE.A.toLowerCase()}/images`);
