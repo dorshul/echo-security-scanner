@@ -44,8 +44,11 @@ describe('generateSbom', () => {
     );
     expect(argv).toEqual(expect.arrayContaining(['--format', 'cyclonedx', '--timeout', '30s']));
     expect(argv).not.toContain('--server');
-    // Never download a vulnerability DB for SBOM generation, even if Trivy's defaults change.
-    expect(argv).toEqual(expect.arrayContaining(['--skip-db-update', '--skip-java-db-update']));
+    // Never download the vulnerability DB for SBOM generation, even if Trivy's defaults change.
+    expect(argv).toContain('--skip-db-update');
+    // The Java DB must stay available: the jar analyzer needs it, and with a fresh cache dir per
+    // call `--skip-java-db-update` makes Trivy fail on any image that contains jars.
+    expect(argv).not.toContain('--skip-java-db-update');
     expect(argv.at(-1)).toBe('nginx:1.19');
   });
 

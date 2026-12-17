@@ -114,10 +114,10 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
         'remote',
         '--platform',
         platform,
-        // No vuln scanning happens here (cyclonedx output). Explicit skips make a future Trivy
-        // default change fail loudly instead of silently downloading the DB on every call.
+        // No vuln scanning happens here (cyclonedx output), so the vuln DB is skipped explicitly.
+        // Only the vuln DB: the jar analyzer legitimately needs the Java DB to identify jars, and
+        // with a fresh cache dir per call `--skip-java-db-update` fails on any image with jars.
         '--skip-db-update',
-        '--skip-java-db-update',
         '--timeout',
         `${timeoutSeconds}s`,
         ref,
