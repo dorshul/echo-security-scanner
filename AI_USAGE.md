@@ -59,3 +59,41 @@ Every finding is fixed and re-checked before the next task starts.
   scheduler's targetless `ON CONFLICT DO NOTHING` absorbs both kinds of conflict. `npm run migrate`
   was run twice against a throwaway Postgres to show it is idempotent. Integration tests run on a
   real Postgres in a container (testcontainers), with a fresh database per test file.
+
+### Task 3: parsing Trivy's JSON report
+
+- **Plan gap the controller caught:** the design asks for test fixtures from both a Debian-based
+  and an Alpine-based image, but the plan's two fixtures were both Alpine. A trimmed real
+  `nginx:1.19` (Debian 10) report was added, which also covers one CVE hitting two packages
+  (`curl` and `libcurl4`).
+- **Plan gap the user decided:** one planned test (`find(x => !x.fixedVersion)?.fixedVersion ?? null`)
+  would pass even if the code were wrong. It was replaced with assertions that at least one real
+  finding has no fix (`null`) and none has an empty string.
+- **How verified:** all fixtures are real Trivy output, captured only inside the digest-pinned
+  Trivy container with no host mounts (`scripts/capture-fixtures.sh`). The reviewer checked
+  that the findings hash cannot confuse two different finding sets (JSON-array serialization, not
+  string joining).
+
+### Task 4: Trivy CLI client and error classification
+
+- **AI got wrong (process):** the implementer wrote the code before the tests, then hid the code
+  to show the tests failing. It disclosed this in its report.
+- **AI got wrong (logic), caught by review:** the "image not found" pattern matched Trivy's generic
+  sentence "unable to find the specified image", which Trivy prints for *every* image failure. So
+  network timeouts and registry outages would have been classified as permanent and never retried.
+  Now only the registry's own codes (`MANIFEST_UNKNOWN`, `NAME_UNKNOWN`) count, with regression
+  tests built from that wrapper. The same review also found that Node reports an output-size
+  overflow as a "kill", which looked like a timeout. That case is now a permanent parse error.
+- **How verified:** the classification patterns come from real stderr captured from the pinned
+  Trivy container (missing tag, invalid reference, Trivy server down). The unit tests drive a fake
+  `trivy` script, so they never run real Trivy or touch the network.
+
+### Task 5: Docker Hub digest lookup
+
+- **Plan gap the user decided:** the plan didn't say how to handle errors from the token endpoint.
+  It now uses the same mapping as the manifest HEAD.
+- **Review caught:** a 404 from the *token* endpoint would have been read as "image not found"
+  (permanent). Docker Hub's auth service doesn't return 404 for missing images, so it is now a
+  retryable registry error. A rejected token (401) is also evicted from the cache now.
+- **Parallel work:** Tasks 4 and 5 ran at the same time, Task 5 in a separate git worktree. Its
+  commits were cherry-picked back and the full suite was re-run (111 tests passing).
