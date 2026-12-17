@@ -1,0 +1,45 @@
+{
+  "name": "echo-security-scanner",
+  "version": "1.0.0",
+  "description": "Container security scanner: scans images with Trivy, stores findings in Postgres, serves them over a REST API",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "dev:api": "tsx watch src/api/main.ts",
+    "dev:scanner": "tsx watch src/scanner/main.ts",
+    "migrate": "tsx src/db/migrate.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dorshul/echo-security-scanner.git"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
+    "@types/pg": "^8.23.1",
+    "fastify": "^5.12.10",
+    "fastify-type-provider-zod": "^7.0.0",
+    "kysely": "^0.29.10",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.3",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  }
+}

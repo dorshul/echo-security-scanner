@@ -1,0 +1,6 @@
+README.md
+docs/
+.superpowers/
+package-lock.json
+dist/
+coverage/

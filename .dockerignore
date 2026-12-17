@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.git
+.env
+.env.*
+!.env.example
+.superpowers
+docs
+test
+*.log
+.DS_Store
