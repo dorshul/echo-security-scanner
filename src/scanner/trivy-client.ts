@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { ScanError, classifyTrivyFailure } from './errors.js';
+import { MAX_DETAIL_CHARS, ScanError, classifyTrivyFailure } from './errors.js';
 
 /** Prefixes of the per-call temp dirs; `tmp-cleanup.ts` sweeps leftovers of these at startup. */
 export const CACHE_DIR_PREFIX = 'echo-trivy-cache-';
@@ -37,6 +37,13 @@ export interface TrivyClientOptions {
   timeoutMsOverride?: number;
   /** TEST ONLY. Overrides the stdout/stderr `maxBuffer` (bytes) to exercise overflow handling. */
   maxBufferOverride?: number;
+  /**
+   * Registry credentials for the layer pull in `generateSbom` (e.g. a Docker Hub user and access
+   * token). Passed to Trivy as TRIVY_USERNAME / TRIVY_PASSWORD in the child's environment, never
+   * in argv (argv is visible to every process on the host via `ps`). Both or neither.
+   */
+  registryUsername?: string;
+  registryPassword?: string;
 }
 
 interface ExecFailure {
@@ -53,7 +60,7 @@ function parseJsonOutput(stdout: string): unknown {
   } catch {
     throw new ScanError('PARSE_ERROR', 'Trivy produced output that is not valid JSON', {
       transient: false,
-      detail: stdout.slice(0, 4096),
+      detail: stdout.slice(0, MAX_DETAIL_CHARS),
     });
   }
 }
@@ -69,7 +76,7 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
   // The worker runs SCAN_CONCURRENCY scans at once, so every invocation gets its own cache dir.
   // Nothing is lost: SBOMs are cached by digest in Postgres, and the vulnerability DB lives in
   // trivy-server, not in this client-side cache.
-  async function run(args: string[]): Promise<string> {
+  async function run(args: string[], env?: NodeJS.ProcessEnv): Promise<string> {
     const cacheDir = await mkdtemp(join(tmpdir(), CACHE_DIR_PREFIX));
     try {
       const { stdout } = await execFileAsync(
@@ -79,6 +86,7 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
           timeout: execTimeoutMs,
           maxBuffer,
           encoding: 'utf8',
+          ...(env ? { env } : {}),
         },
       );
       return stdout;
@@ -103,27 +111,47 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
     }
   }
 
+  // Only the layer pull needs registry access; `trivy sbom` talks to trivy-server alone.
+  const pullEnv: NodeJS.ProcessEnv | undefined =
+    opts.registryUsername !== undefined && opts.registryPassword !== undefined
+      ? {
+          ...process.env,
+          TRIVY_USERNAME: opts.registryUsername,
+          TRIVY_PASSWORD: opts.registryPassword,
+        }
+      : undefined;
+
   return {
     async generateSbom(ref, platform) {
-      const stdout = await run([
-        'image',
-        '--quiet',
-        '--format',
-        'cyclonedx',
-        '--image-src',
-        'remote',
-        '--platform',
-        platform,
-        // No vuln scanning happens here (cyclonedx output), so the vuln DB is skipped explicitly.
-        // Only the vuln DB: the jar analyzer legitimately needs the Java DB to identify jars, and
-        // with a fresh cache dir per call `--skip-java-db-update` fails on any image with jars.
-        '--skip-db-update',
-        '--timeout',
-        `${timeoutSeconds}s`,
-        ref,
-      ]);
-      // Fail fast on exit 0 with empty/non-JSON output rather than storing a bad SBOM.
-      parseJsonOutput(stdout);
+      const stdout = await run(
+        [
+          'image',
+          '--quiet',
+          '--format',
+          'cyclonedx',
+          '--image-src',
+          'remote',
+          '--platform',
+          platform,
+          // No vuln scanning happens here (cyclonedx output), so the vuln DB is skipped explicitly.
+          // Only the vuln DB: the jar analyzer legitimately needs the Java DB to identify jars, and
+          // with a fresh cache dir per call `--skip-java-db-update` fails on any image with jars.
+          '--skip-db-update',
+          '--timeout',
+          `${timeoutSeconds}s`,
+          ref,
+        ],
+        pullEnv,
+      );
+      // Fail fast on exit 0 with empty/non-JSON/non-CycloneDX output rather than caching a bad
+      // SBOM (a cached SBOM is reused for every later scan of the digest).
+      const parsed = parseJsonOutput(stdout) as { bomFormat?: unknown } | null;
+      if (parsed === null || typeof parsed !== 'object' || parsed.bomFormat !== 'CycloneDX') {
+        throw new ScanError('PARSE_ERROR', 'Trivy output is not a CycloneDX SBOM', {
+          transient: false,
+          detail: stdout.slice(0, MAX_DETAIL_CHARS),
+        });
+      }
       return stdout;
     },
 

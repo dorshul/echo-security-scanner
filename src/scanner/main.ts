@@ -99,6 +99,11 @@ async function main(): Promise<void> {
     binary: config.trivyBinary,
     serverUrl: config.trivyServerUrl,
     timeoutSeconds: config.scanTimeoutSeconds,
+    // Same credentials as the digest check, so the layer pull is not anonymous (rate limits,
+    // private repos). Config guarantees both or neither.
+    ...(config.dockerhubUsername && config.dockerhubToken
+      ? { registryUsername: config.dockerhubUsername, registryPassword: config.dockerhubToken }
+      : {}),
   });
 
   worker = new ScanWorker({

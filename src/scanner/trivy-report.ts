@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SEVERITIES } from '../shared/severity.js';
-import { ScanError } from './errors.js';
+import { MAX_DETAIL_CHARS, ScanError } from './errors.js';
 import type { Finding } from './types.js';
 
 // Only the fields we use. Trivy's Go structs use `omitempty`, so the optional
@@ -44,7 +44,7 @@ export function parseTrivyReport(json: unknown): Finding[] {
   if (!parsed.success) {
     throw new ScanError('PARSE_ERROR', 'Trivy report did not match the expected schema', {
       transient: false,
-      detail: z.prettifyError(parsed.error).slice(0, 4096),
+      detail: z.prettifyError(parsed.error).slice(0, MAX_DETAIL_CHARS),
     });
   }
 

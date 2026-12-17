@@ -30,8 +30,8 @@ export class ScanError extends Error {
   }
 }
 
-/** Max characters of raw Trivy stderr kept in `ScanError.detail`. */
-const MAX_DETAIL_CHARS = 4096;
+/** Max characters of raw tool output (stderr, stdout, validation text) kept in `ScanError.detail`. */
+export const MAX_DETAIL_CHARS = 4096;
 
 /** Wraps any thrown value as a ScanError; unknown failures are `UNKNOWN` and transient. */
 export function toScanError(e: unknown): ScanError {

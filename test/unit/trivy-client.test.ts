@@ -23,7 +23,13 @@ afterEach(() => {
 
 function client(
   mode?: string,
-  extra: { timeoutMsOverride?: number; maxBufferOverride?: number; fetchFn?: typeof fetch } = {},
+  extra: {
+    timeoutMsOverride?: number;
+    maxBufferOverride?: number;
+    fetchFn?: typeof fetch;
+    registryUsername?: string;
+    registryPassword?: string;
+  } = {},
 ) {
   if (mode) vi.stubEnv('FAKE_TRIVY_MODE', mode);
   return createTrivyClient({ binary: FAKE, serverUrl: SERVER, timeoutSeconds: 30, ...extra });
@@ -70,6 +76,37 @@ describe('generateSbom', () => {
     expect(dirs[0]).toBeTruthy();
     expect(dirs[0]).not.toBe(dirs[1]);
     for (const d of dirs) expect(existsSync(d)).toBe(false);
+  });
+
+  it('passes registry credentials to the layer pull via env only, never argv', async () => {
+    vi.stubEnv('TRIVY_USERNAME', undefined);
+    vi.stubEnv('TRIVY_PASSWORD', undefined);
+    const c = client(undefined, { registryUsername: 'hubuser', registryPassword: 's3cret-token' });
+    const out = JSON.parse(await c.generateSbom('nginx:1.19', 'linux/amd64')) as {
+      argv: string[];
+      credentials: { username: string | null; passwordSet: boolean; passwordInArgv: boolean };
+    };
+    expect(out.credentials).toEqual({
+      username: 'hubuser',
+      passwordSet: true,
+      passwordInArgv: false,
+    });
+    expect(out.argv.join(' ')).not.toContain('s3cret-token');
+  });
+
+  it('runs anonymously when no credentials are configured', async () => {
+    vi.stubEnv('TRIVY_USERNAME', undefined);
+    vi.stubEnv('TRIVY_PASSWORD', undefined);
+    const out = JSON.parse(await client().generateSbom('nginx:1.19', 'linux/amd64')) as {
+      credentials: { username: string | null; passwordSet: boolean };
+    };
+    expect(out.credentials).toMatchObject({ username: null, passwordSet: false });
+  });
+
+  it('rejects output that is JSON but not a CycloneDX SBOM (PARSE_ERROR, never cached)', async () => {
+    await expect(
+      client('not-cyclonedx').generateSbom('nginx:1.19', 'linux/amd64'),
+    ).rejects.toMatchObject({ code: 'PARSE_ERROR', transient: false });
   });
 
   it('classifies failures from stderr', async () => {
@@ -131,6 +168,16 @@ describe('scanSbom', () => {
     const file = report.argv.at(-1)!;
     expect(existsSync(file)).toBe(false);
     expect(existsSync(dirname(file))).toBe(false);
+  });
+
+  it('never passes registry credentials to the server-side vuln scan', async () => {
+    vi.stubEnv('TRIVY_USERNAME', undefined);
+    vi.stubEnv('TRIVY_PASSWORD', undefined);
+    const c = client(undefined, { registryUsername: 'hubuser', registryPassword: 's3cret-token' });
+    const report = (await c.scanSbom('{"bomFormat":"CycloneDX"}')) as {
+      credentials: { username: string | null; passwordSet: boolean };
+    };
+    expect(report.credentials).toMatchObject({ username: null, passwordSet: false });
   });
 
   it('deletes the temp dir when Trivy fails', async () => {

@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-// Test double for the trivy binary. Echoes its argv as JSON on stdout, or misbehaves per
-// FAKE_TRIVY_MODE: 'fail-notfound' | 'sleep' | 'garbage' | 'big' | 'empty'. If FAKE_TRIVY_LOG is set, the
-// last argument (image ref or SBOM file path) is appended to it, one per line.
+// Test double for the trivy binary. Echoes its argv as JSON on stdout (as a CycloneDX-tagged
+// document for `trivy image`), or misbehaves per FAKE_TRIVY_MODE:
+// 'fail-notfound' | 'sleep' | 'garbage' | 'big' | 'empty' | 'not-cyclonedx'. If FAKE_TRIVY_LOG is
+// set, the last argument (image ref or SBOM file path) is appended to it, one per line. The output
+// also reports whether registry credentials arrived via TRIVY_USERNAME / TRIVY_PASSWORD and
+// whether the password leaked into argv.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 
 const argv = process.argv.slice(2);
@@ -22,9 +25,25 @@ if (mode === 'fail-notfound') {
   // exit 0 with no output
 } else if (mode === 'garbage') {
   process.stdout.write('this is not json');
+} else if (mode === 'not-cyclonedx') {
+  process.stdout.write(JSON.stringify({ SchemaVersion: 2, Results: [] }));
 } else {
   const sbomContent = argv[0] === 'sbom' && existsSync(last) ? readFileSync(last, 'utf8') : null;
   const ci = argv.indexOf('--cache-dir');
   const cacheDirExistedDuring = ci >= 0 && existsSync(argv[ci + 1]);
-  process.stdout.write(JSON.stringify({ argv, sbomContent, cacheDirExistedDuring }));
+  const password = process.env.TRIVY_PASSWORD;
+  const credentials = {
+    username: process.env.TRIVY_USERNAME ?? null,
+    passwordSet: password !== undefined,
+    passwordInArgv: password !== undefined && argv.some((a) => a.includes(password)),
+  };
+  process.stdout.write(
+    JSON.stringify({
+      ...(argv[0] === 'image' ? { bomFormat: 'CycloneDX' } : {}),
+      argv,
+      sbomContent,
+      cacheDirExistedDuring,
+      credentials,
+    }),
+  );
 }
