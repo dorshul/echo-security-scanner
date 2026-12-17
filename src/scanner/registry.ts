@@ -78,7 +78,8 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
       throw networkError('Docker Hub token request', err);
     }
     if (!res.ok) {
-      await res.body?.cancel();
+      // Here and below: a failing cancel() must never replace the real outcome.
+      await res.body?.cancel().catch(() => {});
       throw statusError('Docker Hub token request', res.status, { notFoundIsImage: false });
     }
 
@@ -133,12 +134,12 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
         logger.debug({ repo, ratelimitRemaining: remaining }, 'registry rate limit');
 
       if (!res.ok) {
-        await res.body?.cancel();
+        await res.body?.cancel().catch(() => {});
         // A rejected bearer token may be stale; force a fresh one on the next attempt.
         if (res.status === 401) tokenCache.delete(repo);
         throw statusError('Docker Hub manifest request', res.status, { notFoundIsImage: true });
       }
-      await res.body?.cancel();
+      await res.body?.cancel().catch(() => {});
       const digest = res.headers.get('docker-content-digest');
       if (!digest) {
         throw new ScanError(

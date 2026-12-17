@@ -202,6 +202,29 @@ describe('createDockerHubResolver', () => {
       expect(tokenCalls(calls)).toHaveLength(1);
     });
 
+    it('a rejecting body.cancel() never masks the real error or the digest', async () => {
+      const failingBody = (status: number, headers: Record<string, string> = {}) =>
+        ({
+          ok: status >= 200 && status < 300,
+          status,
+          headers: new Headers(headers),
+          body: { cancel: () => Promise.reject(new Error('cancel failed')) },
+        }) as unknown as Response;
+      const make = (token: number, head: number, headHeaders?: Record<string, string>) =>
+        (async (input: string | URL | Request) =>
+          String(input).startsWith('https://auth.docker.io/')
+            ? token === 200
+              ? new Response(JSON.stringify({ token: 'tok' }))
+              : failingBody(token)
+            : failingBody(head, headHeaders)) as typeof fetch;
+
+      const resolve = (fetchFn: typeof fetch) =>
+        createDockerHubResolver({ fetchFn }).resolveDigest(NGINX);
+      await expect(resolve(make(503, 200))).rejects.toMatchObject({ code: 'REGISTRY_ERROR' });
+      await expect(resolve(make(200, 404))).rejects.toMatchObject({ code: 'IMAGE_NOT_FOUND' });
+      expect(await resolve(make(200, 200, { 'docker-content-digest': DIGEST }))).toBe(DIGEST);
+    });
+
     it('maps 200 without a digest header to REGISTRY_ERROR', async () => {
       const { fetchFn } = fake({ headHeaders: {} });
       await expect(createDockerHubResolver({ fetchFn }).resolveDigest(NGINX)).rejects.toMatchObject(
