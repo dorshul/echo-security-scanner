@@ -1,0 +1,163 @@
+import { sql, type Kysely } from 'kysely';
+import type { Database, ScanStatus, Severity } from '../../db/database.js';
+
+export interface ImageSummaryRow {
+  name: string;
+  tag: string;
+  current_digest: string | null;
+  last_scan_status: ScanStatus | null;
+  last_scan_at: Date | null;
+  last_success_at: Date | null;
+  last_scan_error: string | null;
+  cves_total: number;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  unknown: number;
+  findings_total: number;
+}
+
+export async function countActiveImages(db: Kysely<Database>): Promise<number> {
+  const row = await db
+    .selectFrom('images')
+    .where('active', '=', true)
+    .select(sql<number>`count(*)`.as('total'))
+    .executeTakeFirstOrThrow();
+  return Number(row.total);
+}
+
+/**
+ * Active images with distinct-CVE counts per severity. The inner query collapses findings to one
+ * row per (image, CVE) at its highest severity, so a CVE that hits two packages, or has two
+ * severities, is counted once. LEFT JOIN keeps images without findings (zero counts).
+ */
+export async function listImageSummaries(
+  db: Kysely<Database>,
+  page: { limit: number; offset: number },
+): Promise<ImageSummaryRow[]> {
+  const { rows } = await sql<ImageSummaryRow>`
+    SELECT i.name, i.tag, i.current_digest, i.last_scan_status, i.last_scan_at,
+           i.last_success_at, i.last_scan_error,
+           COALESCE(c.cves_total, 0)::int AS cves_total,
+           COALESCE(c.critical, 0)::int AS critical,
+           COALESCE(c.high, 0)::int AS high,
+           COALESCE(c.medium, 0)::int AS medium,
+           COALESCE(c.low, 0)::int AS low,
+           COALESCE(c.unknown, 0)::int AS unknown,
+           COALESCE(c.findings_total, 0)::int AS findings_total
+    FROM images i
+    LEFT JOIN (
+      SELECT image_id,
+             count(*) AS cves_total,
+             count(*) FILTER (WHERE max_severity = 'CRITICAL') AS critical,
+             count(*) FILTER (WHERE max_severity = 'HIGH') AS high,
+             count(*) FILTER (WHERE max_severity = 'MEDIUM') AS medium,
+             count(*) FILTER (WHERE max_severity = 'LOW') AS low,
+             count(*) FILTER (WHERE max_severity = 'UNKNOWN') AS unknown,
+             sum(finding_count) AS findings_total
+      FROM (
+        SELECT image_id, vulnerability_id, max(severity) AS max_severity, count(*) AS finding_count
+        FROM findings
+        GROUP BY image_id, vulnerability_id
+      ) per_cve
+      GROUP BY image_id
+    ) c ON c.image_id = i.id
+    WHERE i.active
+    ORDER BY i.name, i.tag, i.id
+    LIMIT ${page.limit} OFFSET ${page.offset}
+  `.execute(db);
+  return rows;
+}
+
+export interface ImageRef {
+  id: number;
+  name: string;
+  tag: string;
+  last_scan_status: ScanStatus | null;
+  last_scan_at: Date | null;
+  last_success_at: Date | null;
+  last_scan_error: string | null;
+}
+
+/** An inactive image is treated as unknown. */
+export function findActiveImage(
+  db: Kysely<Database>,
+  name: string,
+  tag: string,
+): Promise<ImageRef | undefined> {
+  return db
+    .selectFrom('images')
+    .where('name', '=', name)
+    .where('tag', '=', tag)
+    .where('active', '=', true)
+    .select([
+      'id',
+      'name',
+      'tag',
+      'last_scan_status',
+      'last_scan_at',
+      'last_success_at',
+      'last_scan_error',
+    ])
+    .executeTakeFirst();
+}
+
+export interface ImageFindingRow {
+  vulnerability_id: string;
+  severity: Severity;
+  severity_source: string | null;
+  title: string | null;
+  package_name: string;
+  installed_version: string;
+  fixed_version: string | null;
+  target: string;
+}
+
+function filtered(db: Kysely<Database>, imageId: number, severities: Severity[] | undefined) {
+  let query = db.selectFrom('findings as f').where('f.image_id', '=', imageId);
+  if (severities && severities.length > 0) query = query.where('f.severity', 'in', severities);
+  return query;
+}
+
+export async function countImageFindings(
+  db: Kysely<Database>,
+  imageId: number,
+  severities: Severity[] | undefined,
+): Promise<number> {
+  const row = await filtered(db, imageId, severities)
+    .select(sql<number>`count(*)`.as('total'))
+    .executeTakeFirstOrThrow();
+  return Number(row.total);
+}
+
+/** Ordered by severity desc (enum order), CVE id, package; the rest is a unique tie-break. */
+export function listImageFindings(
+  db: Kysely<Database>,
+  imageId: number,
+  severities: Severity[] | undefined,
+  page: { limit: number; offset: number },
+): Promise<ImageFindingRow[]> {
+  return filtered(db, imageId, severities)
+    .innerJoin('vulnerabilities as v', 'v.id', 'f.vulnerability_id')
+    .select([
+      'f.vulnerability_id',
+      'f.severity',
+      'f.severity_source',
+      'v.title',
+      'f.package_name',
+      'f.installed_version',
+      'f.fixed_version',
+      'f.target',
+    ])
+    .orderBy('f.severity', 'desc')
+    .orderBy('f.vulnerability_id')
+    .orderBy('f.package_name')
+    .orderBy('f.installed_version')
+    .orderBy('f.target')
+    .orderBy('f.package_path')
+    .orderBy('f.id')
+    .limit(page.limit)
+    .offset(page.offset)
+    .execute();
+}
