@@ -141,10 +141,11 @@ describe('enqueueDueScans', () => {
 
   it('is safe when two replicas tick at once', async () => {
     await syncImages(db, refs(10));
-    await Promise.all([
+    const counts = await Promise.all([
       enqueueDueScans(db, t('10:07'), 15, 3),
       enqueueDueScans(db, t('10:07'), 15, 3),
     ]);
+    expect(counts[0] + counts[1]).toBe(10);
     expect(await countRuns()).toBe(10);
   });
 });

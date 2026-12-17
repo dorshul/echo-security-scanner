@@ -17,6 +17,11 @@ export interface ScanJob {
  * claimable right now", not "queue empty": under READ COMMITTED a row claimed concurrently can
  * make the subquery return nothing, so callers simply poll again.
  *
+ * Jobs of inactive images are skipped. The `active` filter MUST live inside the subquery: if it
+ * were on the outer UPDATE..FROM, the subquery would keep picking (and locking) the oldest inactive
+ * job and the outer filter would discard it, so every claim would return 0 rows and one stale job
+ * would starve the whole queue.
+ *
  * Time here is the DB's `now()` (claim, lock and heartbeat timestamps, run_after comparison), so
  * all workers share one clock regardless of host skew.
  */
@@ -41,11 +46,12 @@ export async function claimNextJob(
         started_at = now()
     FROM images AS i
     WHERE sr.id = (
-        SELECT id FROM scan_runs
-        WHERE status = 'pending' AND run_after <= now()
-        ORDER BY run_after, id
+        SELECT sr2.id FROM scan_runs AS sr2
+        JOIN images AS img ON img.id = sr2.image_id
+        WHERE sr2.status = 'pending' AND sr2.run_after <= now() AND img.active
+        ORDER BY sr2.run_after, sr2.id
         LIMIT 1
-        FOR UPDATE SKIP LOCKED
+        FOR UPDATE OF sr2 SKIP LOCKED
       )
       AND i.id = sr.image_id
     RETURNING sr.id, sr.image_id, i.name, i.tag, sr.attempt, sr.max_attempts

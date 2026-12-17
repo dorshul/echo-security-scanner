@@ -94,6 +94,33 @@ describe('claimNextJob', () => {
     expect(await claimNextJob(db, 'w1')).toBeNull();
   });
 
+  it('skips jobs of inactive images without starving active ones', async () => {
+    const [inactive, active] = await seedImages(2);
+    await insertRun(inactive!, NOW, {});
+    await insertRun(active!, NOW, {});
+    await db
+      .updateTable('scan_runs')
+      .set({ run_after: new Date(Date.now() - 3_600_000) })
+      .where('image_id', '=', inactive!)
+      .execute();
+    await db
+      .updateTable('scan_runs')
+      .set({ run_after: new Date(Date.now() - 60_000) })
+      .where('image_id', '=', active!)
+      .execute();
+    await db.updateTable('images').set({ active: false }).where('id', '=', inactive!).execute();
+
+    const job = await claimNextJob(db, 'w1');
+    expect(job?.imageId).toBe(active);
+    expect(await claimNextJob(db, 'w1')).toBeNull();
+    const left = await db
+      .selectFrom('scan_runs')
+      .select('status')
+      .where('image_id', '=', inactive!)
+      .executeTakeFirstOrThrow();
+    expect(left.status).toBe('pending');
+  });
+
   it('never hands the same job to two concurrent workers', async () => {
     await seedImages(10);
     await enqueueDueScans(db, NOW, 15, 3);
@@ -260,14 +287,15 @@ describe('pruneScanRuns', () => {
   it('never deletes pending or running runs, however old', async () => {
     const [a, b] = await seedImages(2);
     const pending = await insertRun(a!, daysAgo(30), { status: 'pending' });
-    await db
-      .updateTable('scan_runs')
-      .set({ created_at: daysAgo(30) })
-      .execute();
     const running = await insertRun(b!, daysAgo(30), {
       status: 'running',
       heartbeat_at: daysAgo(30),
     });
+    // Backdate both rows so that, without the status filter, they would be deleted.
+    await db
+      .updateTable('scan_runs')
+      .set({ created_at: daysAgo(30), finished_at: daysAgo(30) })
+      .execute();
     expect(await pruneScanRuns(db, NOW, 7)).toBe(0);
     const ids = (await db.selectFrom('scan_runs').select('id').execute()).map((r) => r.id).sort();
     expect(ids).toEqual([pending, running].sort());
