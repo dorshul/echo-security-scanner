@@ -9,6 +9,7 @@ export type ScanErrorCode =
   | 'REGISTRY_ERROR'
   | 'TRIVY_SERVER_UNAVAILABLE'
   | 'WORKER_LOST'
+  | 'IMAGE_INACTIVE'
   | 'UNKNOWN';
 
 /**
