@@ -1,0 +1,161 @@
+import { sql, type Kysely } from 'kysely';
+import type { Database } from '../db/database.js';
+
+export interface ScanJob {
+  id: number;
+  imageId: number;
+  name: string;
+  tag: string;
+  attempt: number;
+  maxAttempts: number;
+  workerId: string;
+}
+
+/**
+ * Atomically claims the oldest claimable pending job (spec 6.2). `FOR UPDATE SKIP LOCKED` lets
+ * concurrent workers pass over rows another worker is claiming. A null result means "nothing
+ * claimable right now", not "queue empty": under READ COMMITTED a row claimed concurrently can
+ * make the subquery return nothing, so callers simply poll again.
+ *
+ * Time here is the DB's `now()` (claim, lock and heartbeat timestamps, run_after comparison), so
+ * all workers share one clock regardless of host skew.
+ */
+export async function claimNextJob(
+  db: Kysely<Database>,
+  workerId: string,
+): Promise<ScanJob | null> {
+  const result = await sql<{
+    id: number;
+    image_id: number;
+    name: string;
+    tag: string;
+    attempt: number;
+    max_attempts: number;
+  }>`
+    UPDATE scan_runs AS sr
+    SET status = 'running',
+        locked_by = ${workerId},
+        locked_at = now(),
+        heartbeat_at = now(),
+        attempt = sr.attempt + 1,
+        started_at = now()
+    FROM images AS i
+    WHERE sr.id = (
+        SELECT id FROM scan_runs
+        WHERE status = 'pending' AND run_after <= now()
+        ORDER BY run_after, id
+        LIMIT 1
+        FOR UPDATE SKIP LOCKED
+      )
+      AND i.id = sr.image_id
+    RETURNING sr.id, sr.image_id, i.name, i.tag, sr.attempt, sr.max_attempts
+  `.execute(db);
+
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    imageId: row.image_id,
+    name: row.name,
+    tag: row.tag,
+    attempt: row.attempt,
+    maxAttempts: row.max_attempts,
+    workerId,
+  };
+}
+
+/** Refreshes the heartbeat. False means the job is no longer running under this worker. */
+export async function heartbeat(
+  db: Kysely<Database>,
+  jobId: number,
+  workerId: string,
+): Promise<boolean> {
+  const result = await db
+    .updateTable('scan_runs')
+    .set({ heartbeat_at: sql<Date>`now()` })
+    .where('id', '=', jobId)
+    .where('status', '=', 'running')
+    .where('locked_by', '=', workerId)
+    .executeTakeFirst();
+  return Number(result.numUpdatedRows) > 0;
+}
+
+/**
+ * Recovers jobs whose worker died. Every update is conditional on `status = 'running' AND
+ * heartbeat_at < cutoff`, so a job that heartbeats or finishes concurrently is never clobbered.
+ *
+ * Clock note: the cutoff and the written timestamps use the caller's `now`, while heartbeat_at is
+ * written with DB time. That mixes two clocks, which is safe because staleness is 120s against a
+ * 30s heartbeat: only skew approaching ~90s between app host and DB could cause a spurious reap,
+ * and a reaped-but-alive worker is still handled by the ownership-guarded writes (spec 6.5).
+ */
+export async function reapStaleJobs(
+  db: Kysely<Database>,
+  now: Date,
+  staleAfterMs: number,
+): Promise<{ requeued: number; failed: number }> {
+  const cutoff = new Date(now.getTime() - staleAfterMs);
+
+  return db.transaction().execute(async (trx) => {
+    const requeued = await trx
+      .updateTable('scan_runs')
+      .set({ status: 'pending', locked_by: null, locked_at: null, run_after: now })
+      .where('status', '=', 'running')
+      .where('heartbeat_at', '<', cutoff)
+      .where('attempt', '<', sql<number>`max_attempts`)
+      .returning('id')
+      .execute();
+
+    const failed = await trx
+      .updateTable('scan_runs')
+      .set({
+        status: 'failed',
+        error_code: 'WORKER_LOST',
+        error_message: 'Worker stopped sending heartbeats and attempts are exhausted',
+        finished_at: now,
+      })
+      .where('status', '=', 'running')
+      .where('heartbeat_at', '<', cutoff)
+      .where('attempt', '>=', sql<number>`max_attempts`)
+      .returning(['image_id', 'error_message'])
+      .execute();
+
+    for (const run of failed) {
+      await trx
+        .updateTable('images')
+        .set({
+          last_scan_status: 'failed',
+          last_scan_at: now,
+          last_scan_error: `WORKER_LOST: ${run.error_message}`,
+        })
+        .where('id', '=', run.image_id)
+        .execute();
+    }
+
+    return { requeued: requeued.length, failed: failed.length };
+  });
+}
+
+/**
+ * Deletes finished (succeeded/failed) runs older than the retention window, always keeping each
+ * image's latest succeeded and latest failed run. Pending and running runs are never touched.
+ */
+export async function pruneScanRuns(
+  db: Kysely<Database>,
+  now: Date,
+  retentionDays: number,
+): Promise<number> {
+  const cutoff = new Date(now.getTime() - retentionDays * 86_400_000);
+  const result = await sql`
+    DELETE FROM scan_runs
+    WHERE status IN ('succeeded', 'failed')
+      AND coalesce(finished_at, created_at) < ${cutoff}
+      AND id NOT IN (
+        SELECT DISTINCT ON (image_id, status) id
+        FROM scan_runs
+        WHERE status IN ('succeeded', 'failed')
+        ORDER BY image_id, status, coalesce(finished_at, created_at) DESC, id DESC
+      )
+  `.execute(db);
+  return Number(result.numAffectedRows ?? 0);
+}
