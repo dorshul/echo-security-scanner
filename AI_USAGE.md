@@ -127,6 +127,23 @@ Every finding is fixed and re-checked before the next task starts.
 - Tests were written first this time. The review found nothing beyond small doc points, which were
   checked against the code (the SBOM insert is idempotent, and SBOM rows cascade on delete).
 
+### Task 9: the worker loop and graceful shutdown
+
+- **Deviation the implementer made and reported:** the plan used one lock owner per process
+  (`host-pid`). The implementer made it one per claim (`host-pid#seq`). With a per-process owner, a
+  job that is reaped and then re-claimed by the same process would let the first run's late result
+  pass the ownership check and overwrite the second run. A stronger-model reviewer confirmed that
+  this was a real race and that the change fixes it. A test now reproduces it: reap, re-claim by
+  the same worker, and check that the first result is refused.
+- **Review caught, fixed in a hardening round (tests first):** a shutdown signal during the startup
+  wait for `trivy-server` could still start the worker afterwards, and a hanging health request
+  could not be aborted. A job claimed while shutdown was starting would sit until the reaper took
+  it; it is now handed back at once, without using up an attempt. The idle sleep now ends
+  immediately on shutdown.
+- **Clock mix found in review:** the reaper compared the app clock against heartbeats written with
+  the database clock. The scheduler tick now reads `now()` from Postgres once and uses it for both
+  scheduling and reaping.
+
 ### Tasks 10–12: the REST API
 
 - **Ran in parallel** with the scanner tasks, in a separate git worktree, then cherry-picked back.
@@ -152,3 +169,60 @@ Every finding is fixed and re-checked before the next task starts.
 - **How verified:** `docker compose up`, `npm run smoke`, a 3-replica scale-up checked against
   `scan_runs` for duplicate slots, and the registry rate-limit header read from debug logs across
   two cycles. Digests were re-resolved with `docker buildx imagetools inspect`.
+
+### Task 13, details from the real run and the hardening round
+
+- **The two bugs in numbers.** On the first real run with `SCAN_CONCURRENCY=3`, 5 of the 10 images
+  failed: Trivy keeps its local cache in a BoltDB file that only one process can open for writing,
+  and the three parallel `trivy image` calls timed out waiting for its lock. Unit tests use a fake
+  `trivy`, so they could not have shown this. The `api` crash loop was the same kind of gap: the
+  config schema is shared by both processes, and only a real `docker compose up` showed that
+  compose didn't give the `api` a variable the schema requires.
+- **Review asked for a guard, added with a test first:** with a per-call cache directory, nothing
+  stopped `trivy image` from downloading its own copy of the vulnerability DB into each throwaway
+  directory. SBOM generation got `--skip-db-update --skip-java-db-update`, and this was checked on
+  the live stack by forcing one SBOM to be regenerated (23.5s, no DB download).
+- **That guard was half wrong, and the check missed it.** `--skip-java-db-update` broke every image
+  that contains jars: Trivy's jar analyzer needs the Java DB, and with a fresh cache directory per
+  call Trivy refuses to start without it ("cannot be specified on the first run"). The Task 13 check
+  missed it because the only re-test regenerated `mysql:8.0`, which has no jars, while every other
+  image's SBOM was already cached. The clean-clone verification in Task 14 caught it (`nginx:1.19`
+  failed all 3 attempts). The Java flag was removed and `--skip-db-update` kept, since the jar
+  analyzer legitimately needs the Java DB and the vulnerability DB is not needed at all.
+- **Also from that round:** leftover Trivy temp directories are cleaned up at scanner startup, the
+  smoke test fails fast when a scan has failed with no retry pending, and graceful stop was
+  measured under load (13s, the in-flight scan finished and was saved).
+
+### Task 14: README and clean-clone check
+
+- The README's examples are real responses from the running stack, and its timings come from the
+  Task 13 runs and a fresh clean-clone run. The clean clone was built and smoke-tested in a scratch
+  directory, as a separate Compose project, to check that the repo works without any local state.
+  The first clean-clone run failed on the Java DB flag described under Task 13; it passed after the
+  fix.
+
+## Workflow summary
+
+- One fresh implementer subagent per task, given only that task's brief and the relevant parts of
+  the design. Each task ended with a commit.
+- One fresh reviewer subagent per task, checking the diff against the brief and for code quality.
+  Concurrency-heavy tasks (the queue, saving results, the worker, the compose run) got a stronger
+  model as reviewer. Findings were fixed in a follow-up round and re-reviewed before the next task.
+- Independent tasks ran in parallel in separate git worktrees and were cherry-picked back, with the
+  full test suite re-run after each merge.
+- A whole-branch review at the end.
+
+## Recurring AI failure modes
+
+- **Code before tests.** In Tasks 4 and 7 the implementer wrote code first, despite instructions to
+  write tests first. Both times it said so in its report, which is how it was caught.
+- **Touching files outside the task.** In Task 1 an implementer ran `prettier --write .` and
+  reformatted untracked local design files. They were restored from a backup, and the `format`
+  scripts were scoped to the project's own paths.
+- **Gaps in the plan or design.** When a brief was ambiguous or wrong (token-endpoint errors,
+  removing an image mid-scan, a test that could not fail), the subagents were told to stop and
+  report rather than improvise, and the decision went to me. Several of the entries above are those
+  decisions.
+- **Confident but wrong claims about third-party tools** (the Trivy DB update cadence, layer
+  re-downloads, Kysely's exports, how `node-postgres` returns enum arrays). Each was caught by
+  checking the source, the installed package or a failing test, not by trusting the claim.
