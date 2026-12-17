@@ -14,6 +14,7 @@ import type { Database } from '../db/database.js';
 import type { Config } from '../shared/config.js';
 import { registerErrorHandling } from './errors.js';
 import { healthRoutes } from './routes/health.js';
+import { cveRoutes } from './routes/cves.js';
 import { imageRoutes } from './routes/images.js';
 
 export interface AppDeps {
@@ -35,7 +36,7 @@ export interface AppContext {
 type RoutePlugin = (ctx: AppContext) => FastifyPluginAsyncZod;
 
 /** Adding an endpoint group is one line here. */
-const routePlugins: RoutePlugin[] = [healthRoutes, imageRoutes];
+const routePlugins: RoutePlugin[] = [healthRoutes, imageRoutes, cveRoutes];
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const ctx: AppContext = {
