@@ -79,7 +79,7 @@ Every finding is fixed and re-checked before the next task starts.
 - **AI got wrong (process):** the implementer wrote the code before the tests, then hid the code
   to show the tests failing. It disclosed this in its report.
 - **AI got wrong (logic), caught by review:** the "image not found" pattern matched Trivy's generic
-  sentence "unable to find the specified image", which Trivy prints for *every* image failure. So
+  sentence "unable to find the specified image", which Trivy prints for _every_ image failure. So
   network timeouts and registry outages would have been classified as permanent and never retried.
   Now only the registry's own codes (`MANIFEST_UNKNOWN`, `NAME_UNKNOWN`) count, with regression
   tests built from that wrapper. The same review also found that Node reports an output-size
@@ -92,7 +92,7 @@ Every finding is fixed and re-checked before the next task starts.
 
 - **Plan gap the user decided:** the plan didn't say how to handle errors from the token endpoint.
   It now uses the same mapping as the manifest HEAD.
-- **Review caught:** a 404 from the *token* endpoint would have been read as "image not found"
+- **Review caught:** a 404 from the _token_ endpoint would have been read as "image not found"
   (permanent). Docker Hub's auth service doesn't return 404 for missing images, so it is now a
   retryable registry error. A rejected token (401) is also evicted from the cache now.
 - **Parallel work:** Tasks 4 and 5 ran at the same time, Task 5 in a separate git worktree. Its
