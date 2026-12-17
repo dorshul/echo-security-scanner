@@ -1,6 +1,7 @@
 # Container Security Scanner
 
-A backend service that scans 10 container images for known vulnerabilities with [Trivy](https://trivy.dev) every 15 minutes, keeps the current findings in Postgres, and serves them over a REST API.
+A backend service that scans 10 container images for known vulnerabilities every 15 minutes, keeps the current findings in Postgres, and serves them over a REST API.
+The scanning is done by [Trivy](https://trivy.dev), an open-source scanner that lists the known vulnerabilities in a container image's packages.
 It is written in Node.js and TypeScript, and runs as two processes (`api` and `scanner`) that share one Postgres database.
 The original assignment text is in [`docs/ASSIGNMENT.md`](docs/ASSIGNMENT.md).
 
@@ -76,8 +77,8 @@ Most of these 10 tags have not changed in years, but the vulnerability database 
 
 So every job does this:
 
-1. **Resolve the current digest** with a manifest `HEAD` request to Docker Hub (anonymous token, cached for under 300s). A `HEAD` does not count as a pull.
-2. **If there is no stored SBOM for that digest**, run `trivy image --format cyclonedx` once and store the SBOM in Postgres. This is the only step that downloads layers. It runs on the first scan and when a tag moves to a new digest.
+1. **Resolve the current digest** with a manifest `HEAD` request to Docker Hub (anonymous token, or authenticated when `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` are set; cached for under 300s). A `HEAD` does not count as a pull.
+2. **If there is no stored SBOM for that digest**, run `trivy image --format cyclonedx` once on `name@<that digest>` (not the tag, which could move in between) and store the SBOM in Postgres. This is the only step that downloads layers. It runs on the first scan and when a tag moves to a new digest.
 3. **Always** run `trivy sbom --server http://trivy-server:4954` on the stored SBOM. This is a real vulnerability scan against the current database, every 15 minutes, for every image.
 4. Record the Trivy DB version reported by the server.
 
@@ -97,7 +98,7 @@ If the `HEAD` fails with a transient error but an SBOM exists for the last known
 
 - First cycle: all 10 runs had `sbom_generated = true`.
 - Second cycle: every job logged `"sbomGenerated": false` and took about 1.4 seconds.
-- The `ratelimit-remaining` header from Docker Hub stayed at `97` across both cycles, for every `HEAD`. The digest checks don't consume the pull quota. (The 3 pulls already used came from earlier activity on the same IP.)
+- The `ratelimit-remaining` header from Docker Hub stayed at `97` across both cycles, for every `HEAD`. The digest checks don't consume the pull quota. (The 3 pulls already used probably came from earlier activity on the same IP.)
 - With 3 scanner replicas, `scan_runs` had 0 duplicate jobs for any (image, slot); the second cycle's 10 jobs were spread 4/3/3 across the replicas.
 - `docker compose stop scanner` during a running scan took 13 seconds: the in-flight scan finished and was saved, and the process exited inside its 45-second grace period.
 
@@ -112,7 +113,7 @@ Common rules:
 - **Severity is per finding.** Trivy prefers the distribution's own rating, so one CVE can be LOW in a Debian-based image and HIGH in an Alpine-based one. Filters match findings, and `severity_source` tells you who rated it (`debian`, `nvd`, `alpine`, …).
 - **Image names containing `/`** must be URL-encoded in the path: `/api/images/bitnami%2Fnginx/latest/cves`.
 - **Only active images are served** (the ones in `config/images.json`).
-- **Every image reference carries a `scan` block** with `status` (`never_scanned`, `pending`, `running`, `succeeded`, `failed`), the last scan and success times, the last error, and `stale`. `stale` is true when the image never succeeded or its last success is older than 2 scan intervals (30 minutes by default). An image that was never scanned, or whose scans keep failing, therefore can't look clean.
+- **Every image reference carries a `scan` block** with `status` (`never_scanned`, `succeeded`, `failed`: the outcome of the last finished scan; queued and running jobs are not shown here), the last scan and success times, the last error, and `stale`. `stale` is true when the image never succeeded or its last success is older than 2 scan intervals (30 minutes by default). An image that was never scanned, or whose scans keep failing, therefore can't look clean.
 - **Errors** look like `{ "error": { "code", "message" } }` with `VALIDATION_ERROR` (400), `NOT_FOUND` (404), `INTERNAL_ERROR` (500), and `REQUEST_REJECTED` for other 4xx that Fastify raises before a handler runs (413, 415). Stack traces are never sent.
 
 OpenAPI docs: <http://localhost:3000/docs> (UI) and `/docs/json` (spec).
@@ -274,7 +275,8 @@ curl 'http://localhost:3000/api/cves/cve-2018-25009/images'
           "installed_version": "0.6.1-2",
           "fixed_version": "0.6.1-2+deb10u1",
           "severity": "CRITICAL",
-          "severity_source": "nvd"
+          "severity_source": "nvd",
+          "target": "os-pkgs/debian"
         }
       ]
     }
@@ -348,7 +350,7 @@ Each failed Trivy call or registry request is classified from its HTTP status, e
 - **Graceful shutdown**: on SIGTERM the scanner stops claiming, waits up to 30 seconds for in-flight scans, then exits. Compose gives it 45 seconds (`stop_grace_period`). A job claimed while shutdown began is handed back right away; anything still unfinished is recovered by the reaper.
 - **Startup**: the scanner removes leftover Trivy temp dirs, syncs `config/images.json` into `images`, and waits up to 10 minutes for `trivy-server` to be healthy before it starts scanning.
 - **Retention**: finished runs older than `SCAN_RUN_RETENTION_DAYS` are deleted hourly, always keeping each image's latest succeeded and latest failed run.
-- **Removing an image from the config** marks it inactive at the next scanner start and deletes its findings; its scan runs stay. Queued jobs for it are skipped.
+- **Removing an image from the config** marks it inactive at the next scanner start, deletes its findings and resets its current scan state (digest, findings hash, `last_scan_*`); its scan runs and cached SBOMs stay. Queued jobs for it are skipped. If it is added back, it reads `never_scanned` until its next scan, which re-inserts the findings even when they are unchanged.
 
 ## Configuration
 
@@ -357,20 +359,20 @@ All variables are validated at startup with Zod; a bad value stops the process w
 | Variable | Default | Used by | Notes |
 |---|---|---|---|
 | `DATABASE_URL` | (required) | both | compose: `postgres://scanner:scanner@postgres:5432/scanner` |
-| `TRIVY_SERVER_URL` | (required) | scanner (validated in both) | compose: `http://trivy-server:4954` |
-| `PORT` | `3000` | api | |
-| `LOG_LEVEL` | `info` | both | Pino level; `debug` shows the registry `ratelimit-remaining` header |
+| `TRIVY_SERVER_URL` | (required) | scanner (validated in both) | An http(s) URL. compose: `http://trivy-server:4954` |
+| `PORT` | `3000` | api | 1–65535 |
+| `LOG_LEVEL` | `info` | both | Pino level (`fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`); `debug` shows the registry `ratelimit-remaining` header |
 | `SCAN_INTERVAL_MINUTES` | `15` | both | The api uses it for `stale` |
 | `SCAN_CONCURRENCY` | `3` | scanner | Parallel jobs per scanner process |
 | `SCAN_TIMEOUT_SECONDS` | `600` | scanner | Per Trivy call |
 | `SCAN_MAX_ATTEMPTS` | `3` | scanner | |
 | `SCAN_RUN_RETENTION_DAYS` | `7` | scanner | |
 | `SCAN_PLATFORM` | `linux/amd64` | scanner | Never taken from the host |
-| `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | unset | scanner | Optional; authenticated tokens get a higher pull limit |
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | unset | scanner | Optional, but set both or neither. Used for the digest check and for Trivy's layer pull (passed as `TRIVY_USERNAME`/`TRIVY_PASSWORD` in its environment, never on the command line); authenticated pulls get a higher limit |
 | `TRIVY_BINARY` | `trivy` | scanner | |
 | `IMAGES_CONFIG_PATH` | `config/images.json` | scanner | The 10 images, as `{ "name", "tag" }` |
 | `SCHEDULER_TICK_MS` | `30000` | scanner | |
-| `HEARTBEAT_INTERVAL_MS` | `30000` | scanner | |
+| `HEARTBEAT_INTERVAL_MS` | `30000` | scanner | Must be less than half of `STALE_AFTER_MS` |
 | `STALE_AFTER_MS` | `120000` | scanner | Reaper threshold |
 | `POLL_INTERVAL_MS` | `2000` | scanner | Idle worker poll |
 
@@ -400,7 +402,10 @@ npm run lint && npm run typecheck && npm run format:check
 - **Trivy's local cache is per call.** Each Trivy invocation gets its own throwaway `--cache-dir`, because concurrent calls sharing one cache directory failed on its single-writer lock. So Trivy's own layer cache is not reused between calls. That costs little here, because the expensive result (the SBOM) is cached by digest in Postgres and the vulnerability DB lives in `trivy-server`. One real cost: Trivy's jar analyzer needs its Java DB, so for images that contain jars each new digest re-downloads the Java DB into the throwaway directory. Repeat cycles don't, since they reuse the stored SBOM. A shared read-only Java DB volume would remove that download.
 - **`locked_by` is per claim, not per process** (`<host>-<pid>#<seq>`). If a job is reaped and then re-claimed by the same process, the first run's late result must still be refused. With a per-process owner both runs would match the ownership check.
 - **Config sync runs at scanner startup only.** Editing `config/images.json` needs a scanner restart (and an image rebuild, since the file is copied into the image).
-- **Not done**: authentication, private registries, per-finding history, a UI, and `LISTEN/NOTIFY` instead of polling (idle workers poll every 2 seconds). `PORT`, `LOG_LEVEL` and `TRIVY_SERVER_URL` are validated for presence and type, not for range or format.
+- **A reaped job's Trivy process keeps running.** When the reaper requeues a job whose worker is still alive but stalled, that worker's `trivy` child runs until it finishes, and its result is then refused by the ownership check. Aborting it with an `AbortSignal` when the heartbeat is refused is future work.
+- **Shutdown waits 30 seconds for running scans.** A scan still running after that is left to the reaper, which requeues it and counts the interrupted run as an attempt.
+- **`trivy-server` runs as root**, the upstream image's default. It holds no secrets and publishes no host port; only the scanner reaches it on the compose network.
+- **Not done**: authentication, private registries, per-finding history, a UI, and `LISTEN/NOTIFY` instead of polling (idle workers poll every 2 seconds).
 
 ## How this scales
 

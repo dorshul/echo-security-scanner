@@ -201,6 +201,30 @@ Every finding is fixed and re-checked before the next task starts.
   The first clean-clone run failed on the Java DB flag described under Task 13; it passed after the
   fix.
 
+### Final review: whole-branch fixes
+
+The whole-branch review caught bugs that sat between tasks, which no per-task review could see:
+
+- **A re-added image looked clean.** Task 6's config sync deleted a removed image's findings but kept
+  its findings hash; Task 7's "unchanged hash, skip the rewrite" short cut then never re-inserted
+  them after the image was added back, so it read as succeeded with 0 CVEs. Sync now also resets the
+  image's current scan state.
+- **Docker Hub credentials never reached the layer pull.** Task 5 used them for the digest check
+  only, Task 9's scanner wiring never gave them to the Trivy client, and Task 14's README described
+  them as raising the pull limit, so `trivy image` kept pulling anonymously. They now go to `generateSbom` only, as
+  `TRIVY_USERNAME`/`TRIVY_PASSWORD` in the child's environment, never in argv.
+- Smaller items: SBOMs are pulled by the checked digest instead of the tag, `scan.status` no longer
+  advertises values it never returns, config validation covers ranges, formats and the heartbeat /
+  reaper ratio, the worker logs the real outcome for an image removed mid-scan, `/api/cves/:id/images`
+  packages carry `target`, and a few README corrections.
+
+Verified test first: each fix started with a failing test (the re-add sequence against real
+Postgres, the fake `trivy` reporting which credentials it received and that the token is absent from
+argv, one test per new config rule), then the full suite, typecheck, lint, format check and build.
+On the running stack, one image's SBOM was deleted to force a fresh pull: the job succeeded with
+`sbomGenerated: true`, logged the pull ref as `nginx@sha256:…`, and produced the same 423 findings
+as before.
+
 ## Workflow summary
 
 - One fresh implementer subagent per task, given only that task's brief and the relevant parts of
