@@ -47,6 +47,21 @@ describe('generateSbom', () => {
     expect(argv.at(-1)).toBe('nginx:1.19');
   });
 
+  it('gives every invocation its own Trivy cache dir (concurrent scans must not share one) and removes it', async () => {
+    const c = client();
+    const [a, b] = await Promise.all([
+      c.generateSbom('a:1', 'linux/amd64'),
+      c.generateSbom('b:1', 'linux/amd64'),
+    ]);
+    const dirs = [a, b].map((o) => {
+      const { argv } = JSON.parse(o) as { argv: string[] };
+      return argv[argv.indexOf('--cache-dir') + 1]!;
+    });
+    expect(dirs[0]).toBeTruthy();
+    expect(dirs[0]).not.toBe(dirs[1]);
+    for (const d of dirs) expect(existsSync(d)).toBe(false);
+  });
+
   it('classifies failures from stderr', async () => {
     await expect(client('fail-notfound').generateSbom('x:y', 'linux/amd64')).rejects.toMatchObject({
       code: 'IMAGE_NOT_FOUND',

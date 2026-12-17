@@ -141,3 +141,14 @@ Every finding is fixed and re-checked before the next task starts.
   one CVE on two packages, a never-scanned image, a failing image with stale data, and an inactive
   image. The CVE ids were chosen so that a silent fallback to alphabetical ordering would fail the
   tests. Reviewers recomputed the expected counts by hand.
+
+### Task 13: containers, compose, end-to-end smoke
+
+- **Unit tests could not have caught these; the real run did.** (1) Compose passed no
+  `TRIVY_SERVER_URL` to the `api`, which crashed in a restart loop because config requires it in
+  every process. (2) With `SCAN_CONCURRENCY=3`, parallel `trivy image` runs shared one cache dir
+  and failed with "cache may be in use by another process" (Trivy's cache is a single-writer
+  file). Fixed by giving each Trivy call its own throwaway `--cache-dir`, with a unit test.
+- **How verified:** `docker compose up`, `npm run smoke`, a 3-replica scale-up checked against
+  `scan_runs` for duplicate slots, and the registry rate-limit header read from debug logs across
+  two cycles. Digests were re-resolved with `docker buildx imagetools inspect`.

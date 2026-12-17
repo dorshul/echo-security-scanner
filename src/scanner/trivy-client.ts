@@ -60,13 +60,23 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
   const maxBuffer = opts.maxBufferOverride ?? MAX_BUFFER_BYTES;
   const execTimeoutMs = opts.timeoutMsOverride ?? timeoutSeconds * 1000 + EXEC_TIMEOUT_GRACE_MS;
 
+  // Trivy's on-disk cache is a BoltDB file that only one process may open at a time; a second
+  // concurrent `trivy` on the same cache dir fails with "cache may be in use by another process".
+  // The worker runs SCAN_CONCURRENCY scans at once, so every invocation gets its own cache dir.
+  // Nothing is lost: SBOMs are cached by digest in Postgres, and the vulnerability DB lives in
+  // trivy-server, not in this client-side cache.
   async function run(args: string[]): Promise<string> {
+    const cacheDir = await mkdtemp(join(tmpdir(), 'echo-trivy-cache-'));
     try {
-      const { stdout } = await execFileAsync(binary, args, {
-        timeout: execTimeoutMs,
-        maxBuffer,
-        encoding: 'utf8',
-      });
+      const { stdout } = await execFileAsync(
+        binary,
+        [args[0]!, '--cache-dir', cacheDir, ...args.slice(1)],
+        {
+          timeout: execTimeoutMs,
+          maxBuffer,
+          encoding: 'utf8',
+        },
+      );
       return stdout;
     } catch (e) {
       const err = e as ExecFailure;
@@ -84,6 +94,8 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
         exitCode: typeof err.code === 'number' ? err.code : null,
         timedOut: err.killed === true && !spawnError,
       });
+    } finally {
+      await rm(cacheDir, { recursive: true, force: true }).catch(() => {});
     }
   }
 

@@ -11,7 +11,8 @@
     "test": "vitest run",
     "dev:api": "tsx watch src/api/main.ts",
     "dev:scanner": "tsx watch src/scanner/main.ts",
-    "migrate": "tsx src/db/migrate.ts"
+    "migrate": "tsx src/db/migrate.ts",
+    "smoke": "node scripts/smoke.mjs"
   },
   "repository": {
     "type": "git",

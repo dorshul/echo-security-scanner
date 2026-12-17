@@ -1,0 +1,89 @@
+# Whole system: `docker compose up --build`. Works with no .env file (every variable has a default).
+# Third-party images are pinned by digest (tag kept). No Docker socket is mounted anywhere.
+
+x-app-env: &app-env
+  DATABASE_URL: postgres://scanner:scanner@postgres:5432/scanner
+  # loadConfig() requires TRIVY_SERVER_URL in every process, even the api, which never calls it.
+  TRIVY_SERVER_URL: http://trivy-server:4954
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  postgres:
+    # postgres:18-alpine
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: scanner
+      POSTGRES_PASSWORD: scanner
+      POSTGRES_DB: scanner
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U scanner -d scanner']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    image: echo-security-scanner:local
+    command: ['node', 'dist/db/migrate.js']
+    environment: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  trivy-server:
+    # aquasec/trivy:0.77.0. Holds the vulnerability DB (downloaded on first start, cached in the volume).
+    image: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    command: ['server', '--listen', '0.0.0.0:4954']
+    volumes:
+      - trivy-cache:/root/.cache/trivy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:4954/healthz']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5m # first start downloads the vulnerability DB
+    restart: unless-stopped
+
+  api:
+    image: echo-security-scanner:local
+    command: ['node', 'dist/api/main.js']
+    environment:
+      <<: *app-env
+      PORT: '3000'
+      SCAN_INTERVAL_MINUTES: ${SCAN_INTERVAL_MINUTES:-15}
+    ports:
+      - '3000:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  scanner:
+    image: echo-security-scanner:local
+    command: ['node', 'dist/scanner/main.js']
+    environment:
+      <<: *app-env
+      SCAN_INTERVAL_MINUTES: ${SCAN_INTERVAL_MINUTES:-15}
+      SCAN_CONCURRENCY: ${SCAN_CONCURRENCY:-3}
+      SCAN_TIMEOUT_SECONDS: ${SCAN_TIMEOUT_SECONDS:-600}
+      SCAN_MAX_ATTEMPTS: ${SCAN_MAX_ATTEMPTS:-3}
+      SCAN_PLATFORM: ${SCAN_PLATFORM:-linux/amd64}
+      DOCKERHUB_USERNAME: ${DOCKERHUB_USERNAME:-}
+      DOCKERHUB_TOKEN: ${DOCKERHUB_TOKEN:-}
+    # No container_name and no ports, so `--scale scanner=3` works.
+    # The scanner's shutdown deadline is 30s; Docker's default 10s would SIGKILL it mid-drain.
+    stop_grace_period: 45s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      trivy-server:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  trivy-cache:
