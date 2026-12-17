@@ -1,0 +1,2220 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a28554-a856-7cca-a29a-d1a36fb1895f",
+  "CreatedAt": "2026-12-17T18:47:27.574888386Z",
+  "ArtifactName": "/tmp/x.cdx.json",
+  "ArtifactType": "cyclonedx",
+  "Metadata": {
+    "OS": {
+      "Family": "debian",
+      "Name": "10.9",
+      "EOSL": true
+    },
+    "ImageID": "sha256:f0b8a9a541369db503ff3b9d4fa6de561b300f7363920c2bff4577c6c24c5cf6",
+    "DiffIDs": [
+      "sha256:02c055ef67f5904019f43a41ea5f099996d8e7633749b6e606c400526b2c4b33",
+      "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8",
+      "sha256:4b8db2d7f35aa38ac283036f2c7a453ebfdcc8d7e83a2bf3b55bf8847f8fafaf",
+      "sha256:c9732df61184e9e8d08f96c6966190c59f507d8f57ea057a4610f145c59e9bc4",
+      "sha256:eeb14ff930d4c2c04ece429112c16a536985f0cba6b13fdb52b00853107ab9c4",
+      "sha256:f0f30197ccf95e395bbf4efd65ec94b9219516ae5cafe989df4cf220eb1d6dfa"
+    ],
+    "RepoTags": ["nginx:1.19"],
+    "RepoDigests": [
+      "nginx@sha256:df13abe416e37eb3db4722840dd479b00ba193ac6606e7902331dcea50f4f1f2"
+    ],
+    "Reference": "nginx:1.19"
+  },
+  "Results": [
+    {
+      "Target": "/tmp/x.cdx.json (debian 10.9)",
+      "Class": "os-pkgs",
+      "Type": "debian",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2021-37600",
+          "VendorIDs": ["DLA-3782-1"],
+          "PkgID": "bsdutils@1:2.33.1-0.1",
+          "PkgName": "bsdutils",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/bsdutils@2.33.1-0.1?arch=amd64&distro=debian-10.9&epoch=1",
+            "UID": "51a9c38c1f6a4fc2",
+            "BOMRef": "pkg:deb/debian/bsdutils@2.33.1-0.1?arch=amd64&distro=debian-10.9&epoch=1"
+          },
+          "InstalledVersion": "1:2.33.1-0.1",
+          "FixedVersion": "2.33.1-0.1+deb10u1",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:69692152171afee1fd341febc390747cfca2ff302f2881d8b394e786af605696",
+            "DiffID": "sha256:02c055ef67f5904019f43a41ea5f099996d8e7633749b6e606c400526b2c4b33"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2021-37600",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:639b63bec557cbb5e662c4cebc0caeab5b23cc2803528aac937e74a23b016ba1",
+          "Title": "util-linux: integer overflow can lead to buffer overflow in get_sem_elements() in sys-utils/ipcutils.c",
+          "Description": "An integer overflow in util-linux through 2.37.1 can potentially cause a buffer overflow if an attacker were able to use system resources in a way that leads to a large number in the /proc/sysvipc/sem file. NOTE: this is unexploitable in GNU C Library environments, and possibly in all realistic environments.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-190"],
+          "VendorSeverity": {
+            "amazon": 1,
+            "cbl-mariner": 2,
+            "nvd": 2,
+            "photon": 2,
+            "redhat": 1,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "nvd": {
+              "V2Vector": "AV:L/AC:H/Au:N/C:N/I:N/A:P",
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V2Score": 1.2,
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 4.7
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2021-37600",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://github.com/karelzak/util-linux/commit/1c9143d0c1f979c3daf10e1c37b5b1e916c22a1c",
+            "https://github.com/karelzak/util-linux/issues/1395",
+            "https://lists.debian.org/debian-lts-announce/2024/04/msg00005.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2021-37600",
+            "https://security.gentoo.org/glsa/202401-08",
+            "https://security.netapp.com/advisory/ntap-20210902-0002/",
+            "https://www.cve.org/CVERecord?id=CVE-2021-37600"
+          ],
+          "PublishedDate": "2021-07-30T14:15:18.737Z",
+          "LastModifiedDate": "2026-10-14T12:17:15.117Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-28085",
+          "VendorIDs": ["DLA-3782-1"],
+          "PkgID": "bsdutils@1:2.33.1-0.1",
+          "PkgName": "bsdutils",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/bsdutils@2.33.1-0.1?arch=amd64&distro=debian-10.9&epoch=1",
+            "UID": "51a9c38c1f6a4fc2",
+            "BOMRef": "pkg:deb/debian/bsdutils@2.33.1-0.1?arch=amd64&distro=debian-10.9&epoch=1"
+          },
+          "InstalledVersion": "1:2.33.1-0.1",
+          "FixedVersion": "2.33.1-0.1+deb10u1",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:69692152171afee1fd341febc390747cfca2ff302f2881d8b394e786af605696",
+            "DiffID": "sha256:02c055ef67f5904019f43a41ea5f099996d8e7633749b6e606c400526b2c4b33"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-28085",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:dfe1d2719a5f688edd2c2f995ba108c3ee2e82fb2bdd06f27096d3c6d7a7ac1f",
+          "Title": "util-linux: CVE-2024-28085: wall: escape sequence injection",
+          "Description": "wall in util-linux through 2.40, often installed with setgid tty permissions, allows escape sequences to be sent to other users' terminals through argv. (Specifically, escape sequences received from stdin are blocked, but escape sequences received from argv are not blocked.) There may be plausible scenarios where this leads to account takeover.",
+          "Severity": "LOW",
+          "CweIDs": ["CWE-150"],
+          "VendorSeverity": {
+            "azure": 1,
+            "cbl-mariner": 1,
+            "julia": 1,
+            "photon": 1,
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+              "V3Score": 3.3
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
+              "V3Score": 4.4
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2024/Mar/35",
+            "http://www.openwall.com/lists/oss-security/2024/03/27/5",
+            "http://www.openwall.com/lists/oss-security/2024/03/27/6",
+            "http://www.openwall.com/lists/oss-security/2024/03/27/7",
+            "http://www.openwall.com/lists/oss-security/2024/03/27/8",
+            "http://www.openwall.com/lists/oss-security/2024/03/27/9",
+            "http://www.openwall.com/lists/oss-security/2024/03/28/1",
+            "http://www.openwall.com/lists/oss-security/2024/03/28/2",
+            "http://www.openwall.com/lists/oss-security/2024/03/28/3",
+            "https://access.redhat.com/security/cve/CVE-2024-28085",
+            "https://cert-portal.siemens.com/productcert/html/ssa-082556.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-202008.html",
+            "https://github.com/skyler-ferrante/CVE-2024-28085",
+            "https://github.com/util-linux/util-linux/security/advisories/GHSA-xv2h-c6ww-mrjq",
+            "https://lists.debian.org/debian-lts-announce/2024/04/msg00005.html",
+            "https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-28085",
+            "https://people.rit.edu/sjf5462/6831711781/wall_2_27_2024.txt",
+            "https://security.netapp.com/advisory/ntap-20240531-0003/",
+            "https://ubuntu.com/security/notices/USN-6719-1",
+            "https://ubuntu.com/security/notices/USN-6719-2",
+            "https://www.cve.org/CVERecord?id=CVE-2024-28085",
+            "https://www.openwall.com/lists/oss-security/2024/03/27/5"
+          ],
+          "PublishedDate": "2024-03-27T19:15:48.367Z",
+          "LastModifiedDate": "2026-06-17T07:20:56.09Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2016-2781",
+          "PkgID": "coreutils@8.30-3",
+          "PkgName": "coreutils",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/coreutils@8.30-3?arch=amd64&distro=debian-10.9",
+            "UID": "8d34629accfed8ba",
+            "BOMRef": "pkg:deb/debian/coreutils@8.30-3?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "8.30-3",
+          "Status": "will_not_fix",
+          "Layer": {
+            "Digest": "sha256:69692152171afee1fd341febc390747cfca2ff302f2881d8b394e786af605696",
+            "DiffID": "sha256:02c055ef67f5904019f43a41ea5f099996d8e7633749b6e606c400526b2c4b33"
+          },
+          "SeveritySource": "debian",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2016-2781",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:103a76abf5e4bc5f236d143ad7805655f3c2858fa0d987adfa8252bd68f6e31a",
+          "Title": "coreutils: Non-privileged session can escape to the parent session in chroot",
+          "Description": "chroot in GNU coreutils, when used with --userspec, allows local users to escape to the parent session via a crafted TIOCSTI ioctl call, which pushes characters to the terminal's input buffer.",
+          "Severity": "LOW",
+          "CweIDs": ["CWE-20"],
+          "VendorSeverity": {
+            "azure": 2,
+            "cbl-mariner": 2,
+            "debian": 1,
+            "nvd": 2,
+            "redhat": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V2Vector": "AV:L/AC:L/Au:N/C:N/I:P/A:N",
+              "V3Vector": "CVSS:3.0/AV:L/AC:L/PR:L/UI:N/S:C/C:N/I:H/A:N",
+              "V2Score": 2.1,
+              "V3Score": 6.5
+            },
+            "redhat": {
+              "V2Vector": "AV:L/AC:H/Au:N/C:C/I:C/A:C",
+              "V3Vector": "CVSS:3.0/AV:L/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H",
+              "V2Score": 6.2,
+              "V3Score": 8.6
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2016/02/28/2",
+            "http://www.openwall.com/lists/oss-security/2016/02/28/3",
+            "https://access.redhat.com/security/cve/CVE-2016-2781",
+            "https://lists.apache.org/thread.html/rf9fa47ab66495c78bb4120b0754dd9531ca2ff0430f6685ac9b07772@%3Cdev.mina.apache.org%3E",
+            "https://nvd.nist.gov/vuln/detail/CVE-2016-2781",
+            "https://www.cve.org/CVERecord?id=CVE-2016-2781"
+          ],
+          "PublishedDate": "2017-02-07T15:59:00.333Z",
+          "LastModifiedDate": "2026-06-17T00:44:23.16Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-32221",
+          "VendorIDs": ["DLA-3288-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u4",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-32221",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:2e021658d53dc24624025904db87b9a5d31ac8021cb55dc011a6b7719c11ad8f",
+          "Title": "curl: POST following PUT confusion",
+          "Description": "When doing HTTP(S) transfers, libcurl might erroneously use the read callback (`CURLOPT_READFUNCTION`) to ask for data to send, even when the `CURLOPT_POSTFIELDS` option has been set, if the same handle previously was used to issue a `PUT` request which used that callback. This flaw may surprise the application and cause it to misbehave and either send off the wrong data or use memory after free or similar in the subsequent `POST` request. The problem exists in the logic for a reused handle when it is changed from a PUT to a POST.",
+          "Severity": "CRITICAL",
+          "CweIDs": ["CWE-200", "CWE-668"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 4,
+            "julia": 4,
+            "nvd": 4,
+            "oracle-oval": 2,
+            "photon": 4,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 9.8
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 9.8
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+              "V3Score": 4.8
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2023/Jan/19",
+            "http://seclists.org/fulldisclosure/2023/Jan/20",
+            "http://www.openwall.com/lists/oss-security/2023/05/17/4",
+            "https://access.redhat.com/errata/RHSA-2023:0333",
+            "https://access.redhat.com/security/cve/CVE-2022-32221",
+            "https://bugzilla.redhat.com/2135411",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2135411",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-892048.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-32221.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32221",
+            "https://errata.almalinux.org/9/ALSA-2023-0333.html",
+            "https://errata.rockylinux.org/RLSA-2023:0333",
+            "https://hackerone.com/reports/1704017",
+            "https://linux.oracle.com/cve/CVE-2022-32221.html",
+            "https://linux.oracle.com/errata/ELSA-2023-0333.html",
+            "https://lists.debian.org/debian-lts-announce/2023/01/msg00028.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-32221",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20230110-0006/",
+            "https://security.netapp.com/advisory/ntap-20230208-0002/",
+            "https://support.apple.com/kb/HT213604",
+            "https://support.apple.com/kb/HT213605",
+            "https://ubuntu.com/security/notices/USN-5702-1",
+            "https://ubuntu.com/security/notices/USN-5702-2",
+            "https://ubuntu.com/security/notices/USN-5823-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-32221",
+            "https://www.debian.org/security/2023/dsa-5330"
+          ],
+          "PublishedDate": "2022-12-05T22:15:10.343Z",
+          "LastModifiedDate": "2026-10-14T17:17:39.893Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2021-22946",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2021-22946",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:7c99ca60fd4baa13fe047b865b25a227d3dc69322690802b65a29afabd3a1c6d",
+          "Title": "curl: Requirement to use TLS not properly enforced for IMAP, POP3, and FTP protocols",
+          "Description": "A user can tell curl >= 7.20.0 and <= 7.78.0 to require a successful upgrade to TLS when speaking to an IMAP, POP3 or FTP server (`--ssl-reqd` on the command line or`CURLOPT_USE_SSL` set to `CURLUSESSL_CONTROL` or `CURLUSESSL_ALL` withlibcurl). This requirement could be bypassed if the server would return a properly crafted but perfectly legitimate response.This flaw would then make curl silently continue its operations **withoutTLS** contrary to the instructions and expectations, exposing possibly sensitive data in clear text over the network.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-325", "CWE-319"],
+          "VendorSeverity": {
+            "amazon": 2,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "nvd": 3,
+            "oracle-oval": 2,
+            "photon": 3,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:L/Au:N/C:P/I:N/A:N",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V2Score": 5,
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2022/Mar/29",
+            "https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2021-22946.json",
+            "https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2021-22947.json",
+            "https://access.redhat.com/security/cve/CVE-2021-22946",
+            "https://cert-portal.siemens.com/productcert/html/ssa-146325.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-389290.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/pdf/ssa-389290.pdf",
+            "https://curl.se/docs/CVE-2021-22946.html",
+            "https://hackerone.com/reports/1334111",
+            "https://linux.oracle.com/cve/CVE-2021-22946.html",
+            "https://linux.oracle.com/errata/ELSA-2021-4059.html",
+            "https://lists.debian.org/debian-lts-announce/2021/09/msg00022.html",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/APOAK4X73EJTAPTSVT7IRVDMUWVXNWGD/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/RWLEC6YVEM2HWUBX67SDGPSY4CQB72OE/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2021-22946",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20211029-0003/",
+            "https://security.netapp.com/advisory/ntap-20220121-0008/",
+            "https://support.apple.com/kb/HT213183",
+            "https://ubuntu.com/security/notices/USN-5079-1",
+            "https://ubuntu.com/security/notices/USN-5079-2",
+            "https://www.cve.org/CVERecord?id=CVE-2021-22946",
+            "https://www.debian.org/security/2022/dsa-5197",
+            "https://www.oracle.com/security-alerts/cpuapr2022.html",
+            "https://www.oracle.com/security-alerts/cpujan2022.html",
+            "https://www.oracle.com/security-alerts/cpujul2022.html",
+            "https://www.oracle.com/security-alerts/cpuoct2021.html"
+          ],
+          "PublishedDate": "2021-09-29T20:15:08.187Z",
+          "LastModifiedDate": "2026-10-14T12:17:08.943Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-22576",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-22576",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:41604ef480ab1cf3d3f14095e32a09c3b3b73c55965de79098db75ff9cbb8956",
+          "Title": "curl: OAUTH2 bearer bypass in connection re-use",
+          "Description": "An improper authentication vulnerability exists in curl 7.33.0 to and including 7.82.0 which might allow reuse OAUTH2-authenticated connections without properly making sure that the connection was authenticated with the same credentials as set for this transfer. This affects SASL-enabled protocols: SMPTP(S), IMAP(S), POP3(S) and LDAP(S) (openldap only).",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-287", "CWE-306"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "nvd": 3,
+            "oracle-oval": 2,
+            "photon": 3,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+              "V3Score": 8.1
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:L/Au:S/C:P/I:P/A:N",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+              "V2Score": 5.5,
+              "V3Score": 8.1
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+              "V3Score": 8.1
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2022:5245",
+            "https://access.redhat.com/errata/RHSA-2022:5313",
+            "https://access.redhat.com/security/cve/CVE-2022-22576",
+            "https://bugzilla.redhat.com/2077541",
+            "https://bugzilla.redhat.com/2077547",
+            "https://bugzilla.redhat.com/2078408",
+            "https://bugzilla.redhat.com/2082215",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2077541",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2077547",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2078408",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2082215",
+            "https://cert-portal.siemens.com/productcert/html/ssa-146325.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-22576.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-22576",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27774",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27776",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27782",
+            "https://errata.almalinux.org/8/ALSA-2022-5313.html",
+            "https://errata.rockylinux.org/RLSA-2022:5245",
+            "https://hackerone.com/reports/1526328",
+            "https://linux.oracle.com/cve/CVE-2022-22576.html",
+            "https://linux.oracle.com/errata/ELSA-2022-5313.html",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-22576",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20220609-0008/",
+            "https://ubuntu.com/security/notices/USN-5397-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-22576",
+            "https://www.debian.org/security/2022/dsa-5197"
+          ],
+          "PublishedDate": "2022-05-26T17:15:09.077Z",
+          "LastModifiedDate": "2026-10-14T16:17:25.16Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-27781",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-27781",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:1f5014f7855f992e27497767eb873528abc9a368b3da6b93c2eef68dd41b5152",
+          "Title": "curl: CERTINFO never-ending busy-loop",
+          "Description": "libcurl provides the `CURLOPT_CERTINFO` option to allow applications torequest details to be returned about a server's certificate chain.Due to an erroneous function, a malicious server could make libcurl built withNSS get stuck in a never-ending busy-loop when trying to retrieve thatinformation.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-400", "CWE-835"],
+          "VendorSeverity": {
+            "amazon": 2,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "nvd": 3,
+            "photon": 3,
+            "redhat": 1,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:L/Au:N/C:N/I:N/A:P",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V2Score": 5,
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2022-27781",
+            "https://cert-portal.siemens.com/productcert/html/ssa-146325.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://curl.se/docs/CVE-2022-27781.html",
+            "https://github.com/curl/curl/commit/f6c335d63f",
+            "https://hackerone.com/reports/1555441",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-27781",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20220609-0009/",
+            "https://ubuntu.com/security/notices/USN-5412-1",
+            "https://ubuntu.com/security/notices/USN-5499-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-27781",
+            "https://www.debian.org/security/2022/dsa-5197"
+          ],
+          "PublishedDate": "2022-06-02T14:15:44.467Z",
+          "LastModifiedDate": "2026-10-14T17:17:37.423Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-27782",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-27782",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:e7e1d0eca2e6eb871a50f8bf690f615888caf07b12fbcd7cab06fb8906fd28c4",
+          "Title": "curl: TLS and SSH connection too eager reuse",
+          "Description": "libcurl would reuse a previously created connection even when a TLS or SSHrelated option had been changed that should have prohibited reuse.libcurl keeps previously used connections in a connection pool for subsequenttransfers to reuse if one of them matches the setup. However, several TLS andSSH settings were left out from the configuration match checks, making themmatch too easily.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-840", "CWE-295"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "nvd": 3,
+            "oracle-oval": 2,
+            "photon": 3,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:L/Au:N/C:N/I:P/A:N",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+              "V2Score": 5,
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2023/03/20/6",
+            "https://access.redhat.com/errata/RHSA-2022:5245",
+            "https://access.redhat.com/errata/RHSA-2022:5313",
+            "https://access.redhat.com/security/cve/CVE-2022-27782",
+            "https://bugzilla.redhat.com/2077541",
+            "https://bugzilla.redhat.com/2077547",
+            "https://bugzilla.redhat.com/2078408",
+            "https://bugzilla.redhat.com/2082215",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2077541",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2077547",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2078408",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2082215",
+            "https://cert-portal.siemens.com/productcert/html/ssa-146325.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-27782.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-22576",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27774",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27776",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27782",
+            "https://errata.almalinux.org/8/ALSA-2022-5313.html",
+            "https://errata.rockylinux.org/RLSA-2022:5245",
+            "https://hackerone.com/reports/1555796",
+            "https://linux.oracle.com/cve/CVE-2022-27782.html",
+            "https://linux.oracle.com/errata/ELSA-2022-5313.html",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-27782",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20220609-0009/",
+            "https://ubuntu.com/security/notices/USN-5412-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-27782",
+            "https://www.debian.org/security/2022/dsa-5197"
+          ],
+          "PublishedDate": "2022-06-02T14:15:44.663Z",
+          "LastModifiedDate": "2026-10-14T17:17:37.63Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-27533",
+          "VendorIDs": ["DLA-3398-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u6",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-27533",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:206725bc7d457feee7d3222e8be1dc0edbdf1d630ff7d6e9a1b1dc177470158c",
+          "Title": "curl: TELNET option IAC injection",
+          "Description": "A vulnerability in input validation exists in curl <8.0 during communication using the TELNET protocol may allow an attacker to pass on maliciously crafted user name and \"telnet options\" during server negotiation. The lack of proper input scrubbing allows an attacker to send content or perform option negotiation without the application's intent. This vulnerability could be exploited if an application allows user input, thereby enabling attackers to execute arbitrary code on the system.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-75", "CWE-74"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 3,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "nvd": 3,
+            "oracle-oval": 2,
+            "photon": 3,
+            "redhat": 1,
+            "rocky": 2,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 8.8
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 8.8
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N",
+              "V3Score": 4.3
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2023:6679",
+            "https://access.redhat.com/security/cve/CVE-2023-27533",
+            "https://bugzilla.redhat.com/2179062",
+            "https://bugzilla.redhat.com/2179069",
+            "https://bugzilla.redhat.com/2179092",
+            "https://bugzilla.redhat.com/2179103",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179062",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179069",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179092",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179103",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-943925.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2023-27533.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27533",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27534",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27536",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27538",
+            "https://errata.almalinux.org/9/ALSA-2023-6679.html",
+            "https://errata.rockylinux.org/RLSA-2023:6679",
+            "https://hackerone.com/reports/1891474",
+            "https://linux.oracle.com/cve/CVE-2023-27533.html",
+            "https://linux.oracle.com/errata/ELSA-2023-6679.html",
+            "https://lists.debian.org/debian-lts-announce/2023/04/msg00025.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/36NBD5YLJXXEDZLDGNFCERWRYJQ6LAQW/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-27533",
+            "https://security.gentoo.org/glsa/202310-12",
+            "https://security.netapp.com/advisory/ntap-20230420-0011/",
+            "https://ubuntu.com/security/notices/USN-5964-1",
+            "https://ubuntu.com/security/notices/USN-5964-2",
+            "https://www.cve.org/CVERecord?id=CVE-2023-27533"
+          ],
+          "PublishedDate": "2023-03-30T20:15:07.373Z",
+          "LastModifiedDate": "2026-10-14T23:17:16.033Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-27534",
+          "VendorIDs": ["DLA-3763-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u9",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-27534",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:1d01b4de1b11bd0e60e253b588bec2b04a85236eec4be2482bdc98d5fcccc206",
+          "Title": "curl: SFTP path ~ resolving discrepancy",
+          "Description": "A path traversal vulnerability exists in curl <8.0.0 SFTP implementation causes the tilde (~) character to be wrongly replaced when used as a prefix in the first path element, in addition to its intended use as the first element to indicate a path relative to the user's home directory. Attackers can exploit this flaw to bypass filtering or execute arbitrary code by crafting a path like /~2/foo while accessing a server with a specific user.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-22"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 3,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "nvd": 3,
+            "oracle-oval": 2,
+            "photon": 3,
+            "redhat": 1,
+            "rocky": 2,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 8.8
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 8.8
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+              "V3Score": 3.7
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2023:6679",
+            "https://access.redhat.com/security/cve/CVE-2023-27534",
+            "https://bugzilla.redhat.com/2179062",
+            "https://bugzilla.redhat.com/2179069",
+            "https://bugzilla.redhat.com/2179092",
+            "https://bugzilla.redhat.com/2179103",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179062",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179069",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179092",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179103",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-806742.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-943925.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2023-27534.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27533",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27534",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27536",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27538",
+            "https://errata.almalinux.org/9/ALSA-2023-6679.html",
+            "https://errata.rockylinux.org/RLSA-2023:6679",
+            "https://hackerone.com/reports/1892351",
+            "https://linux.oracle.com/cve/CVE-2023-27534.html",
+            "https://linux.oracle.com/errata/ELSA-2023-6679.html",
+            "https://lists.debian.org/debian-lts-announce/2024/03/msg00016.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/36NBD5YLJXXEDZLDGNFCERWRYJQ6LAQW/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-27534",
+            "https://security.gentoo.org/glsa/202310-12",
+            "https://security.netapp.com/advisory/ntap-20230420-0012/",
+            "https://ubuntu.com/security/notices/USN-5964-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-27534"
+          ],
+          "PublishedDate": "2023-03-30T20:15:07.427Z",
+          "LastModifiedDate": "2026-10-23T23:10:00.157Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2021-22947",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2021-22947",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:bc2c777e7fbe0224a2a2cf524793181a9cb0a8a83fb033bc932fdbdb25fb40ee",
+          "Title": "curl: Server responses received before STARTTLS processed after TLS handshake",
+          "Description": "When curl >= 7.20.0 and <= 7.78.0 connects to an IMAP or POP3 server to retrieve data using STARTTLS to upgrade to TLS security, the server can respond and send back multiple responses at once that curl caches. curl would then upgrade to TLS but not flush the in-queue of cached responses but instead continue using and trustingthe responses it got *before* the TLS handshake as if they were authenticated.Using this flaw, it allows a Man-In-The-Middle attacker to first inject the fake responses, then pass-through the TLS traffic from the legitimate server and trick curl into sending data back to the user thinking the attacker's injected data comes from the TLS-protected server.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-310", "CWE-345"],
+          "VendorSeverity": {
+            "amazon": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+              "V3Score": 5.9
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+              "V2Score": 4.3,
+              "V3Score": 5.9
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:N/A:N",
+              "V3Score": 6.1
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2022/Mar/29",
+            "https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2021-22946.json",
+            "https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2021-22947.json",
+            "https://access.redhat.com/security/cve/CVE-2021-22947",
+            "https://cert-portal.siemens.com/productcert/html/ssa-389290.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/pdf/ssa-389290.pdf",
+            "https://curl.se/docs/CVE-2021-22947.html",
+            "https://hackerone.com/reports/1334763",
+            "https://launchpad.net/bugs/1944120%20%28regression%20bug%29",
+            "https://linux.oracle.com/cve/CVE-2021-22947.html",
+            "https://linux.oracle.com/errata/ELSA-2021-4059.html",
+            "https://lists.debian.org/debian-lts-announce/2021/09/msg00022.html",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/APOAK4X73EJTAPTSVT7IRVDMUWVXNWGD/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/RWLEC6YVEM2HWUBX67SDGPSY4CQB72OE/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2021-22947",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20211029-0003/",
+            "https://support.apple.com/kb/HT213183",
+            "https://ubuntu.com/security/notices/USN-5079-1",
+            "https://ubuntu.com/security/notices/USN-5079-2",
+            "https://ubuntu.com/security/notices/USN-5079-3",
+            "https://ubuntu.com/security/notices/USN-5079-4",
+            "https://www.cve.org/CVERecord?id=CVE-2021-22947",
+            "https://www.debian.org/security/2022/dsa-5197",
+            "https://www.oracle.com/security-alerts/cpuapr2022.html",
+            "https://www.oracle.com/security-alerts/cpujan2022.html",
+            "https://www.oracle.com/security-alerts/cpujul2022.html",
+            "https://www.oracle.com/security-alerts/cpuoct2021.html"
+          ],
+          "PublishedDate": "2021-09-29T20:15:08.253Z",
+          "LastModifiedDate": "2026-10-14T12:17:09.21Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-27774",
+          "VendorIDs": ["DLA-3288-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u4",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-27774",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:c4f4479cc374911c3b7a49145f8c10d9445d548fd6209bdd7e33bee59ca2641a",
+          "Title": "curl: credential leak on redirect",
+          "Description": "An insufficiently protected credentials vulnerability exists in curl 4.9 to and include curl 7.82.0 are affected that could allow an attacker to extract credentials when follows HTTP(S) redirects is used with authentication could leak credentials to other services that exist on different protocols or port numbers.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-522"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:N/A:N",
+              "V3Score": 5.7
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:M/Au:S/C:P/I:N/A:N",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:H/I:N/A:N",
+              "V2Score": 3.5,
+              "V3Score": 5.7
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:L",
+              "V3Score": 5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2022:5245",
+            "https://access.redhat.com/errata/RHSA-2022:5313",
+            "https://access.redhat.com/security/cve/CVE-2022-27774",
+            "https://bugzilla.redhat.com/2077541",
+            "https://bugzilla.redhat.com/2077547",
+            "https://bugzilla.redhat.com/2078408",
+            "https://bugzilla.redhat.com/2082215",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2077541",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2077547",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2078408",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2082215",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-27774.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-22576",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27774",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27776",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27782",
+            "https://errata.almalinux.org/8/ALSA-2022-5313.html",
+            "https://errata.rockylinux.org/RLSA-2022:5245",
+            "https://hackerone.com/reports/1543773",
+            "https://linux.oracle.com/cve/CVE-2022-27774.html",
+            "https://linux.oracle.com/errata/ELSA-2022-5313.html",
+            "https://lists.debian.org/debian-lts-announce/2023/01/msg00028.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-27774",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20220609-0008/",
+            "https://ubuntu.com/security/notices/USN-5397-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-27774",
+            "https://www.debian.org/security/2022/dsa-5197"
+          ],
+          "PublishedDate": "2022-06-02T14:15:43.317Z",
+          "LastModifiedDate": "2026-10-14T17:17:36.29Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-27776",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-27776",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:df1f1ae3a1952c61df5d7675346dc1cf3627aa54b5984ac0fcc4432188bfed0b",
+          "Title": "curl: auth/cookie leak on redirect",
+          "Description": "A insufficiently protected credentials vulnerability in fixed in curl 7.83.0 might leak authentication or cookie header data on HTTP redirects to the same host but another port number.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-522"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+              "V3Score": 6.5
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:M/Au:N/C:P/I:N/A:N",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+              "V2Score": 4.3,
+              "V3Score": 6.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N",
+              "V3Score": 4.3
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2022:5245",
+            "https://access.redhat.com/errata/RHSA-2022:5313",
+            "https://access.redhat.com/security/cve/CVE-2022-27776",
+            "https://bugzilla.redhat.com/2077541",
+            "https://bugzilla.redhat.com/2077547",
+            "https://bugzilla.redhat.com/2078408",
+            "https://bugzilla.redhat.com/2082215",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2077541",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2077547",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2078408",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2082215",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-27776.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-22576",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27774",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27776",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-27782",
+            "https://errata.almalinux.org/8/ALSA-2022-5313.html",
+            "https://errata.rockylinux.org/RLSA-2022:5245",
+            "https://hackerone.com/reports/1547048",
+            "https://linux.oracle.com/cve/CVE-2022-27776.html",
+            "https://linux.oracle.com/errata/ELSA-2022-5313.html",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/7N5ZBWLNNPZKFK7Q4KEHGCJ2YELQEUJP/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/DKKOQXPYLMBSEVDHFS32BPBR3ZQJKY5B/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-27776",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20220609-0008/",
+            "https://ubuntu.com/security/notices/USN-5397-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-27776",
+            "https://www.debian.org/security/2022/dsa-5197"
+          ],
+          "PublishedDate": "2022-06-02T14:15:43.713Z",
+          "LastModifiedDate": "2026-10-14T17:17:36.75Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-32206",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-32206",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:6568bb5709c3d6bb1f97db012abd56342c882bfa4a4b4ac99f2f15c85ab3d1b3",
+          "Title": "curl: HTTP compression denial of service",
+          "Description": "curl < 7.84.0 supports \"chained\" HTTP compression algorithms, meaning that a serverresponse can be compressed multiple times and potentially with different algorithms. The number of acceptable \"links\" in this \"decompression chain\" was unbounded, allowing a malicious server to insert a virtually unlimited number of compression steps.The use of such a decompression chain could result in a \"malloc bomb\", makingcurl end up spending enormous amounts of allocated heap memory, or trying toand returning out of memory errors.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-770"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:M/Au:N/C:N/I:N/A:P",
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V2Score": 4.3,
+              "V3Score": 6.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2022/Oct/28",
+            "http://seclists.org/fulldisclosure/2022/Oct/41",
+            "http://www.openwall.com/lists/oss-security/2023/02/15/3",
+            "https://access.redhat.com/errata/RHSA-2022:6157",
+            "https://access.redhat.com/security/cve/CVE-2022-32206",
+            "https://bugzilla.redhat.com/2099300",
+            "https://bugzilla.redhat.com/2099305",
+            "https://bugzilla.redhat.com/2099306",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2099300",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2099305",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2099306",
+            "https://cert-portal.siemens.com/productcert/html/ssa-333517.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-419740.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-558014.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-942865.html",
+            "https://cert-portal.siemens.com/productcert/pdf/ssa-333517.pdf",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-32206.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32206",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32207",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32208",
+            "https://errata.almalinux.org/9/ALSA-2022-6157.html",
+            "https://errata.rockylinux.org/RLSA-2022:6157",
+            "https://hackerone.com/reports/1570651",
+            "https://linux.oracle.com/cve/CVE-2022-32206.html",
+            "https://linux.oracle.com/errata/ELSA-2022-6159.html",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/BEV6BR4MTI3CEWK2YU2HQZUW5FAS3FEY/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-32206",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20220915-0003/",
+            "https://support.apple.com/kb/HT213488",
+            "https://ubuntu.com/security/notices/USN-5495-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-32206",
+            "https://www.debian.org/security/2022/dsa-5197"
+          ],
+          "PublishedDate": "2022-07-07T13:15:08.34Z",
+          "LastModifiedDate": "2026-10-14T17:17:39.16Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-32208",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-32208",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:872f3566e700c065ced5550a4ffcb65c27dcf4ae7062cfc4099bcb23be550634",
+          "Title": "curl: FTP-KRB bad message verification",
+          "Description": "When curl < 7.84.0 does FTP transfers secured by krb5, it handles message verification failures wrongly. This flaw makes it possible for a Man-In-The-Middle attack to go unnoticed and even allows it to inject data to the client.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-840", "CWE-787"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.9
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:M/Au:N/C:P/I:N/A:N",
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V2Score": 4.3,
+              "V3Score": 5.9
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:N/I:H/A:N",
+              "V3Score": 5.3
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2022/Oct/28",
+            "http://seclists.org/fulldisclosure/2022/Oct/41",
+            "https://access.redhat.com/errata/RHSA-2022:6157",
+            "https://access.redhat.com/security/cve/CVE-2022-32208",
+            "https://bugzilla.redhat.com/2099300",
+            "https://bugzilla.redhat.com/2099305",
+            "https://bugzilla.redhat.com/2099306",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2099300",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2099305",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2099306",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-419740.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-558014.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-942865.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-32208.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32206",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32207",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32208",
+            "https://errata.almalinux.org/9/ALSA-2022-6157.html",
+            "https://errata.rockylinux.org/RLSA-2022:6157",
+            "https://hackerone.com/reports/1590071",
+            "https://linux.oracle.com/cve/CVE-2022-32208.html",
+            "https://linux.oracle.com/errata/ELSA-2022-6159.html",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/BEV6BR4MTI3CEWK2YU2HQZUW5FAS3FEY/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-32208",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20220915-0003/",
+            "https://support.apple.com/kb/HT213488",
+            "https://ubuntu.com/security/notices/USN-5495-1",
+            "https://ubuntu.com/security/notices/USN-5499-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-32208",
+            "https://www.debian.org/security/2022/dsa-5197"
+          ],
+          "PublishedDate": "2022-07-07T13:15:08.467Z",
+          "LastModifiedDate": "2026-10-14T17:17:39.67Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-43552",
+          "VendorIDs": ["DLA-3288-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u4",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-43552",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:acc7ab035eca431c0a30c8989d34ead190893abddf8dc363213d50f520d99701",
+          "Title": "curl: Use-after-free triggered by an HTTP proxy deny response",
+          "Description": "A use after free vulnerability exists in curl <7.87.0. Curl can be asked to *tunnel* virtually all protocols it supports through an HTTP proxy. HTTP proxies can (and often do) deny such tunnel operations. When getting denied to tunnel the specific protocols SMB or TELNET, curl would use a heap-allocated struct after it had been freed, in its transfer shutdown code path.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-416"],
+          "VendorSeverity": {
+            "alma": 1,
+            "amazon": 2,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 1,
+            "photon": 2,
+            "redhat": 1,
+            "rocky": 1,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.9
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.9
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.9
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2023/Mar/17",
+            "https://access.redhat.com/errata/RHSA-2023:2478",
+            "https://access.redhat.com/security/cve/CVE-2022-43552",
+            "https://bugzilla.redhat.com/2120718",
+            "https://bugzilla.redhat.com/2152652",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2120718",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2152652",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-892048.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-43552.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-35252",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-43552",
+            "https://errata.almalinux.org/9/ALSA-2023-2478.html",
+            "https://errata.rockylinux.org/RLSA-2023:2478",
+            "https://hackerone.com/reports/1764858",
+            "https://linux.oracle.com/cve/CVE-2022-43552.html",
+            "https://linux.oracle.com/errata/ELSA-2023-7743.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-43552",
+            "https://security.gentoo.org/glsa/202310-12",
+            "https://security.netapp.com/advisory/ntap-20230214-0002/",
+            "https://support.apple.com/kb/HT213670",
+            "https://ubuntu.com/security/notices/USN-5788-1",
+            "https://ubuntu.com/security/notices/USN-5894-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-43552"
+          ],
+          "PublishedDate": "2023-02-09T20:15:10.95Z",
+          "LastModifiedDate": "2026-10-23T23:10:00.157Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-23916",
+          "VendorIDs": ["DLA-3341-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u5",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-23916",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:68e1aca407ea8d108e106575fae41936b35fa8442d77e9beac453a9b3edbc35d",
+          "Title": "curl: HTTP multi-header compression denial of service",
+          "Description": "An allocation of resources without limits or throttling vulnerability exists in curl <v7.88.0 based on the \"chained\" HTTP compression algorithms, meaning that a server response can be compressed multiple times and potentially with differentalgorithms. The number of acceptable \"links\" in this \"decompression chain\" wascapped, but the cap was implemented on a per-header basis allowing a maliciousserver to insert a virtually unlimited number of compression steps simply byusing many headers. The use of such a decompression chain could result in a \"malloc bomb\", making curl end up spending enormous amounts of allocated heap memory, or trying to and returning out of memory errors.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-770"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2023:1701",
+            "https://access.redhat.com/security/cve/CVE-2023-23916",
+            "https://bugzilla.redhat.com/2167815",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2167815",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2023-23916.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-23916",
+            "https://errata.almalinux.org/9/ALSA-2023-1701.html",
+            "https://errata.rockylinux.org/RLSA-2023:1701",
+            "https://hackerone.com/reports/1826048",
+            "https://linux.oracle.com/cve/CVE-2023-23916.html",
+            "https://linux.oracle.com/errata/ELSA-2023-1701.html",
+            "https://lists.debian.org/debian-lts-announce/2023/02/msg00035.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/BQKE6TXYDHOTFHLTBZ5X73GTKI7II5KO/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-23916",
+            "https://security.gentoo.org/glsa/202310-12",
+            "https://security.netapp.com/advisory/ntap-20230309-0006/",
+            "https://ubuntu.com/security/notices/USN-5891-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-23916",
+            "https://www.debian.org/security/2023/dsa-5365"
+          ],
+          "PublishedDate": "2023-02-23T20:15:13.777Z",
+          "LastModifiedDate": "2026-10-23T23:10:00.157Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-27535",
+          "VendorIDs": ["DLA-3398-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u6",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-27535",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:bcad51aaab517bfd69d71a8128f6d048aebc0791c0718493c0282b998a4daf58",
+          "Title": "curl: FTP too eager connection reuse",
+          "Description": "An authentication bypass vulnerability exists in libcurl <8.0.0 in the FTP connection reuse feature that can result in wrong credentials being used during subsequent transfers. Previously created connections are kept in a connection pool for reuse if they match the current setup. However, certain FTP settings such as CURLOPT_FTP_ACCOUNT, CURLOPT_FTP_ALTERNATIVE_TO_USER, CURLOPT_FTP_SSL_CCC, and CURLOPT_USE_SSL were not included in the configuration match checks, causing them to match too easily. This could lead to libcurl using the wrong credentials when performing a transfer, potentially allowing unauthorized access to sensitive information.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-305", "CWE-287"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.9
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.9
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.9
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2023:2650",
+            "https://access.redhat.com/security/cve/CVE-2023-27535",
+            "https://bugzilla.redhat.com/2179073",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179073",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-806742.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-943925.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2023-27535.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27535",
+            "https://errata.almalinux.org/9/ALSA-2023-2650.html",
+            "https://errata.rockylinux.org/RLSA-2023:2650",
+            "https://hackerone.com/reports/1892780",
+            "https://linux.oracle.com/cve/CVE-2023-27535.html",
+            "https://linux.oracle.com/errata/ELSA-2023-3106.html",
+            "https://lists.debian.org/debian-lts-announce/2023/04/msg00025.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/36NBD5YLJXXEDZLDGNFCERWRYJQ6LAQW/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-27535",
+            "https://security.gentoo.org/glsa/202310-12",
+            "https://security.netapp.com/advisory/ntap-20230420-0010/",
+            "https://ubuntu.com/security/notices/USN-5964-1",
+            "https://ubuntu.com/security/notices/USN-5964-2",
+            "https://www.cve.org/CVERecord?id=CVE-2023-27535"
+          ],
+          "PublishedDate": "2023-03-30T20:15:07.483Z",
+          "LastModifiedDate": "2026-10-24T13:10:00.147Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-27536",
+          "VendorIDs": ["DLA-3398-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u6",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-27536",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:bbbecb426ff01d77f97bb1532dd2e51728fa22a6f46ca098ad3e346ef8bc2c6d",
+          "Title": "curl: GSS delegation too eager connection re-use",
+          "Description": "An authentication bypass vulnerability exists libcurl <8.0.0 in the connection reuse feature which can reuse previously established connections with incorrect user permissions due to a failure to check for changes in the CURLOPT_GSSAPI_DELEGATION option. This vulnerability affects krb5/kerberos/negotiate/GSSAPI transfers and could potentially result in unauthorized access to sensitive information. The safest option is to not reuse connections if the CURLOPT_GSSAPI_DELEGATION option has been changed.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-305", "CWE-287"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.9
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.9
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.9
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2023:6679",
+            "https://access.redhat.com/security/cve/CVE-2023-27536",
+            "https://bugzilla.redhat.com/2179062",
+            "https://bugzilla.redhat.com/2179069",
+            "https://bugzilla.redhat.com/2179092",
+            "https://bugzilla.redhat.com/2179103",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179062",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179069",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179092",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179103",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-806742.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-943925.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2023-27536.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27533",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27534",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27536",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27538",
+            "https://errata.almalinux.org/9/ALSA-2023-6679.html",
+            "https://errata.rockylinux.org/RLSA-2023:6679",
+            "https://hackerone.com/reports/1895135",
+            "https://linux.oracle.com/cve/CVE-2023-27536.html",
+            "https://linux.oracle.com/errata/ELSA-2023-6679.html",
+            "https://lists.debian.org/debian-lts-announce/2023/04/msg00025.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/36NBD5YLJXXEDZLDGNFCERWRYJQ6LAQW/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-27536",
+            "https://security.gentoo.org/glsa/202310-12",
+            "https://security.netapp.com/advisory/ntap-20230420-0010/",
+            "https://ubuntu.com/security/notices/USN-5964-1",
+            "https://ubuntu.com/security/notices/USN-5964-2",
+            "https://www.cve.org/CVERecord?id=CVE-2023-27536"
+          ],
+          "PublishedDate": "2023-03-30T20:15:07.547Z",
+          "LastModifiedDate": "2026-10-23T23:10:00.157Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-27538",
+          "VendorIDs": ["DLA-3398-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u6",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-27538",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:835050da45f21ac2f4f0ad880267d54f4e20002fc5dccaadde2c755393f69748",
+          "Title": "curl: SSH connection too eager reuse still",
+          "Description": "An authentication bypass vulnerability exists in libcurl prior to v8.0.0 where it reuses a previously established SSH connection despite the fact that an SSH option was modified, which should have prevented reuse. libcurl maintains a pool of previously used connections to reuse them for subsequent transfers if the configurations match. However, two SSH settings were omitted from the configuration check, allowing them to match easily, potentially leading to the reuse of an inappropriate connection.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-305", "CWE-287"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 5.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2023:6679",
+            "https://access.redhat.com/security/cve/CVE-2023-27538",
+            "https://bugzilla.redhat.com/2179062",
+            "https://bugzilla.redhat.com/2179069",
+            "https://bugzilla.redhat.com/2179092",
+            "https://bugzilla.redhat.com/2179103",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179062",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179069",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179092",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2179103",
+            "https://cert-portal.siemens.com/productcert/html/ssa-077170.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-943925.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2023-27538.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27533",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27534",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27536",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-27538",
+            "https://errata.almalinux.org/9/ALSA-2023-6679.html",
+            "https://errata.rockylinux.org/RLSA-2023:6679",
+            "https://hackerone.com/reports/1898475",
+            "https://linux.oracle.com/cve/CVE-2023-27538.html",
+            "https://linux.oracle.com/errata/ELSA-2023-6679.html",
+            "https://lists.debian.org/debian-lts-announce/2023/04/msg00025.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/36NBD5YLJXXEDZLDGNFCERWRYJQ6LAQW/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-27538",
+            "https://security.gentoo.org/glsa/202310-12",
+            "https://security.netapp.com/advisory/ntap-20230420-0010/",
+            "https://ubuntu.com/security/notices/USN-5964-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-27538"
+          ],
+          "PublishedDate": "2023-03-30T20:15:07.677Z",
+          "LastModifiedDate": "2026-10-14T23:17:16.973Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-28321",
+          "VendorIDs": ["DLA-3613-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u7",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-28321",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:6e920b800eb5638cf1f9cca1b6005b233e366c64f6857fb87ff09d5b344e1438",
+          "Title": "curl: IDN wildcard match may lead to Improper Cerificate Validation",
+          "Description": "An improper certificate validation vulnerability exists in curl <v8.1.0 in the way it supports matching of wildcard patterns when listed as \"Subject Alternative Name\" in TLS server certificates. curl can be built to use its own name matching function for TLS rather than one provided by a TLS library. This private wildcard matching function would match IDN (International Domain Name) hosts incorrectly and could as a result accept patterns that otherwise should mismatch. IDN hostnames are converted to puny code before used for certificate checks. Puny coded names always start with `xn--` and should not be allowed to pattern match, but the wildcard check in curl could still check for `x*`, which would match even though the IDN name most likely contained nothing even resembling an `x`.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-295"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+              "V3Score": 5.9
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+              "V3Score": 5.9
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+              "V3Score": 5.9
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2023/Jul/47",
+            "http://seclists.org/fulldisclosure/2023/Jul/48",
+            "http://seclists.org/fulldisclosure/2023/Jul/52",
+            "https://access.redhat.com/errata/RHSA-2023:4354",
+            "https://access.redhat.com/security/cve/CVE-2023-28321",
+            "https://bugzilla.redhat.com/2196786",
+            "https://bugzilla.redhat.com/2196793",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2196786",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2196793",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2023-28321.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-28321",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-28322",
+            "https://errata.almalinux.org/9/ALSA-2023-4354.html",
+            "https://errata.rockylinux.org/RLSA-2023:4354",
+            "https://hackerone.com/reports/1950627",
+            "https://linux.oracle.com/cve/CVE-2023-28321.html",
+            "https://linux.oracle.com/errata/ELSA-2023-4523.html",
+            "https://lists.debian.org/debian-lts-announce/2023/10/msg00016.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/F4I75RDGX5ULSSCBE5BF3P5I5SFO7ULQ/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/Z2LIWHWKOVH24COGGBCVOWDXXIUPKOMK/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-28321",
+            "https://security.gentoo.org/glsa/202310-12",
+            "https://security.netapp.com/advisory/ntap-20230609-0009/",
+            "https://support.apple.com/kb/HT213843",
+            "https://support.apple.com/kb/HT213844",
+            "https://support.apple.com/kb/HT213845",
+            "https://ubuntu.com/security/notices/USN-6237-1",
+            "https://ubuntu.com/security/notices/USN-6237-3",
+            "https://www.cve.org/CVERecord?id=CVE-2023-28321"
+          ],
+          "PublishedDate": "2023-05-26T21:15:16.02Z",
+          "LastModifiedDate": "2026-10-23T23:10:00.157Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-46218",
+          "VendorIDs": ["DLA-3692-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u8",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-46218",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:d6c0204f89f6057486a58fb44cf99c735b69fc5a517d4f5492d733a16581b83d",
+          "Title": "curl: information disclosure by exploiting a mixed case flaw",
+          "Description": "This flaw allows a malicious HTTP server to set \"super cookies\" in curl that\nare then passed back to more origins than what is otherwise allowed or\npossible. This allows a site to set cookies that then would get sent to\ndifferent and unrelated sites and domains.\n\nIt could do this by exploiting a mixed case flaw in curl's function that\nverifies a given cookie domain against the Public Suffix List (PSL). For\nexample a cookie could be set with `domain=co.UK` when the URL used a lower\ncase hostname `curl.co.uk`, even though `co.uk` is listed as a PSL domain.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-178"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 2,
+            "cbl-mariner": 2,
+            "julia": 2,
+            "nvd": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+              "V3Score": 6.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+              "V3Score": 6.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+              "V3Score": 5.3
+            }
+          },
+          "References": [
+            "https://access.redhat.com/errata/RHSA-2024:1129",
+            "https://access.redhat.com/security/cve/CVE-2023-46218",
+            "https://bugzilla.redhat.com/2252030",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2252030",
+            "https://cert-portal.siemens.com/productcert/html/ssa-082556.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-093430.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-202008.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-331112.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2023-46218.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2023-46218",
+            "https://errata.almalinux.org/9/ALSA-2024-1129.html",
+            "https://errata.rockylinux.org/RLSA-2024:1129",
+            "https://github.com/advisories/GHSA-59mm-6rr4-j9p2",
+            "https://hackerone.com/reports/2212193",
+            "https://linux.oracle.com/cve/CVE-2023-46218.html",
+            "https://linux.oracle.com/errata/ELSA-2024-1601.html",
+            "https://lists.debian.org/debian-lts-announce/2023/12/msg00015.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/3ZX3VW67N4ACRAPMV2QS2LVYGD7H2MVE",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/3ZX3VW67N4ACRAPMV2QS2LVYGD7H2MVE/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/UOGXU25FMMT2X6UUITQ7EZZYMJ42YWWD",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/UOGXU25FMMT2X6UUITQ7EZZYMJ42YWWD/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-46218",
+            "https://security.netapp.com/advisory/ntap-20240125-0007",
+            "https://security.netapp.com/advisory/ntap-20240125-0007/",
+            "https://ubuntu.com/security/notices/USN-6535-1",
+            "https://ubuntu.com/security/notices/USN-6641-1",
+            "https://www.cve.org/CVERecord?id=CVE-2023-46218",
+            "https://www.debian.org/security/2023/dsa-5587"
+          ],
+          "PublishedDate": "2023-12-07T01:15:07.16Z",
+          "LastModifiedDate": "2026-06-17T06:30:22.953Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-2398",
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "Status": "fix_deferred",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-2398",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:121100715810f9fa6a3a9777555872bd1d3816115a05f8dd7b350c0c07fc06db",
+          "Title": "curl: HTTP/2 push headers memory-leak",
+          "Description": "When an application tells libcurl it wants to allow HTTP/2 server push, and the amount of received headers for the push surpasses the maximum allowed limit (1000), libcurl aborts the server push. When aborting, libcurl inadvertently does not free all the previously allocated headers and instead leaks the memory.  Further, this error condition fails silently and is therefore not easily detected by an application.",
+          "Severity": "MEDIUM",
+          "CweIDs": ["CWE-772"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 3,
+            "cbl-mariner": 3,
+            "julia": 3,
+            "oracle-oval": 2,
+            "photon": 3,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:L",
+              "V3Score": 8.6
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2024/Jul/18",
+            "http://seclists.org/fulldisclosure/2024/Jul/19",
+            "http://seclists.org/fulldisclosure/2024/Jul/20",
+            "http://www.openwall.com/lists/oss-security/2024/03/27/3",
+            "https://access.redhat.com/errata/RHSA-2024:5529",
+            "https://access.redhat.com/security/cve/CVE-2024-2398",
+            "https://bugzilla.redhat.com/2270498",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2270498",
+            "https://cert-portal.siemens.com/productcert/html/ssa-331112.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-417159.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2024-2398.html",
+            "https://curl.se/docs/CVE-2024-2398.json",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-2398",
+            "https://errata.almalinux.org/9/ALSA-2024-5529.html",
+            "https://errata.rockylinux.org/RLSA-2024:5529",
+            "https://github.com/advisories/GHSA-mq8w-c2j9-rqxc",
+            "https://hackerone.com/reports/2402845",
+            "https://linux.oracle.com/cve/CVE-2024-2398.html",
+            "https://linux.oracle.com/errata/ELSA-2024-5654.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/2D44YLAUFJU6BZ4XFG2FYV7SBKXB5IZ6",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/2D44YLAUFJU6BZ4XFG2FYV7SBKXB5IZ6/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/GMD6UYKCCRCYETWQZUJ65ZRFULT6SHLI",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/GMD6UYKCCRCYETWQZUJ65ZRFULT6SHLI/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-2398",
+            "https://security.netapp.com/advisory/ntap-20240503-0009",
+            "https://security.netapp.com/advisory/ntap-20240503-0009/",
+            "https://support.apple.com/kb/HT214118",
+            "https://support.apple.com/kb/HT214119",
+            "https://support.apple.com/kb/HT214120",
+            "https://ubuntu.com/security/notices/USN-6718-1",
+            "https://ubuntu.com/security/notices/USN-6718-2",
+            "https://ubuntu.com/security/notices/USN-6718-3",
+            "https://www.cve.org/CVERecord?id=CVE-2024-2398"
+          ],
+          "PublishedDate": "2024-03-27T08:15:41.283Z",
+          "LastModifiedDate": "2026-10-15T01:17:43.52Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2021-22898",
+          "VendorIDs": ["DLA-3085-1"],
+          "PkgID": "curl@7.64.0-4+deb10u2",
+          "PkgName": "curl",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "8caf40c0e2195915",
+            "BOMRef": "pkg:deb/debian/curl@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u3",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2021-22898",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:a3023249f1af3e53625e1a099c89379461203bffb1bb3ee021aaab32509d69bd",
+          "Title": "curl: TELNET stack contents disclosure",
+          "Description": "curl 7.7 through 7.76.1 suffers from an information disclosure when the `-t` command line option, known as `CURLOPT_TELNETOPTIONS` in libcurl, is used to send variable=content pairs to TELNET servers. Due to a flaw in the option parser for sending NEW_ENV variables, libcurl could be made to pass on uninitialized data from a stack based buffer to the server, resulting in potentially revealing sensitive internal information to the server using a clear-text network protocol.",
+          "Severity": "LOW",
+          "CweIDs": ["CWE-200", "CWE-909"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "cbl-mariner": 1,
+            "julia": 1,
+            "nvd": 1,
+            "oracle-oval": 2,
+            "photon": 1,
+            "redhat": 1,
+            "rocky": 2,
+            "ubuntu": 1
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+              "V3Score": 3.1
+            },
+            "nvd": {
+              "V2Vector": "AV:N/AC:H/Au:N/C:P/I:N/A:N",
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+              "V2Score": 2.6,
+              "V3Score": 3.1
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+              "V3Score": 3.1
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2021/07/21/4",
+            "https://access.redhat.com/errata/RHSA-2021:4511",
+            "https://access.redhat.com/security/cve/CVE-2021-22898",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1941964",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1964887",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=1970902",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/pdf/ssa-389290.pdf",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2021-22898.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-22876",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-22898",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-22925",
+            "https://errata.almalinux.org/8/ALSA-2021-4511.html",
+            "https://errata.rockylinux.org/RLSA-2021:4511",
+            "https://github.com/curl/curl/commit/39ce47f219b09c380b81f89fe54ac586c8db6bde",
+            "https://hackerone.com/reports/1176461",
+            "https://linux.oracle.com/cve/CVE-2021-22898.html",
+            "https://linux.oracle.com/errata/ELSA-2021-4511.html",
+            "https://lists.apache.org/thread.html/rc713534b10f9daeee2e0990239fa407e2118e4aa9e88a7041177497c@%3Cissues.guacamole.apache.org%3E",
+            "https://lists.debian.org/debian-lts-announce/2021/08/msg00017.html",
+            "https://lists.debian.org/debian-lts-announce/2022/08/msg00017.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/FRUCW2UVNYUDZF72DQLFQR4PJEC6CF7V/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/POOC3UV7V6L4CJ5KA2PTWTNUV5Y72T3Q/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2021-22898",
+            "https://ubuntu.com/security/notices/USN-5021-1",
+            "https://ubuntu.com/security/notices/USN-5021-2",
+            "https://ubuntu.com/security/notices/USN-5894-1",
+            "https://www.cve.org/CVERecord?id=CVE-2021-22898",
+            "https://www.debian.org/security/2022/dsa-5197",
+            "https://www.oracle.com//security-alerts/cpujul2021.html",
+            "https://www.oracle.com/security-alerts/cpuapr2022.html",
+            "https://www.oracle.com/security-alerts/cpujan2022.html"
+          ],
+          "PublishedDate": "2021-06-11T16:15:11.043Z",
+          "LastModifiedDate": "2026-10-14T11:16:52.873Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-32221",
+          "VendorIDs": ["DLA-3288-1"],
+          "PkgID": "libcurl4@7.64.0-4+deb10u2",
+          "PkgName": "libcurl4",
+          "PkgIdentifier": {
+            "PURL": "pkg:deb/debian/libcurl4@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9",
+            "UID": "38ecdb1890d5433d",
+            "BOMRef": "pkg:deb/debian/libcurl4@7.64.0-4%2Bdeb10u2?arch=amd64&distro=debian-10.9"
+          },
+          "InstalledVersion": "7.64.0-4+deb10u2",
+          "FixedVersion": "7.64.0-4+deb10u4",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:49f7d34d62c18a321b727d5c05120130f72d1e6b8cd0f1cec9a4cca3eee0815c",
+            "DiffID": "sha256:431f409d4c5a8f79640000705665407ff22d73e043472cb1521faa6d83afc5e8"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-32221",
+          "DataSource": {
+            "ID": "debian",
+            "Name": "Debian Security Tracker",
+            "URL": "https://salsa.debian.org/security-tracker-team/security-tracker"
+          },
+          "Fingerprint": "sha256:08cd3b3008a4a28a0dc3be2aacccc40d406b9d2d1e6d0a16ed9dfaeec0e7d14e",
+          "Title": "curl: POST following PUT confusion",
+          "Description": "When doing HTTP(S) transfers, libcurl might erroneously use the read callback (`CURLOPT_READFUNCTION`) to ask for data to send, even when the `CURLOPT_POSTFIELDS` option has been set, if the same handle previously was used to issue a `PUT` request which used that callback. This flaw may surprise the application and cause it to misbehave and either send off the wrong data or use memory after free or similar in the subsequent `POST` request. The problem exists in the logic for a reused handle when it is changed from a PUT to a POST.",
+          "Severity": "CRITICAL",
+          "CweIDs": ["CWE-200", "CWE-668"],
+          "VendorSeverity": {
+            "alma": 2,
+            "amazon": 2,
+            "azure": 4,
+            "julia": 4,
+            "nvd": 4,
+            "oracle-oval": 2,
+            "photon": 4,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "julia": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 9.8
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 9.8
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+              "V3Score": 4.8
+            }
+          },
+          "References": [
+            "http://seclists.org/fulldisclosure/2023/Jan/19",
+            "http://seclists.org/fulldisclosure/2023/Jan/20",
+            "http://www.openwall.com/lists/oss-security/2023/05/17/4",
+            "https://access.redhat.com/errata/RHSA-2023:0333",
+            "https://access.redhat.com/security/cve/CVE-2022-32221",
+            "https://bugzilla.redhat.com/2135411",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2135411",
+            "https://cert-portal.siemens.com/productcert/html/ssa-398330.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-892048.html",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://curl.se/docs/CVE-2022-32221.html",
+            "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-32221",
+            "https://errata.almalinux.org/9/ALSA-2023-0333.html",
+            "https://errata.rockylinux.org/RLSA-2023:0333",
+            "https://hackerone.com/reports/1704017",
+            "https://linux.oracle.com/cve/CVE-2022-32221.html",
+            "https://linux.oracle.com/errata/ELSA-2023-0333.html",
+            "https://lists.debian.org/debian-lts-announce/2023/01/msg00028.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-32221",
+            "https://security.gentoo.org/glsa/202212-01",
+            "https://security.netapp.com/advisory/ntap-20230110-0006/",
+            "https://security.netapp.com/advisory/ntap-20230208-0002/",
+            "https://support.apple.com/kb/HT213604",
+            "https://support.apple.com/kb/HT213605",
+            "https://ubuntu.com/security/notices/USN-5702-1",
+            "https://ubuntu.com/security/notices/USN-5702-2",
+            "https://ubuntu.com/security/notices/USN-5823-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-32221",
+            "https://www.debian.org/security/2023/dsa-5330"
+          ],
+          "PublishedDate": "2022-12-05T22:15:10.343Z",
+          "LastModifiedDate": "2026-10-14T17:17:39.893Z"
+        }
+      ]
+    }
+  ]
+}

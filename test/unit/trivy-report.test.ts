@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseTrivyReport } from '../../src/scanner/trivy-report.js';
 import { ScanError } from '../../src/scanner/errors.js';
+import { SEVERITIES } from '../../src/shared/severity.js';
 
 function load(name: string): unknown {
   return JSON.parse(readFileSync(new URL(`../fixtures/trivy/${name}`, import.meta.url), 'utf8'));
@@ -46,6 +47,30 @@ describe('parseTrivyReport', () => {
     const f = parseTrivyReport(load('alpine-3.12.sbom-report.json'));
     expect(f.length).toBeGreaterThan(0);
     expect(f.every((x) => x.target === 'os-pkgs/alpine')).toBe(true);
+  });
+
+  describe('real Debian-based report (nginx:1.19, debian 10)', () => {
+    const f = parseTrivyReport(load('nginx-1.19.trimmed.json'));
+
+    it('normalizes every target to os-pkgs/debian', () => {
+      expect(f.length).toBeGreaterThan(0);
+      expect(f.every((x) => x.target === 'os-pkgs/debian')).toBe(true);
+    });
+
+    it('keeps the Debian severity source and valid severities', () => {
+      expect(f.some((x) => x.severitySource === 'debian')).toBe(true);
+      expect(f.every((x) => SEVERITIES.includes(x.severity))).toBe(true);
+    });
+
+    it('keeps one finding per package when a CVE affects two packages', () => {
+      const pair = f.filter((x) => x.vulnerabilityId === 'CVE-2022-32221');
+      expect(pair.map((x) => x.packageName).sort()).toEqual(['curl', 'libcurl4']);
+    });
+
+    it('maps unfixed vulnerabilities to null', () => {
+      expect(f.some((x) => x.fixedVersion === null)).toBe(true);
+      expect(f.some((x) => x.fixedVersion === '')).toBe(false);
+    });
   });
 
   it('treats a report with no Results as zero findings', () => {
