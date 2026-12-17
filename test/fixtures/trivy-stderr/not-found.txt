@@ -1,0 +1,5 @@
+2026-12-17T18:48:45Z	INFO	"--format cyclonedx" disables security scanning. Specify "--scanners vuln" explicitly if you want to include vulnerabilities in the "cyclonedx" report.
+2026-12-17T18:48:46Z	FATAL	Fatal error	run error: image scan error: scan error: unable to initialize a scan service: unable to initialize artifact: unable to initialize container image: unable to find the specified image "alpine:does-not-exist-0" in ["remote"]: 1 error occurred:
+	* remote error: GET https://index.docker.io/v2/library/alpine/manifests/does-not-exist-0: MANIFEST_UNKNOWN: manifest unknown; unknown tag=does-not-exist-0
+
+
