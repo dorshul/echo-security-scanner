@@ -6,6 +6,7 @@ import { createDockerHubResolver } from './registry.js';
 import { syncImages } from './image-sync.js';
 import { runPrune, runSchedulerTick } from './scheduler-loop.js';
 import { scanImage } from './scan-image.js';
+import { cleanupStaleTrivyTmp } from './tmp-cleanup.js';
 import { waitForTrivyServer } from './startup.js';
 import { createTrivyClient } from './trivy-client.js';
 import { ScanWorker } from './worker.js';
@@ -46,6 +47,9 @@ async function main(): Promise<void> {
   };
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
   process.on('SIGINT', () => void shutdown('SIGINT'));
+
+  const staleTmp = await cleanupStaleTrivyTmp();
+  if (staleTmp > 0) logger.info({ removed: staleTmp }, 'removed stale trivy temp dirs');
 
   await syncImages(db, loadImageList(config.imagesConfigPath));
 

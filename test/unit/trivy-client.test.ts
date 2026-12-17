@@ -44,6 +44,8 @@ describe('generateSbom', () => {
     );
     expect(argv).toEqual(expect.arrayContaining(['--format', 'cyclonedx', '--timeout', '30s']));
     expect(argv).not.toContain('--server');
+    // Never download a vulnerability DB for SBOM generation, even if Trivy's defaults change.
+    expect(argv).toEqual(expect.arrayContaining(['--skip-db-update', '--skip-java-db-update']));
     expect(argv.at(-1)).toBe('nginx:1.19');
   });
 
@@ -53,6 +55,11 @@ describe('generateSbom', () => {
       c.generateSbom('a:1', 'linux/amd64'),
       c.generateSbom('b:1', 'linux/amd64'),
     ]);
+    for (const o of [a, b]) {
+      expect((JSON.parse(o) as { cacheDirExistedDuring: boolean }).cacheDirExistedDuring).toBe(
+        true,
+      );
+    }
     const dirs = [a, b].map((o) => {
       const { argv } = JSON.parse(o) as { argv: string[] };
       return argv[argv.indexOf('--cache-dir') + 1]!;

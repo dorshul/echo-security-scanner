@@ -5,6 +5,10 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { ScanError, classifyTrivyFailure } from './errors.js';
 
+/** Prefixes of the per-call temp dirs; `tmp-cleanup.ts` sweeps leftovers of these at startup. */
+export const CACHE_DIR_PREFIX = 'echo-trivy-cache-';
+export const SBOM_DIR_PREFIX = 'echo-sbom-';
+
 const execFileAsync = promisify(execFile);
 
 const MAX_BUFFER_BYTES = 256 * 1024 * 1024;
@@ -66,7 +70,7 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
   // Nothing is lost: SBOMs are cached by digest in Postgres, and the vulnerability DB lives in
   // trivy-server, not in this client-side cache.
   async function run(args: string[]): Promise<string> {
-    const cacheDir = await mkdtemp(join(tmpdir(), 'echo-trivy-cache-'));
+    const cacheDir = await mkdtemp(join(tmpdir(), CACHE_DIR_PREFIX));
     try {
       const { stdout } = await execFileAsync(
         binary,
@@ -110,6 +114,10 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
         'remote',
         '--platform',
         platform,
+        // No vuln scanning happens here (cyclonedx output). Explicit skips make a future Trivy
+        // default change fail loudly instead of silently downloading the DB on every call.
+        '--skip-db-update',
+        '--skip-java-db-update',
         '--timeout',
         `${timeoutSeconds}s`,
         ref,
@@ -120,7 +128,7 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
     },
 
     async scanSbom(sbomJson) {
-      const dir = await mkdtemp(join(tmpdir(), 'echo-sbom-'));
+      const dir = await mkdtemp(join(tmpdir(), SBOM_DIR_PREFIX));
       try {
         const file = join(dir, 'sbom.cdx.json');
         await writeFile(file, sbomJson);

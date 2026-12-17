@@ -24,5 +24,7 @@ if (mode === 'fail-notfound') {
   process.stdout.write('this is not json');
 } else {
   const sbomContent = argv[0] === 'sbom' && existsSync(last) ? readFileSync(last, 'utf8') : null;
-  process.stdout.write(JSON.stringify({ argv, sbomContent }));
+  const ci = argv.indexOf('--cache-dir');
+  const cacheDirExistedDuring = ci >= 0 && existsSync(argv[ci + 1]);
+  process.stdout.write(JSON.stringify({ argv, sbomContent, cacheDirExistedDuring }));
 }
