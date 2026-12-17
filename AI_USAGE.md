@@ -97,3 +97,47 @@ Every finding is fixed and re-checked before the next task starts.
   retryable registry error. A rejected token (401) is also evicted from the cache now.
 - **Parallel work:** Tasks 4 and 5 ran at the same time, Task 5 in a separate git worktree. Its
   commits were cherry-picked back and the full suite was re-run (111 tests passing).
+
+### Task 6: scheduler and Postgres job queue
+
+- **Spec gap the review found, the user decided:** if an image is removed from the config while its
+  scan is queued or running, the worker could still write findings for it. The user chose a guard
+  in two places. The claim query skips jobs of inactive images, with the filter _inside_ the
+  `SKIP LOCKED` subquery. The reviewer showed that putting it on the outer `UPDATE` would starve the
+  whole queue, and a test now covers that. Saving results also locks the image row and refuses to
+  write for an inactive image (Task 7).
+- **Review caught weak tests:** one prune assertion couldn't fail, because rows were backdated
+  before one of them was inserted. The two-replica scheduling test didn't check the returned counts.
+  Both were fixed.
+- **Plan inconsistency:** the plan's prune example contradicted its own rule. The design's rule
+  ("keep each image's latest succeeded and latest failed run") was followed, with tests for both
+  cases.
+
+### Task 7: saving results atomically
+
+- **AI got wrong (process):** the implementer again wrote code before tests (it said so).
+- **How verified:** tests check actual database state, not just return values. They cover a late
+  worker whose job was reaped (writes nothing), a clean scan after findings existed (old findings
+  deleted), duplicate findings (deduplicated, never failing the scan), and an image removed
+  mid-scan (`IMAGE_INACTIVE`, nothing written). A stronger-model reviewer checked lock ordering
+  (`scan_runs` then `images`, the same as the reaper) so concurrent paths can't deadlock.
+
+### Task 8: the two-stage scan
+
+- Tests were written first this time. The review found nothing beyond small doc points, which were
+  checked against the code (the SBOM insert is idempotent, and SBOM rows cascade on delete).
+
+### Tasks 10–12: the REST API
+
+- **Ran in parallel** with the scanner tasks, in a separate git worktree, then cherry-picked back.
+  The full suite was re-run after the merge.
+- **Review caught:** the Postgres pool had no connection timeout, so `/health` would hang instead of
+  returning 503 when the database stalls. Fixed, with a test that uses a TCP server which accepts
+  connections and never answers. The error handler also rewrote every client error (413, 415) to
+  400; it now keeps the real status.
+- **AI got wrong:** `node-postgres` returns a Postgres enum array as a raw string, which caused 500s
+  until the array was cast to `text[]` (after sorting in enum order).
+- **How verified:** a fixed seed dataset covers a CVE that is HIGH in one image and LOW in another,
+  one CVE on two packages, a never-scanned image, a failing image with stale data, and an inactive
+  image. The CVE ids were chosen so that a silent fallback to alphabetical ordering would fail the
+  tests. Reviewers recomputed the expected counts by hand.
