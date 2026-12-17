@@ -1,7 +1,15 @@
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 
-export type ErrorCode = 'VALIDATION_ERROR' | 'NOT_FOUND' | 'SERVICE_UNAVAILABLE' | 'INTERNAL_ERROR';
+/**
+ * SERVICE_UNAVAILABLE (503) is part of the model but only /health uses it (as its own
+ * `status: 'down'` body); every other route reports a database failure as 500 INTERNAL_ERROR.
+ * REQUEST_REJECTED covers 4xx that Fastify raises before our handlers run and that are not a
+ * validation problem (413 body too large, 415 unsupported media type, ...), so the real status
+ * code is kept without mislabelling it VALIDATION_ERROR.
+ */
+export type ErrorCode =
+  'VALIDATION_ERROR' | 'NOT_FOUND' | 'SERVICE_UNAVAILABLE' | 'INTERNAL_ERROR' | 'REQUEST_REJECTED';
 
 export interface ErrorBody {
   error: { code: ErrorCode; message: string };
@@ -48,10 +56,13 @@ export function registerErrorHandling(app: FastifyInstance): void {
       return reply.code(404).send(body('NOT_FOUND', error.message));
     }
 
-    // Client mistakes Fastify detects itself (malformed JSON, oversized body, ...).
+    // Client mistakes Fastify detects itself: malformed JSON is a plain 400, the rest keep their code.
     const statusCode = (error as FastifyError).statusCode;
-    if (statusCode !== undefined && statusCode >= 400 && statusCode < 500) {
+    if (statusCode === 400) {
       return reply.code(400).send(body('VALIDATION_ERROR', error.message));
+    }
+    if (statusCode !== undefined && statusCode > 400 && statusCode < 500) {
+      return reply.code(statusCode).send(body('REQUEST_REJECTED', error.message));
     }
 
     request.log.error({ err: error }, 'unhandled error');

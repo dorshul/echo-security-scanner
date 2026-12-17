@@ -1,3 +1,4 @@
+import { createServer, type Server } from 'node:net';
 import type { Kysely } from 'kysely';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -121,6 +122,49 @@ describe('GET /health', () => {
     expect(res.json().checks.scanner.pending_jobs).toBe(2);
   });
 
+  it('is degraded when there are no active images', async () => {
+    await seedImage('gone', {
+      last_scan_status: 'succeeded',
+      last_success_at: minutesAgo(1),
+      active: false,
+    });
+    const res = await (await app()).inject({ method: 'GET', url: '/health' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().status).toBe('degraded');
+    expect(res.json().checks.scanner).toMatchObject({ images_ok: 0, images_failing: 0 });
+  });
+
+  it('does not count pending runs of inactive images', async () => {
+    await seedImage('gone', { active: false });
+    const image = await db.selectFrom('images').select('id').executeTakeFirstOrThrow();
+    await db.insertInto('scan_runs').values({ image_id: image.id, scheduled_for: now }).execute();
+    const res = await (await app()).inject({ method: 'GET', url: '/health' });
+    expect(res.json().checks.scanner.pending_jobs).toBe(0);
+  });
+
+  it('returns 503 quickly when the database accepts connections but never answers', async () => {
+    // A TCP server that accepts and stays silent: deterministic, unlike a non-routable address.
+    const sockets = new Set<import('node:net').Socket>();
+    const silent: Server = createServer((socket) => sockets.add(socket));
+    await new Promise<void>((resolve) => silent.listen(0, '127.0.0.1', resolve));
+    const { port } = silent.address() as { port: number };
+    const stalled = createDb(`postgres://u:p@127.0.0.1:${port}/db`, {
+      connectionTimeoutMillis: 300,
+      queryTimeoutMillis: 300,
+    });
+    try {
+      const started = Date.now();
+      const res = await (await app(stalled)).inject({ method: 'GET', url: '/health' });
+      expect(res.statusCode).toBe(503);
+      expect(res.json()).toEqual({ status: 'down', checks: { database: 'error' } });
+      expect(Date.now() - started).toBeLessThan(3_000);
+    } finally {
+      await stalled.destroy();
+      sockets.forEach((s) => s.destroy());
+      await new Promise((resolve) => silent.close(resolve));
+    }
+  });
+
   it('returns 503 down when the database is unreachable', async () => {
     const dead = createDb('postgres://nobody:nothing@127.0.0.1:1/none');
     try {
@@ -153,6 +197,18 @@ describe('error model and docs', () => {
 });
 
 describe('error handler (via probe routes using the shared schemas)', () => {
+  it('keeps the real 4xx status for non-validation client errors', async () => {
+    const instance = await probeApp();
+    const res = await instance.inject({
+      method: 'POST',
+      url: '/probe/post',
+      headers: { 'content-type': 'text/weird' },
+      payload: 'x',
+    });
+    expect(res.statusCode).toBe(415);
+    expect(res.json().error.code).toBe('REQUEST_REJECTED');
+  });
+
   async function probeApp(): Promise<FastifyInstance> {
     const instance = await app();
     const typed = instance.withTypeProvider<ZodTypeProvider>();
@@ -165,6 +221,7 @@ describe('error handler (via probe routes using the shared schemas)', () => {
       },
       async (req) => req.query,
     );
+    typed.post('/probe/post', async () => ({}));
     typed.get('/probe/missing', async () => {
       throw new NotFoundError('thing not found');
     });

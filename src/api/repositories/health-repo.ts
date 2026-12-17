@@ -17,7 +17,9 @@ export async function getScannerHealth(db: Kysely<Database>): Promise<ScannerHea
       sql<Date | null>`max(last_success_at)`.as('last_success_at'),
       sql<number>`count(*) filter (where last_scan_status = 'succeeded')`.as('images_ok'),
       sql<number>`count(*) filter (where last_scan_status = 'failed')`.as('images_failing'),
-      sql<number>`(select count(*) from scan_runs where status = 'pending')`.as('pending_jobs'),
+      sql<number>`(select count(*) from scan_runs r join images i on i.id = r.image_id where i.active and r.status = 'pending')`.as(
+        'pending_jobs',
+      ),
     ])
     .executeTakeFirstOrThrow();
 

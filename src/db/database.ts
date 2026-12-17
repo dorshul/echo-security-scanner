@@ -88,8 +88,18 @@ export interface Database {
   scan_runs: ScanRunsTable;
 }
 
-export function createDb(databaseUrl: string): Kysely<Database> {
-  return new Kysely<Database>({
-    dialect: new PostgresDialect({ pool: new pg.Pool({ connectionString: databaseUrl }) }),
+export interface CreateDbOptions {
+  /** Max wait to obtain a connection. pg's own default (0) waits forever on a blackholed host. */
+  connectionTimeoutMillis?: number;
+  /** Client-side cap per query; unset means unbounded. */
+  queryTimeoutMillis?: number;
+}
+
+export function createDb(databaseUrl: string, options: CreateDbOptions = {}): Kysely<Database> {
+  const pool = new pg.Pool({
+    connectionString: databaseUrl,
+    connectionTimeoutMillis: options.connectionTimeoutMillis ?? 5_000,
+    ...(options.queryTimeoutMillis !== undefined && { query_timeout: options.queryTimeoutMillis }),
   });
+  return new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
 }

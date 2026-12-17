@@ -6,7 +6,7 @@ import { buildApp } from './app.js';
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
   const logger = createLogger(config.logLevel);
-  const db = createDb(config.databaseUrl);
+  const db = createDb(config.databaseUrl, { queryTimeoutMillis: 10_000 });
   const app = await buildApp({ db, config, logger });
 
   let shuttingDown = false;

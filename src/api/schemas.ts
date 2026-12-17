@@ -34,7 +34,13 @@ export const severityQuery = z
 
 export const errorResponse = z.object({
   error: z.object({
-    code: z.enum(['VALIDATION_ERROR', 'NOT_FOUND', 'SERVICE_UNAVAILABLE', 'INTERNAL_ERROR']),
+    code: z.enum([
+      'VALIDATION_ERROR',
+      'NOT_FOUND',
+      'SERVICE_UNAVAILABLE',
+      'INTERNAL_ERROR',
+      'REQUEST_REJECTED',
+    ]),
     message: z.string(),
   }),
 });
