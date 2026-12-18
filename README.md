@@ -115,6 +115,16 @@ If cycles approach 15 minutes, measure time spent pulling layers and matching pa
 - The [Dockerfile](Dockerfile) and [Compose file](docker-compose.yml) pin Node.js, PostgreSQL and Trivy by digest. The Trivy CLI comes from the same image as the server.
 - The API and scanner run as the unprivileged `node` user. Trivy pulls images directly from the registry, so no container needs the host Docker socket.
 
+## Where to start reading
+
+| File | What it shows |
+|---|---|
+| [`src/scanner/cycle.ts`](src/scanner/cycle.ts) | The scan loop: concurrency, retries, shutdown |
+| [`src/scanner/scan-image.ts`](src/scanner/scan-image.ts) | One scan: digest check, cached SBOM, vulnerability match |
+| [`src/scanner/persist.ts`](src/scanner/persist.ts) | Atomic replace of an image's findings |
+| [`src/db/migrations/0001_initial.ts`](src/db/migrations/0001_initial.ts) | The schema and indexes |
+| [`src/api/routes/`](src/api/routes) | The five endpoints |
+
 ## Configuration and tests
 
 See [.env.example](.env.example) for settings. For a shorter demo cycle, run `SCAN_INTERVAL_MINUTES=5 docker compose up --build`. Rebuild after editing `config/images.json`.
