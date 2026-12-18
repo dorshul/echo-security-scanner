@@ -78,7 +78,7 @@ async function addImage(
     .execute();
 }
 
-/** Builds the fixed API test dataset described above. Expects an empty database. */
+/** Builds the fixed API test dataset. Expects an empty database. */
 export async function seedScenario(db: Kysely<Database>): Promise<void> {
   await db
     .insertInto('vulnerabilities')

@@ -9,7 +9,6 @@ x-app-env: &app-env
 
 services:
   postgres:
-    # postgres:18-alpine
     image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     environment:
       POSTGRES_USER: scanner
@@ -35,7 +34,7 @@ services:
     restart: 'no'
 
   trivy-server:
-    # aquasec/trivy:0.77.0. Holds the vulnerability DB (downloaded on first start, cached in the volume).
+    # Holds the vulnerability DB (downloaded on first start, cached in the volume).
     image: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
     command: ['server', '--listen', '0.0.0.0:4954']
     volumes:

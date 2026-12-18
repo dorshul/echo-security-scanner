@@ -29,11 +29,7 @@ export interface TrivyClientOptions {
   serverUrl: string;
   timeoutSeconds: number;
   fetchFn?: typeof fetch;
-  /**
-   * TEST ONLY. Overrides the `execFile` kill timeout in milliseconds so tests can
-   * exercise the timeout path without waiting `timeoutSeconds * 1000 + 10_000` ms.
-   * Never set this in production code.
-   */
+  /** TEST ONLY. Overrides the `execFile` kill timeout (ms) to exercise the timeout path quickly. */
   timeoutMsOverride?: number;
   /** TEST ONLY. Overrides the stdout/stderr `maxBuffer` (bytes) to exercise overflow handling. */
   maxBufferOverride?: number;
@@ -133,9 +129,9 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
           'remote',
           '--platform',
           platform,
-          // No vuln scanning happens here (cyclonedx output), so the vuln DB is skipped explicitly.
-          // Only the vuln DB: the jar analyzer legitimately needs the Java DB to identify jars, and
-          // with a fresh cache dir per call `--skip-java-db-update` fails on any image with jars.
+          // No vuln matching happens here, so the vuln DB is skipped. Not the Java DB: the jar
+          // analyzer needs it to identify jars, and with a fresh cache dir per call
+          // `--skip-java-db-update` fails on any image with jars.
           '--skip-db-update',
           '--timeout',
           `${timeoutSeconds}s`,

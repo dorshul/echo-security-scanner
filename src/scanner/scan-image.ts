@@ -19,9 +19,9 @@ export interface ScanDeps {
 }
 
 /**
- * Two-stage scan (README: Two-stage scan). Pure orchestration: it reads `images.current_digest` and reads/writes
- * `image_sboms`, but never persists findings or touches run/image status (the cycle does that
- * with the returned outcome). Throws `ScanError`.
+ * The scan steps described in the README ("Two-stage scan"). Reads `images.current_digest` and
+ * reads/writes `image_sboms`, but never persists findings or touches run/image status (the cycle
+ * does that with the returned outcome). Throws `ScanError`.
  */
 export async function scanImage(deps: ScanDeps, image: ScanTarget): Promise<ScanOutcome> {
   const { db, resolver, trivy, platform } = deps;

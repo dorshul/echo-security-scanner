@@ -29,8 +29,8 @@ export function staleThresholdMs(intervalMinutes: number): number {
 }
 
 /**
- * stale = never succeeded, or the last success is older than 2 x interval. Exposed with the
- * status so an image that is never scanned or keeps failing cannot look clean.
+ * Staleness is exposed with the status so an image that is never scanned or keeps failing cannot
+ * look clean.
  */
 export function toScanStatus(
   image: ScanStatusSource,

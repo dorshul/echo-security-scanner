@@ -26,7 +26,6 @@ export interface AppDeps {
   now?: () => Date;
 }
 
-/** What every route plugin receives. */
 export interface AppContext {
   db: Kysely<Database>;
   config: Pick<Config, 'scanIntervalMinutes'>;
@@ -35,7 +34,6 @@ export interface AppContext {
 
 type RoutePlugin = (ctx: AppContext) => FastifyPluginAsyncZod;
 
-/** Adding an endpoint group is one line here. */
 const routePlugins: RoutePlugin[] = [healthRoutes, imageRoutes, cveRoutes];
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {

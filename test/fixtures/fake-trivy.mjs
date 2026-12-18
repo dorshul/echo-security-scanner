@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Test double for the trivy binary. Echoes its argv as JSON on stdout (as a CycloneDX-tagged
-// document for `trivy image`), or misbehaves per FAKE_TRIVY_MODE:
+// Test double for the trivy binary. Prints what it received as JSON on stdout (argv, the SBOM
+// file's content for `trivy sbom`, whether the --cache-dir existed, and whether registry
+// credentials arrived via TRIVY_USERNAME / TRIVY_PASSWORD or leaked into argv); for `trivy image`
+// the output is tagged as CycloneDX. FAKE_TRIVY_MODE makes it misbehave instead:
 // 'fail-notfound' | 'sleep' | 'garbage' | 'big' | 'empty' | 'not-cyclonedx'. If FAKE_TRIVY_LOG is
-// set, the last argument (image ref or SBOM file path) is appended to it, one per line. The output
-// also reports whether registry credentials arrived via TRIVY_USERNAME / TRIVY_PASSWORD and
-// whether the password leaked into argv.
+// set, the last argument (image ref or SBOM file path) is appended to it, one per line.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 
 const argv = process.argv.slice(2);

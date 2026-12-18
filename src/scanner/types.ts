@@ -1,6 +1,5 @@
 import type { Severity } from '../shared/severity.js';
 
-/** One normalized vulnerability finding for an image. */
 export interface Finding {
   vulnerabilityId: string;
   packageName: string;
@@ -15,7 +14,6 @@ export interface Finding {
   primaryUrl: string | null;
 }
 
-/** The image one scan is about. */
 export interface ScanTarget {
   imageId: number;
   name: string;

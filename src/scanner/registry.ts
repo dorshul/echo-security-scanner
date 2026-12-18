@@ -39,7 +39,7 @@ function statusError(what: string, status: number, opts: { notFoundIsImage: bool
   if (status === 401 || status === 403)
     return new ScanError('UNAUTHORIZED', message, { transient: false });
   if (status === 429) return new ScanError('RATE_LIMITED', message, { transient: true });
-  // Any other non-2xx is transient: retries are bounded by max attempts, and wrongly marking it permanent would be worse.
+  // Any other non-2xx is transient: retries are bounded, and wrongly marking it permanent is worse.
   return new ScanError('REGISTRY_ERROR', message, { transient: true });
 }
 

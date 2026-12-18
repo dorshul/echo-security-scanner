@@ -165,7 +165,7 @@ export async function runCycle(deps: CycleDeps): Promise<CycleResult> {
 export interface ScanLoopOptions {
   intervalMs: number;
   signal: AbortSignal;
-  /** One cycle plus housekeeping. Errors are caught and logged; the loop keeps going. */
+  /** One cycle plus housekeeping. A throw is logged and the loop keeps going. */
   cycle: () => Promise<void>;
   logger: Logger;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
