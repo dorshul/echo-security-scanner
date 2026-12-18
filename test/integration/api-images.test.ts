@@ -223,6 +223,11 @@ describe('GET /api/images/:image_name/:tag/cves', () => {
       // A LOW filter now also finds CVE.A, through its LOW package.
       const low = await get('/api/images/nginx/1.19/cves?severity=low');
       expect(low.data.map((r: { cve_id: string }) => r.cve_id)).toEqual([CVE.A, CVE.B]);
+      // /api/images counts CVE.A once, under HIGH, so the filtered total can exceed by_severity.
+      const list = await get('/api/images');
+      const row = list.data.find((i: { image: string }) => i.image === 'nginx:1.19');
+      expect(row.cves.by_severity.LOW).toBe(1);
+      expect(low.pagination.total).toBe(2);
     } finally {
       await db.deleteFrom('findings').where('id', '=', extra.id).execute();
     }
