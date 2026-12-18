@@ -16,4 +16,4 @@ Codex later helped inspect the running service, explain the database and API, re
 
 ## Verification
 
-Codex ran the automated suite (259 tests), type checking, linting and formatting checks. The smoke test against the local Compose stack confirmed successful scans for all ten images and exercised all five required endpoints. These were tool-run checks. A full personal code review was still pending when this disclosure was drafted.
+Codex ran the automated tests, type checking, linting and formatting checks. The smoke test against the local Compose stack confirmed successful scans for all ten images and exercised all five required endpoints. These were tool-run checks. A full personal code review was still pending when this disclosure was drafted.
