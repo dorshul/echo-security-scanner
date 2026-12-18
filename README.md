@@ -14,28 +14,28 @@ The original assignment text is in [`docs/ASSIGNMENT.md`](docs/ASSIGNMENT.md).
 
 ## Key decisions
 
-The simplest version of this service is one process with a timer that runs `trivy image` on each image and saves the output. That would be roughly 1,000 lines. This repo has about 3,250 lines of application code. The extra size comes from five decisions. Each one is listed with the simpler option and what it costs.
+The simplest version of this service is one process with a timer that runs `trivy image` on each image and saves the output. That would be roughly 1,000 lines. This repo has about 3,000 lines of application code. The extra size comes from five decisions. Each one is listed with the simpler option and what it costs.
 
 1. **Check the digest before scanning, and cache the package list (SBOM) by digest.** Docker Hub limits anonymous pulls per IP: its docs say 100 per 6 hours, while the live response headers said 100 per hour. Running `trivy image` on 10 images every 15 minutes uses 40–80 counted pulls an hour, which breaks the documented limit within hours and is borderline even under the hourly one. A digest check is a manifest `HEAD`, which is not counted, so layers are pulled only when an image actually changes. The vulnerability match still runs every 15 minutes against the current database. Simpler option: scan the tag every time. Cost: a registry client and an SBOM table. Evidence: [Two-stage scan](#two-stage-scan).
-2. **Postgres is the database and the job queue.** Jobs are rows in `scan_runs`, claimed with `FOR UPDATE SKIP LOCKED`, with heartbeats and a reaper that recovers jobs from a dead worker. This makes several scanner replicas safe (`--scale scanner=3`, tested with 0 duplicate jobs). **For 10 images, one scanner is enough, and this part is more than the assignment needs.** I built it because "what happens with two instances, or when one crashes mid-scan" is the first question a scheduled worker raises in production. Simpler option: an in-process timer and a `for` loop. Cost: about 600 lines (`queue.ts`, `worker.ts`, and the ownership checks in `persist.ts`).
+2. **A simple scan loop, with one active scanner.** The scanner runs a cycle at startup and then every 15 minutes: it scans the active images 3 at a time and retries temporary errors for each image. A Postgres advisory lock keeps one scanner active; a second instance stands by and takes over if the first one dies. I first built a durable job queue in Postgres (claims with `FOR UPDATE SKIP LOCKED`, heartbeats, a reaper for jobs of dead workers) and then removed it. Every image is rescanned every interval and only current findings are stored, so the next cycle already recovers a lost scan: the schedule is the recovery. The queue was about 500 lines answering a question this service doesn't have yet. It stays in the git history (commit `6cca7aa`), and [How this scales](#how-this-scales) says when it would come back. Simpler option: a timer with no lock. Cost: about 80 lines (the lock, and closing runs a crashed process left open).
 3. **Store current findings only, and replace them atomically.** Each successful scan swaps the image's findings in one transaction, so the API never needs "latest scan per image" logic and never shows a half-written image. Simpler option: store every scan's full output. Cost: no per-finding history.
 4. **A failed scan never looks clean.** Errors are classified as permanent or temporary, temporary ones are retried, the last good findings are kept when a scan fails, and the API marks them `stale`. Simpler option: log the error and move on. Cost: an error table in code and a `scan` status block in every response.
 5. **Pin every third-party image by digest.** Trivy itself had a supply-chain compromise in March 2026, and tags can be moved. Cost: digests must be updated by hand on upgrade.
 
 ## Where to start reading
 
-About 1,200 lines carry the design. Read them in this order:
+About 1,100 lines carry the design. Read them in this order:
 
 | File | Lines | What it does |
 |---|---|---|
 | `src/scanner/scan-image.ts` | 86 | One scan: check the digest, reuse or build the SBOM, match vulnerabilities |
 | `src/scanner/trivy-client.ts` | 200 | Runs the Trivy CLI as a child process and classifies its errors |
-| `src/scanner/persist.ts` | 298 | Saves a result in one transaction, and refuses it if the job was taken away |
-| `src/scanner/queue.ts` | 190 | Claims jobs, heartbeats, and recovers jobs from dead workers |
-| `src/db/migrations/0001_initial.ts` | 126 | The five tables and the indexes that enforce one active job per image |
-| `src/api/routes/images.ts`, `cves.ts` | 299 | The four endpoints |
+| `src/scanner/cycle.ts` | 192 | The scan loop: images 3 at a time, retries with backoff, one cycle per interval |
+| `src/scanner/persist.ts` | 207 | Saves a result in one transaction: replaces findings only when they changed |
+| `src/db/migrations/0001_initial.ts` | 107 | The five tables and their indexes |
+| `src/api/routes/images.ts`, `cves.ts` | 318 | The four endpoints |
 
-The rest is supporting code: config, the registry client, the worker loop, the SQL behind each route. Of the roughly 19,000 lines in the repository, about 5,400 are real Trivy reports used as test input (`test/fixtures/`), about 5,200 are `package-lock.json`, and about 4,000 are tests.
+The rest is supporting code: config, the registry client, the single-scanner lock, the SQL behind each route. Of the roughly 19,000 lines in the repository, about 5,400 are real Trivy reports used as test input (`test/fixtures/`), about 5,200 are `package-lock.json`, and about 3,400 are tests.
 
 ## Quick start
 
@@ -58,7 +58,6 @@ Check progress with `curl localhost:3000/health` or `curl localhost:3000/api/ima
 Useful variations:
 
 ```sh
-docker compose up -d --build --scale scanner=3   # three scanner replicas sharing one queue
 SCAN_INTERVAL_MINUTES=5 docker compose up -d      # faster cycles for a demo
 docker compose down -v                            # stop and delete all data, including the Trivy DB
 ```
@@ -71,9 +70,9 @@ docker compose down -v                            # stop and delete all data, in
  │                                                                 │
  │  HTTP :3000 ──▶ api (Fastify) ──── reads ────▶ postgres         │
  │                                                   ▲             │
- │                                     jobs, results │             │
+ │                                     runs, results │             │
  │                                                   │             │
- │                 scanner (×N) ─────────────────────┘             │
+ │                 scanner (1 active) ───────────────┘             │
  │                   │   │                                         │
  │                   │   └── trivy CLI (child process) ──▶ trivy-server
  │                   │                                    (vuln DB)│
@@ -81,13 +80,13 @@ docker compose down -v                            # stop and delete all data, in
  │  migrate (one-shot: runs migrations, then exits)                │
  └───────────────────┼─────────────────────────────────────────────┘
                      │
-                     └── digest HEAD every job; layers only when the digest changes
+                     └── digest HEAD every scan; layers only when the digest changes
                          ──▶ Docker Hub
 ```
 
-- **One codebase, one Docker image, two commands**: `node dist/api/main.js` and `node dist/scanner/main.js`. They share nothing except Postgres. A scanner crash can't take the API down, and scanners scale on their own (`--scale scanner=3`).
-- **Postgres is the store and the job queue.** Workers claim jobs with `SELECT … FOR UPDATE SKIP LOCKED`, which lets several workers take different rows from the same table without blocking each other. No broker is needed at this size.
-- **Scheduling is leaderless.** Every scanner, every 30 seconds, inserts one `pending` job per image for the current 15-minute slot (`floor(now / 15 min)`). The insert uses `ON CONFLICT DO NOTHING`, so when several replicas insert the same slot, the database keeps one row. A partial unique index allows at most one pending or running job per image, so a slow cycle never piles up work. The first cycle starts immediately at startup.
+- **One codebase, one Docker image, two commands**: `node dist/api/main.js` and `node dist/scanner/main.js`. They share nothing except Postgres. A scanner crash can't take the API down.
+- **Scheduling is one loop in one process.** The scanner runs a cycle at startup, then one every `SCAN_INTERVAL_MINUTES`, measured from the start of one cycle to the start of the next. A cycle that runs longer than the interval is followed by the next one straight away, never overlapped by it.
+- **One active scanner, enforced by Postgres.** At startup the scanner takes a session-level advisory lock (`pg_try_advisory_lock`) on its own connection. If the process dies, the connection closes and Postgres releases the lock. A second scanner started by mistake waits on standby and tries again every 30 seconds, so two scanners never scan the same image at once.
 - **No Docker socket is mounted anywhere.** Trivy reads images straight from the registry (`--image-src remote`). Mounting the socket would give a container root-equivalent access to the host.
 - **Scans use `linux/amd64`** (config `SCAN_PLATFORM`) on every host, including Apple Silicon, because different platform variants of a tag can contain different packages.
 
@@ -138,7 +137,7 @@ Common rules:
 - **Severity is per finding.** Trivy prefers the distribution's own rating, so one CVE can be LOW in a Debian-based image and HIGH in an Alpine-based one. Filters match findings, and `severity_source` tells you who rated it (`debian`, `nvd`, `alpine`, …).
 - **Image names containing `/`** must be URL-encoded in the path: `/api/images/bitnami%2Fnginx/latest/cves`.
 - **Only active images are served** (the ones in `config/images.json`).
-- **Every image reference carries a `scan` block** with `status` (`never_scanned`, `succeeded`, `failed`: the outcome of the last finished scan; queued and running jobs are not shown here), the last scan and success times, the last error, and `stale`. `stale` is true when the image never succeeded or its last success is older than 2 scan intervals (30 minutes by default). An image that was never scanned, or whose scans keep failing, therefore can't look clean.
+- **Every image reference carries a `scan` block** with `status` (`never_scanned`, `succeeded`, `failed`: the outcome of the last finished scan; a scan in progress is not shown here), the last scan and success times, the last error, and `stale`. `stale` is true when the image never succeeded or its last success is older than 2 scan intervals (30 minutes by default). An image that was never scanned, or whose scans keep failing, therefore can't look clean.
 - **Errors** look like `{ "error": { "code", "message" } }` with `VALIDATION_ERROR` (400), `NOT_FOUND` (404), `INTERNAL_ERROR` (500), and `REQUEST_REJECTED` for other 4xx that Fastify raises before a handler runs (413, 415). Stack traces are never sent.
 
 OpenAPI docs: <http://localhost:3000/docs> (UI) and `/docs/json` (spec).
@@ -197,7 +196,9 @@ curl 'http://localhost:3000/api/images?limit=2'
 
 ### `GET /api/images/:image_name/:tag/cves`
 
-Findings of one image, optionally filtered by `severity`, ordered by severity (highest first), then CVE id, then package. Returns 404 if the image isn't tracked. A tracked image that has never been scanned returns 200 with empty `data`, and its `scan.status` explains why.
+The CVEs of one image, one row per CVE, with the affected packages nested. Ordered by the CVE's highest severity in the image, then CVE id. `pagination.total` counts CVEs, so it matches `cves.total` for the same image in `GET /api/images` (nginx:1.19: 278 CVEs across 423 package findings). Returns 404 if the image isn't tracked. A tracked image that has never been scanned returns 200 with empty `data`, and its `scan.status` explains why.
+
+`severity` keeps a CVE if at least one of its findings in the image has a listed severity. `packages` still lists all of that CVE's findings, so the filter never hides another package's rating (the same rule as `GET /api/cves`).
 
 ```sh
 curl 'http://localhost:3000/api/images/nginx/1.19/cves?severity=high,critical&limit=2'
@@ -208,29 +209,34 @@ curl 'http://localhost:3000/api/images/nginx/1.19/cves?severity=high,critical&li
   "image": "nginx:1.19",
   "scan": {
     "status": "succeeded",
-    "last_scan_at": "2026-12-17T20:45:12.217Z",
-    "last_success_at": "2026-12-17T20:45:12.217Z",
+    "last_scan_at": "2026-12-18T09:18:21.242Z",
+    "last_success_at": "2026-12-18T09:18:21.242Z",
     "last_error": null,
     "stale": false
   },
   "data": [
     {
       "cve_id": "CVE-2018-25009",
-      "severity": "CRITICAL",
-      "severity_source": "nvd",
+      "max_severity": "CRITICAL",
       "title": "libwebp: out-of-bounds read in WebPMuxCreateInternal",
-      "package": {
-        "name": "libwebp6",
-        "installed_version": "0.6.1-2",
-        "fixed_version": "0.6.1-2+deb10u1",
-        "target": "os-pkgs/debian"
-      }
+      "packages": [
+        {
+          "name": "libwebp6",
+          "installed_version": "0.6.1-2",
+          "fixed_version": "0.6.1-2+deb10u1",
+          "severity": "CRITICAL",
+          "severity_source": "nvd",
+          "target": "os-pkgs/debian"
+        }
+      ]
     },
     "…"
   ],
-  "pagination": { "limit": 2, "offset": 0, "total": 189 }
+  "pagination": { "limit": 2, "offset": 0, "total": 126 }
 }
 ```
+
+A CVE that affects several packages lists each of them, for example `CVE-2021-31535` in nginx:1.19 under both `libx11-6` and `libx11-data`.
 
 `fixed_version: null` means no fix is available.
 
@@ -325,8 +331,7 @@ curl 'http://localhost:3000/health'
     "scanner": {
       "last_success_at": "2026-12-17T20:52:49.717Z",
       "images_ok": 10,
-      "images_failing": 0,
-      "pending_jobs": 0
+      "images_failing": 0
     }
   }
 }
@@ -341,7 +346,7 @@ Five tables (migration in `src/db/migrations/0001_initial.ts`):
 | `images` | tracked `name:tag` | Config sync target (`active = false` when removed from config), plus denormalized `current_digest`, `current_findings_hash` and `last_scan_*` / `last_success_at` columns |
 | `vulnerabilities` | CVE id | CVE-level metadata only: title, URL, first/last seen |
 | `findings` | image × CVE × package (× target, path) | Current state only: installed and fixed version, severity, severity source, target |
-| `scan_runs` | scan job | The job queue and the audit log: status, attempt, lock and heartbeat, error code and message, digest, `sbom_generated`, Trivy DB version, finding count, `changed` |
+| `scan_runs` | scan of one image | The audit log: status (`running`, `succeeded`, `failed`), attempts, error code and message, digest, `sbom_generated`, Trivy DB version, finding count, `changed` |
 | `image_sboms` | (digest, platform) | Cached CycloneDX SBOM as `jsonb`; only the current digest's SBOM is kept per image |
 
 Severity is a Postgres enum ordered `UNKNOWN < LOW < MEDIUM < HIGH < CRITICAL`, so `max()` and `ORDER BY` work on it directly.
@@ -351,7 +356,7 @@ Why this shape:
 - **Relational, because the core is many-to-many.** CVEs relate to images through package findings, and the API queries both directions (CVE → images, image → CVEs) plus aggregates per image. Postgres does that with indexed joins, `GROUP BY` and `FILTER`. A document per scan would make writes trivial and the CVE → images query expensive. SQLite handles two processes writing at once poorly.
 - **Severity lives on `findings`, not on `vulnerabilities`,** because it differs per image (per distribution), as described above.
 - **`findings` holds current state only.** Each successful scan replaces the image's findings in one transaction, so readers never see a half-written image and queries never need "latest scan per image" logic. Growth is bounded by the number of distinct findings, not by time. If the sorted findings hash is unchanged, nothing is rewritten and the run records `changed = false`.
-- **`scan_runs` is both queue and log**, so there is one source of truth for "what happened and when". The partial unique index on `(image_id) WHERE status IN ('pending','running')` lets the database, not application code, guarantee one active job per image. `UNIQUE (image_id, scheduled_for)` makes scheduling idempotent across replicas. A hand-written queue (about 150 lines) was chosen over pg-boss or Graphile Worker because those keep their own job tables, which would duplicate `scan_runs`.
+- **`scan_runs` is a log, not a queue.** A row is opened as `running` when a scan starts and closed as `succeeded` or `failed`. Nothing reads it to decide what to scan next: the cycle simply scans every active image. That keeps it append-mostly and easy to reason about.
 - **`image_sboms` is keyed by content (digest), not by tag**, so the cache can never serve another image's package list. It lives in Postgres as `jsonb` rather than on a volume, so there is one storage system and the cache is transactional with the rest. It is a few MB in total.
 - **`images` keeps denormalized last-scan columns** so `GET /api/images` doesn't scan `scan_runs`. The cost is that the scanner must update them in the same transaction as the run.
 - **No per-finding history.** The endpoints all ask "what is vulnerable now". History of individual findings ("when did CVE X first appear in image Y") is out of scope; scan runs are kept for 7 days.
@@ -363,19 +368,18 @@ Each failed Trivy call or registry request is classified from its HTTP status, e
 
 | Class | Codes | Handling |
 |---|---|---|
-| Permanent | `IMAGE_NOT_FOUND` (registry 404 / `MANIFEST_UNKNOWN`), `UNAUTHORIZED`, `INVALID_REFERENCE`, `PARSE_ERROR`, `IMAGE_INACTIVE` | Fail the job immediately, no retry |
+| Permanent | `IMAGE_NOT_FOUND` (registry 404 / `MANIFEST_UNKNOWN`), `UNAUTHORIZED`, `INVALID_REFERENCE`, `PARSE_ERROR` | Fail the scan immediately, no retry |
 | Transient | `TIMEOUT`, `NETWORK`, `REGISTRY_ERROR` (5xx), `RATE_LIMITED` (429), `TRIVY_SERVER_UNAVAILABLE` | Retry with backoff, then fail |
 | Unknown | `UNKNOWN` | Treated as transient; raw stderr kept (truncated to 4096 chars) |
 
-- **Retries**: at most 3 attempts per job (`SCAN_MAX_ATTEMPTS`). A retry goes back to `pending` with `run_after` 30 seconds, then 2 minutes later, each with ±20% jitter so replicas don't retry in lockstep. `error_code` and `error_message` are always recorded on the run.
+- **Retries**: at most 3 attempts per image per cycle (`SCAN_MAX_ATTEMPTS`), within the same run. The image waits 30 seconds, then 2 minutes, each with ±20% jitter, while the other images keep scanning. Only the final outcome is written; `error_code` and `error_message` are recorded on the run and the image.
 - **Timeouts**: every Trivy call is a child process (`execFile` with an argument array, never a shell string) with a hard timeout (`SCAN_TIMEOUT_SECONDS`, 600 by default).
-- **Heartbeats and the reaper**: a running job updates `heartbeat_at` every 30 seconds. Every scheduler tick, jobs with no heartbeat for 120 seconds (the worker died) go back to `pending`, or to `failed` with `WORKER_LOST` if their attempts are used up.
-- **Late workers write nothing.** Saving a result starts with `UPDATE scan_runs … WHERE id = $id AND status = 'running' AND locked_by = $owner`. If that matches no row (the job was reaped and maybe re-claimed), the transaction rolls back. So a slow worker can't overwrite newer results.
+- **A crashed scanner loses nothing that matters.** Findings are only ever replaced in one transaction, so a crash mid-scan leaves the previous findings intact. The next cycle rescans the image. Runs the crashed process left as `running` are closed as `failed` with `INTERRUPTED` at the next startup, so the log stays truthful.
 - **Failed scans never delete findings.** "We couldn't check" doesn't mean "no vulnerabilities", so the last known findings stay and are marked `stale` once they are older than 2 intervals. A successful scan with zero findings does replace them, so a fixed image becomes clean.
-- **Graceful shutdown**: on SIGTERM the scanner stops claiming, waits up to 30 seconds for in-flight scans, then exits. Compose gives it 45 seconds (`stop_grace_period`). A job claimed while shutdown began is handed back right away; anything still unfinished is recovered by the reaper.
-- **Startup**: the scanner removes leftover Trivy temp dirs, syncs `config/images.json` into `images`, and waits up to 10 minutes for `trivy-server` to be healthy before it starts scanning.
-- **Retention**: finished runs older than `SCAN_RUN_RETENTION_DAYS` are deleted hourly, always keeping each image's latest succeeded and latest failed run.
-- **Removing an image from the config** marks it inactive at the next scanner start, deletes its findings and resets its current scan state (digest, findings hash, `last_scan_*`); its scan runs and cached SBOMs stay. Queued jobs for it are skipped. If it is added back, it reads `never_scanned` until its next scan, which re-inserts the findings even when they are unchanged.
+- **Graceful shutdown**: on SIGTERM the scanner starts no new image, cuts retry waits short (those runs are closed as `INTERRUPTED`), waits up to 30 seconds for scans in flight, then releases the lock and exits. Compose gives it 45 seconds (`stop_grace_period`).
+- **Startup**: the scanner takes the single-scanner lock, closes runs left open by a crashed process, removes leftover Trivy temp dirs, syncs `config/images.json` into `images`, and waits up to 10 minutes for `trivy-server` to be healthy before it starts scanning.
+- **Retention**: after each cycle, finished runs older than `SCAN_RUN_RETENTION_DAYS` are deleted, always keeping each image's latest succeeded and latest failed run.
+- **Removing an image from the config** marks it inactive at the next scanner start, deletes its findings and resets its current scan state (digest, findings hash, `last_scan_*`); its scan runs and cached SBOMs stay. If it is added back, it reads `never_scanned` until its next scan, which re-inserts the findings even when they are unchanged.
 
 ## Configuration
 
@@ -388,18 +392,14 @@ All variables are validated at startup with Zod; a bad value stops the process w
 | `PORT` | `3000` | api | 1–65535 |
 | `LOG_LEVEL` | `info` | both | Pino level (`fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`); `debug` shows the registry `ratelimit-remaining` header |
 | `SCAN_INTERVAL_MINUTES` | `15` | both | The api uses it for `stale` |
-| `SCAN_CONCURRENCY` | `3` | scanner | Parallel jobs per scanner process |
+| `SCAN_CONCURRENCY` | `3` | scanner | Images scanned at the same time |
 | `SCAN_TIMEOUT_SECONDS` | `600` | scanner | Per Trivy call |
-| `SCAN_MAX_ATTEMPTS` | `3` | scanner | |
+| `SCAN_MAX_ATTEMPTS` | `3` | scanner | Tries per image per cycle, including the first |
 | `SCAN_RUN_RETENTION_DAYS` | `7` | scanner | |
 | `SCAN_PLATFORM` | `linux/amd64` | scanner | Never taken from the host |
 | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | unset | scanner | Optional, but set both or neither. Used for the digest check and for Trivy's layer pull (passed as `TRIVY_USERNAME`/`TRIVY_PASSWORD` in its environment, never on the command line); authenticated pulls get a higher limit |
 | `TRIVY_BINARY` | `trivy` | scanner | |
 | `IMAGES_CONFIG_PATH` | `config/images.json` | scanner | The 10 images, as `{ "name", "tag" }` |
-| `SCHEDULER_TICK_MS` | `30000` | scanner | |
-| `HEARTBEAT_INTERVAL_MS` | `30000` | scanner | Must be less than half of `STALE_AFTER_MS` |
-| `STALE_AFTER_MS` | `120000` | scanner | Reaper threshold |
-| `POLL_INTERVAL_MS` | `2000` | scanner | Idle worker poll |
 
 `.env.example` lists them all. To run the processes on the host instead of in containers: `npm ci`, start Postgres and `trivy-server`, then `npm run migrate`, `npm run dev:api` and `npm run dev:scanner`.
 
@@ -414,7 +414,7 @@ npm run lint && npm run typecheck && npm run format:check
 ```
 
 - **Unit tests** cover Trivy report parsing against real captured Trivy output (Debian-based and Alpine-based images, plus an empty report), failure classification against real Trivy stderr, digest lookup with a mocked `fetch`, the findings hash, severity parsing and config. Trivy is never run and the network is never touched: the Trivy client is tested against a fake `trivy` script.
-- **Integration tests** run against a real Postgres 18 started by testcontainers, with a fresh database per test file. They cover concurrent claims (no job claimed twice), retries and backoff, the reaper and a late worker writing nothing, idempotent scheduling across two "replicas", atomic replace-on-success and the unchanged-hash short cut, the SBOM cache, and every endpoint through `fastify.inject` on a seeded dataset (filters, validation errors, 404s, pagination, never-scanned and failing images).
+- **Integration tests** run against a real Postgres 18 started by testcontainers, with a fresh database per test file. They cover the scan cycle (bounded concurrency, retries and backoff, one failing image not stopping the others, shutdown mid-cycle), the start-to-start interval, the single-scanner lock and its standby, closing interrupted runs and pruning, atomic replace-on-success and the unchanged-hash short cut, the SBOM cache, and every endpoint through `fastify.inject` on a seeded dataset (filters, validation errors, 404s, pagination, never-scanned and failing images).
 - With OrbStack, if testcontainers doesn't find Docker, set `DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock`.
 
 ## Trade-offs and known limitations
@@ -422,24 +422,23 @@ npm run lint && npm run typecheck && npm run format:check
 - **One SBOM per digest, refreshed only when the digest changes.** If a newer Trivy version detects packages better, existing SBOMs are not regenerated. Upgrading Trivy would need `image_sboms` cleared by hand; that is not automated.
 - **The digest is the multi-arch index digest.** It changes when any architecture is rebuilt, which at worst triggers an unneeded SBOM refresh.
 - **The API's config validation also requires `TRIVY_SERVER_URL`**, which only the scanner uses. Both processes share one config schema and compose passes it to both. A schema per process would be cleaner.
-- **Two clocks.** Claiming, heartbeats, the reaper and pruning use the database clock (`now()` in SQL), so host clock skew can't make a live worker look dead. Timestamps written when a result is saved (`finished_at`, the retry `run_after`, `last_scan_at`, `last_success_at`, CVE first/last seen) use the scanner's own clock. Ownership and reaping never depend on them, so this is safe, but a badly skewed host would show off times and could shift the `stale` flag.
+- **One scanner, so one machine's worth of scanning.** Scans run 3 at a time in one process. For 10 images a cycle takes seconds once SBOMs are cached, far under the 15-minute interval. For thousands of images this is the first thing to change; see [How this scales](#how-this-scales).
+- **A scan that hangs stalls its slot until the Trivy timeout** (`SCAN_TIMEOUT_SECONDS`, 10 minutes). The other slots keep going, and a cycle that runs long only delays the next one; it never overlaps it.
 - **Pages and counts are not read in one transaction.** List endpoints run the page query and the `count` query separately, so a scan finishing between them can make `total` briefly disagree with the page.
 - **Trivy's local cache is per call.** Each Trivy invocation gets its own throwaway `--cache-dir`, because concurrent calls sharing one cache directory failed on its single-writer lock. So Trivy's own layer cache is not reused between calls. That costs little here, because the expensive result (the SBOM) is cached by digest in Postgres and the vulnerability DB lives in `trivy-server`. One real cost: Trivy's jar analyzer needs its Java DB, so for images that contain jars each new digest re-downloads the Java DB into the throwaway directory. Repeat cycles don't, since they reuse the stored SBOM. A shared read-only Java DB volume would remove that download.
-- **`locked_by` is per claim, not per process** (`<host>-<pid>#<seq>`). If a job is reaped and then re-claimed by the same process, the first run's late result must still be refused. With a per-process owner both runs would match the ownership check.
 - **Config sync runs at scanner startup only.** Editing `config/images.json` needs a scanner restart (and an image rebuild, since the file is copied into the image).
-- **A reaped job's Trivy process keeps running.** When the reaper requeues a job whose worker is still alive but stalled, that worker's `trivy` child runs until it finishes, and its result is then refused by the ownership check. Aborting it with an `AbortSignal` when the heartbeat is refused is future work.
-- **Shutdown waits 30 seconds for running scans.** A scan still running after that is left to the reaper, which requeues it and counts the interrupted run as an attempt.
 - **`trivy-server` runs as root**, the upstream image's default. It holds no secrets and publishes no host port; only the scanner reaches it on the compose network.
-- **Not done**: authentication, private registries, per-finding history, a UI, and `LISTEN/NOTIFY` instead of polling (idle workers poll every 2 seconds).
+- **Shutdown waits 30 seconds for running scans.** A scan still running after that is cut off; its run is closed as `INTERRUPTED` at the next startup and the image is rescanned by the next cycle.
+- **Not done**: authentication, private registries, per-finding history, a UI.
 
 ## How this scales
 
 At 10 images and a few thousand findings this is tiny. For many more images:
 
-- **Queue**: the Postgres queue handles many workers with `SKIP LOCKED`. Beyond that, a library such as pg-boss or Graphile Worker, then a broker (RabbitMQ, SQS) or a workflow engine (Temporal) for multi-step scans.
+- **More scanners**: first raise `SCAN_CONCURRENCY`. When one process is not enough, scans need a queue so several scanners can share the work: a Postgres queue (`FOR UPDATE SKIP LOCKED`, which this repo had at commit `6cca7aa`, or a library such as pg-boss or Graphile Worker), then a broker (RabbitMQ, SQS) or a workflow engine (Temporal) for multi-step scans. The queue also gives per-job retries that survive a restart.
 - **Change detection**: replace digest polling with registry webhooks (push events), so scans are triggered by actual changes.
 - **Matching**: `trivy-server` is stateless apart from its DB and can run as several replicas behind a load balancer.
-- **Storage**: partition `findings` by image, or move aggregates to an analytical store such as ClickHouse, keeping Postgres for the queue and current-state lookups. SBOMs would move to object storage.
+- **Storage**: partition `findings` by image, or move aggregates to an analytical store such as ClickHouse, keeping Postgres for current-state lookups. SBOMs would move to object storage.
 - **Scheduling**: re-match all stored SBOMs when the vulnerability DB updates (about once a day), instead of on a fixed 15-minute timer, since results only change when the digest or the DB changes.
 
 ## Supply-chain notes

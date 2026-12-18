@@ -225,12 +225,32 @@ On the running stack, one image's SBOM was deleted to force a fresh pull: the jo
 `sbomGenerated: true`, logged the pull ref as `nginx@sha256:…`, and produced the same 423 findings
 as before.
 
+### After the build: simplifying
+
+Reading the finished branch end to end, two things stood out.
+
+- **The job queue was more than the task needs.** The plan, written with AI, had a durable Postgres
+  queue (claims, heartbeats, a reaper, a per-claim ownership guard) so several scanners could run
+  at once. Every image is rescanned every 15 minutes and only current findings are stored, so the
+  next cycle already recovers a lost scan. I replaced the queue with one loop, retries per image, and
+  a Postgres advisory lock that keeps one scanner active (in `src/`, about 780 lines deleted and
+  490 written, including rewrites; net about 290 fewer). The AI
+  proposed the queue confidently as "what production needs", and its own reviews kept finding edge
+  cases in it (late writers, reaped jobs re-claimed by the same process, two clocks). That
+  was the signal: the complexity was producing its own bugs. The queue stays in the history at
+  commit `6cca7aa`.
+- **Two endpoints disagreed about the same image.** `/api/images` said nginx had 278 CVEs while
+  `/api/images/nginx/1.19/cves` reported a total of 423, because one counted CVEs and the other
+  package-level findings. Every task-level test passed; the mismatch only showed when the two
+  outputs were read side by side on real data. The per-image endpoint now returns one row per CVE
+  with its packages nested, and the smoke test checks that the two counts agree.
+
 ## Workflow summary
 
 - One fresh implementer subagent per task, given only that task's brief and the relevant parts of
   the design. Each task ended with a commit.
 - One fresh reviewer subagent per task, checking the diff against the brief and for code quality.
-  Concurrency-heavy tasks (the queue, saving results, the worker, the compose run) got a stronger
+  Concurrency-heavy tasks (the original queue, saving results, the compose run) got a stronger
   model as reviewer. Findings were fixed in a follow-up round and re-reviewed before the next task.
 - Independent tasks ran in parallel in separate git worktrees and were cherry-picked back, with the
   full test suite re-run after each merge.
