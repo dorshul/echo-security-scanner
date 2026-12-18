@@ -20,7 +20,7 @@ export async function getSbom(
 
 /**
  * Stores the SBOM for `(digest, platform)` and prunes the image's SBOMs for other digests (only the
- * current digest's SBOM is kept, spec 7). One transaction, so there is never a moment with the
+ * current digest's SBOM is kept). One transaction, so there is never a moment with the
  * old one deleted and the new one missing. The insert ignores an existing `(digest, platform)`
  * row: SBOMs are content-addressed, so a concurrent writer stored the same document.
  */

@@ -2,7 +2,8 @@ import type { ScanStatus } from '../db/database.js';
 
 /**
  * What an image's scan status can be over the API. `images.last_scan_status` is only ever written
- * as `succeeded` or `failed` (pending/running live on `scan_runs`), so those are not advertised.
+ * as `succeeded` or `failed` (a scan in progress is only visible on `scan_runs`), so `running` is
+ * not advertised.
  */
 export const IMAGE_SCAN_STATUSES = ['never_scanned', 'succeeded', 'failed'] as const;
 export type ImageScanStatus = (typeof IMAGE_SCAN_STATUSES)[number];

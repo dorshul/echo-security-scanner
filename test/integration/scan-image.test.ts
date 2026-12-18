@@ -14,7 +14,7 @@ import { createTestDb } from '../helpers/test-db.js';
 
 let db: Kysely<Database>;
 let destroy: () => Promise<void>;
-let job: ScanTarget;
+let image: ScanTarget;
 
 const P = 'linux/amd64';
 const D1 = 'sha256:' + '1'.repeat(64);
@@ -61,7 +61,7 @@ function fakes(opts: {
 }
 
 const run = (f: Fakes) =>
-  scanImage({ db, resolver: f.resolver, trivy: f.trivy, platform: P, logger }, job);
+  scanImage({ db, resolver: f.resolver, trivy: f.trivy, platform: P, logger }, image);
 
 const throwing = (e: unknown) => () => {
   throw e;
@@ -77,14 +77,14 @@ beforeEach(async () => {
   await db.deleteFrom('images').execute();
   await syncImages(db, [{ name: 'nginx', tag: '1.19' }]);
   const img = await db.selectFrom('images').select('id').executeTakeFirstOrThrow();
-  job = { imageId: img.id, name: 'nginx', tag: '1.19' };
+  image = { imageId: img.id, name: 'nginx', tag: '1.19' };
 });
 
 async function setCurrentDigest(digest: string): Promise<void> {
   await db
     .updateTable('images')
     .set({ current_digest: digest })
-    .where('id', '=', job.imageId)
+    .where('id', '=', image.imageId)
     .execute();
 }
 
@@ -133,7 +133,7 @@ describe('scanImage', () => {
   });
 
   it('falls back to the cached SBOM of current_digest on a transient resolver error', async () => {
-    await saveSbom(db, { imageId: job.imageId, digest: D1, platform: P, sbomJson: SBOM });
+    await saveSbom(db, { imageId: image.imageId, digest: D1, platform: P, sbomJson: SBOM });
     await setCurrentDigest(D1);
     const f = fakes({
       digest: throwing(new ScanError('NETWORK', 'boom', { transient: true })),
@@ -147,7 +147,7 @@ describe('scanImage', () => {
   });
 
   it('treats a non-ScanError from the resolver as transient UNKNOWN (fallback applies)', async () => {
-    await saveSbom(db, { imageId: job.imageId, digest: D1, platform: P, sbomJson: SBOM });
+    await saveSbom(db, { imageId: image.imageId, digest: D1, platform: P, sbomJson: SBOM });
     await setCurrentDigest(D1);
     const out = await run(fakes({ digest: throwing(new TypeError('fetch failed')) }));
     expect(out.digestCheckError).toBe('fetch failed');
@@ -165,7 +165,7 @@ describe('scanImage', () => {
   });
 
   it('rethrows a permanent resolver error even when a cache exists', async () => {
-    await saveSbom(db, { imageId: job.imageId, digest: D1, platform: P, sbomJson: SBOM });
+    await saveSbom(db, { imageId: image.imageId, digest: D1, platform: P, sbomJson: SBOM });
     await setCurrentDigest(D1);
     const f = fakes({
       digest: throwing(new ScanError('IMAGE_NOT_FOUND', 'gone', { transient: false })),

@@ -38,6 +38,9 @@ Each task: a fresh implementer subagent writes tests first, then code, and commi
 reviewer subagent then checks the diff against the task's requirements and for code quality.
 Every finding is fixed and re-checked before the next task starts.
 
+Tasks 6, 7 and 9 describe the Postgres job queue as it was built. It was removed afterwards; see
+[After the build: simplifying](#after-the-build-simplifying). Those entries are kept as history.
+
 ### Task 1: scaffold and shared utilities
 
 - **AI got wrong:** the implementer ran `prettier --write .` over the whole working directory, which
@@ -198,6 +201,8 @@ Every finding is fixed and re-checked before the next task starts.
 - The README's examples are real responses from the running stack, and its timings come from the
   Task 13 runs and a fresh clean-clone run. The clean clone was built and smoke-tested in a scratch
   directory, as a separate Compose project, to check that the repo works without any local state.
+  After the simplification the stack was rebuilt from empty volumes, smoke-tested again, and the
+  README's timings (cached cycle, graceful stop) were re-measured on the new code.
   The first clean-clone run failed on the Java DB flag described under Task 13; it passed after the
   fix.
 

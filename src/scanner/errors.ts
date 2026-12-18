@@ -12,7 +12,7 @@ export type ScanErrorCode =
   | 'UNKNOWN';
 
 /**
- * A scan failure with a stable code. `transient` tells the job runner whether a
+ * A scan failure with a stable code. `transient` tells the scan cycle whether a
  * retry can help (true) or the failure is permanent (false).
  */
 export class ScanError extends Error {

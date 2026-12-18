@@ -55,7 +55,7 @@ function outcome(findings: Finding[], over: Record<string, unknown> = {}) {
 }
 
 /** Seeds one image (once) and opens a new running scan run for it. */
-async function claim(at = NOW): Promise<{ id: number; imageId: number; runId: number }> {
+async function openRun(at = NOW): Promise<{ id: number; imageId: number; runId: number }> {
   const existing = await db.selectFrom('images').select('id').executeTakeFirst();
   if (!existing) await syncImages(db, [{ name: 'img', tag: 'latest' }]);
   const img = await db.selectFrom('images').select('id').executeTakeFirstOrThrow();
@@ -72,19 +72,19 @@ const imageOf = (id: number) =>
 
 describe('persistScanSuccess', () => {
   it('first success writes findings, run and image summaries', async () => {
-    const job = await claim();
+    const run = await openRun();
     const res = await persistScanSuccess(
       db,
-      job,
+      run,
       outcome([finding('CVE-1'), finding('CVE-2'), finding('CVE-3')]),
       NOW,
     );
     expect(res).toEqual({ changed: true });
-    const rows = await findingsOf(job.imageId);
+    const rows = await findingsOf(run.imageId);
     expect(rows).toHaveLength(3);
-    expect(rows.every((r) => r.scan_run_id === job.id)).toBe(true);
-    const run = await runOf(job.id);
-    expect(run).toMatchObject({
+    expect(rows.every((r) => r.scan_run_id === run.id)).toBe(true);
+    const row = await runOf(run.id);
+    expect(row).toMatchObject({
       status: 'succeeded',
       changed: true,
       findings_count: 3,
@@ -92,8 +92,8 @@ describe('persistScanSuccess', () => {
       sbom_generated: true,
       trivy_db_version: '2',
     });
-    expect(run.finished_at).toEqual(NOW);
-    expect(await imageOf(job.imageId)).toMatchObject({
+    expect(row.finished_at).toEqual(NOW);
+    expect(await imageOf(run.imageId)).toMatchObject({
       current_digest: 'sha256:aaa',
       last_scan_status: 'succeeded',
       last_scan_error: null,
@@ -102,52 +102,52 @@ describe('persistScanSuccess', () => {
   });
 
   it('identical findings again: changed=false and findings rows untouched', async () => {
-    const job1 = await claim();
-    await persistScanSuccess(db, job1, outcome([finding('CVE-1'), finding('CVE-2')]), NOW);
-    const before = await findingsOf(job1.imageId);
+    const run1 = await openRun();
+    await persistScanSuccess(db, run1, outcome([finding('CVE-1'), finding('CVE-2')]), NOW);
+    const before = await findingsOf(run1.imageId);
 
     const t2 = new Date(NOW.getTime() + 15 * 60_000);
-    const job2 = await claim(t2);
+    const run2 = await openRun(t2);
     const res = await persistScanSuccess(
       db,
-      job2,
+      run2,
       outcome([finding('CVE-2'), finding('CVE-1')]),
       t2,
     );
     expect(res).toEqual({ changed: false });
-    const after = await findingsOf(job1.imageId);
+    const after = await findingsOf(run1.imageId);
     expect(after.map((f) => f.id)).toEqual(before.map((f) => f.id));
-    expect(after.every((f) => f.scan_run_id === job1.id)).toBe(true);
+    expect(after.every((f) => f.scan_run_id === run1.id)).toBe(true);
     const v = await db
       .selectFrom('vulnerabilities')
       .select('last_seen_at')
       .where('id', '=', 'CVE-1')
       .executeTakeFirstOrThrow();
     expect(v.last_seen_at).toEqual(t2);
-    expect((await runOf(job2.id)).changed).toBe(false);
+    expect((await runOf(run2.id)).changed).toBe(false);
   });
 
-  it('success with no findings deletes the previous findings (Review Focus 4)', async () => {
-    const job1 = await claim();
-    await persistScanSuccess(db, job1, outcome([finding('CVE-1')]), NOW);
-    const job2 = await claim(new Date(NOW.getTime() + 15 * 60_000));
-    const res = await persistScanSuccess(db, job2, outcome([]), NOW);
+  it('success with no findings deletes the previous findings', async () => {
+    const run1 = await openRun();
+    await persistScanSuccess(db, run1, outcome([finding('CVE-1')]), NOW);
+    const run2 = await openRun(new Date(NOW.getTime() + 15 * 60_000));
+    const res = await persistScanSuccess(db, run2, outcome([]), NOW);
     expect(res).toEqual({ changed: true });
-    expect(await findingsOf(job1.imageId)).toHaveLength(0);
-    expect((await runOf(job2.id)).findings_count).toBe(0);
+    expect(await findingsOf(run1.imageId)).toHaveLength(0);
+    expect((await runOf(run2.id)).findings_count).toBe(0);
   });
 
   it('a removed then re-added image rescans from scratch: same findings are re-inserted', async () => {
     const ref = { name: 'img', tag: 'latest' };
-    const job1 = await claim();
+    const run1 = await openRun();
     const same = [finding('CVE-1'), finding('CVE-2')];
-    await persistScanSuccess(db, job1, outcome(same), NOW);
-    expect(await findingsOf(job1.imageId)).toHaveLength(2);
+    await persistScanSuccess(db, run1, outcome(same), NOW);
+    expect(await findingsOf(run1.imageId)).toHaveLength(2);
 
     await syncImages(db, []); // removed from the config: findings deleted
     await syncImages(db, [ref]); // re-added
     // Until its next scan the re-added image must read as never scanned, not as clean.
-    expect(await imageOf(job1.imageId)).toMatchObject({
+    expect(await imageOf(run1.imageId)).toMatchObject({
       active: true,
       current_digest: null,
       current_findings_hash: null,
@@ -158,11 +158,11 @@ describe('persistScanSuccess', () => {
     });
 
     const t2 = new Date(NOW.getTime() + 15 * 60_000);
-    const job2 = await claim(t2);
-    expect(job2.imageId).toBe(job1.imageId);
-    const res = await persistScanSuccess(db, job2, outcome(same), t2);
+    const run2 = await openRun(t2);
+    expect(run2.imageId).toBe(run1.imageId);
+    const res = await persistScanSuccess(db, run2, outcome(same), t2);
     expect(res).toEqual({ changed: true });
-    expect(await findingsOf(job1.imageId)).toHaveLength(2);
+    expect(await findingsOf(run1.imageId)).toHaveLength(2);
 
     const app = await buildApp({
       db,
@@ -183,13 +183,13 @@ describe('persistScanSuccess', () => {
   });
 
   it('vulnerabilities upsert keeps first_seen_at and bumps last_seen_at, title, url', async () => {
-    const job1 = await claim();
-    await persistScanSuccess(db, job1, outcome([finding('CVE-1', { title: 'old' })]), NOW);
+    const run1 = await openRun();
+    await persistScanSuccess(db, run1, outcome([finding('CVE-1', { title: 'old' })]), NOW);
     const t2 = new Date(NOW.getTime() + 15 * 60_000);
-    const job2 = await claim(t2);
+    const run2 = await openRun(t2);
     await persistScanSuccess(
       db,
-      job2,
+      run2,
       outcome([finding('CVE-1', { title: 'new', primaryUrl: 'https://new.test' })]),
       t2,
     );
@@ -205,10 +205,10 @@ describe('persistScanSuccess', () => {
   });
 
   it('same CVE in several findings with different titles does not break the upsert', async () => {
-    const job = await claim();
+    const run = await openRun();
     const res = await persistScanSuccess(
       db,
-      job,
+      run,
       outcome([
         finding('CVE-1', { packageName: 'a', title: null }),
         finding('CVE-1', { packageName: 'b', title: 'second' }),
@@ -223,37 +223,37 @@ describe('persistScanSuccess', () => {
       .where('id', '=', 'CVE-1')
       .executeTakeFirstOrThrow();
     expect(v.title).toBe('second');
-    expect(await findingsOf(job.imageId)).toHaveLength(3);
+    expect(await findingsOf(run.imageId)).toHaveLength(3);
   });
 
   it('duplicate findings (same unique key) never fail the scan; first is kept', async () => {
-    const job = await claim();
+    const run = await openRun();
     const res = await persistScanSuccess(
       db,
-      job,
+      run,
       outcome([finding('CVE-1', { severity: 'LOW' }), finding('CVE-1', { severity: 'CRITICAL' })]),
       NOW,
     );
     expect(res).toEqual({ changed: true });
-    const rows = await findingsOf(job.imageId);
+    const rows = await findingsOf(run.imageId);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.severity).toBe('LOW');
-    expect((await runOf(job.id)).findings_count).toBe(1);
+    expect((await runOf(run.id)).findings_count).toBe(1);
   });
 
   it('inserts more than one chunk of findings', async () => {
-    const job = await claim();
+    const run = await openRun();
     const many = Array.from({ length: 2500 }, (_, i) => finding(`CVE-${i}`));
-    await persistScanSuccess(db, job, outcome(many), NOW);
-    expect(await findingsOf(job.imageId)).toHaveLength(2500);
+    await persistScanSuccess(db, run, outcome(many), NOW);
+    expect(await findingsOf(run.imageId)).toHaveLength(2500);
   });
 });
 
 describe('persistScanFailure', () => {
   it('fails the run and the image, keeping the last good findings', async () => {
-    const run1 = await claim();
+    const run1 = await openRun();
     await persistScanSuccess(db, run1, outcome([finding('CVE-1')]), NOW);
-    const run2 = await claim(new Date(NOW.getTime() + 15 * 60_000));
+    const run2 = await openRun(new Date(NOW.getTime() + 15 * 60_000));
     await persistScanFailure(db, run2, new ScanError('TIMEOUT', 'slow', { transient: true }), NOW);
     expect(await findingsOf(run1.imageId)).toHaveLength(1);
     expect(await runOf(run2.runId)).toMatchObject({
@@ -269,7 +269,7 @@ describe('persistScanFailure', () => {
   });
 
   it('records a permanent error', async () => {
-    const run = await claim();
+    const run = await openRun();
     await persistScanFailure(
       db,
       run,
@@ -281,7 +281,7 @@ describe('persistScanFailure', () => {
   });
 
   it('truncates the stored message to 4096 characters', async () => {
-    const run = await claim();
+    const run = await openRun();
     await persistScanFailure(
       db,
       run,

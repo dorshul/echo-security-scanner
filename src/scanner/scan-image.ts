@@ -19,30 +19,30 @@ export interface ScanDeps {
 }
 
 /**
- * Two-stage scan (spec 6.3). Pure orchestration: it reads `images.current_digest` and reads/writes
+ * Two-stage scan (README: Two-stage scan). Pure orchestration: it reads `images.current_digest` and reads/writes
  * `image_sboms`, but never persists findings or touches run/image status (the cycle does that
  * with the returned outcome). Throws `ScanError`.
  */
-export async function scanImage(deps: ScanDeps, job: ScanTarget): Promise<ScanOutcome> {
+export async function scanImage(deps: ScanDeps, image: ScanTarget): Promise<ScanOutcome> {
   const { db, resolver, trivy, platform } = deps;
-  const log = deps.logger.child({ image: formatImageRef(job) });
+  const log = deps.logger.child({ image: formatImageRef(image) });
 
   // Stage 1: current digest (a free manifest HEAD), with graceful degradation.
   let digest: string;
   let sbom: string | null = null;
   let digestCheckError: string | null = null;
   try {
-    digest = await resolver.resolveDigest(job);
+    digest = await resolver.resolveDigest(image);
     log.debug({ digest }, 'resolved digest');
   } catch (e) {
     const err = toScanError(e);
     if (!err.transient) throw err;
-    const image = await db
+    const row = await db
       .selectFrom('images')
       .select('current_digest')
-      .where('id', '=', job.imageId)
+      .where('id', '=', image.imageId)
       .executeTakeFirst();
-    const known = image?.current_digest ?? null;
+    const known = row?.current_digest ?? null;
     const cached = known === null ? null : await getSbom(db, known, platform);
     if (known === null || cached === null) throw err;
     log.warn({ err: err.message, digest: known }, 'digest check failed; using cached SBOM');
@@ -58,16 +58,16 @@ export async function scanImage(deps: ScanDeps, job: ScanTarget): Promise<ScanOu
     // Pull by the digest just checked, not the tag: the tag may have moved since the HEAD, and the
     // SBOM is stored under this digest. For a multi-arch index digest, `--platform` makes Trivy
     // pick the platform manifest.
-    const pullRef = `${job.name}@${digest}`;
+    const pullRef = `${image.name}@${digest}`;
     sbom = await trivy.generateSbom(pullRef, platform);
     // Stored before the vuln scan so a failure there doesn't waste the expensive step.
-    await saveSbom(db, { imageId: job.imageId, digest, platform, sbomJson: sbom });
+    await saveSbom(db, { imageId: image.imageId, digest, platform, sbomJson: sbom });
     sbomGenerated = true;
     // info, not debug: this is the rare, expensive step (a layer pull).
     log.info({ pullRef, platform }, 'generated and stored SBOM');
   }
 
-  // Stage 3: match the SBOM against the current vulnerability DB (every job).
+  // Stage 3: match the SBOM against the current vulnerability DB (every scan).
   const findings = parseTrivyReport(await trivy.scanSbom(sbom));
   log.debug({ findings: findings.length }, 'scanned SBOM');
 

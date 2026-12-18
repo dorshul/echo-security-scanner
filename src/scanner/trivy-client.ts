@@ -73,7 +73,7 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
 
   // Trivy's on-disk cache is a BoltDB file that only one process may open at a time; a second
   // concurrent `trivy` on the same cache dir fails with "cache may be in use by another process".
-  // The worker runs SCAN_CONCURRENCY scans at once, so every invocation gets its own cache dir.
+  // The scan cycle runs SCAN_CONCURRENCY scans at once, so every invocation gets its own cache dir.
   // Nothing is lost: SBOMs are cached by digest in Postgres, and the vulnerability DB lives in
   // trivy-server, not in this client-side cache.
   async function run(args: string[], env?: NodeJS.ProcessEnv): Promise<string> {

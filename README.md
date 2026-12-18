@@ -35,7 +35,7 @@ About 1,100 lines carry the design. Read them in this order:
 | `src/db/migrations/0001_initial.ts` | 107 | The five tables and their indexes |
 | `src/api/routes/images.ts`, `cves.ts` | 318 | The four endpoints |
 
-The rest is supporting code: config, the registry client, the single-scanner lock, the SQL behind each route. Of the roughly 19,000 lines in the repository, about 5,400 are real Trivy reports used as test input (`test/fixtures/`), about 5,200 are `package-lock.json`, and about 3,400 are tests.
+The rest is supporting code: config, the registry client, the single-scanner lock, the SQL behind each route. Of the roughly 18,000 lines in the repository, about 5,400 are real Trivy reports used as test input (`test/fixtures/`), about 5,200 are `package-lock.json`, and about 3,400 are tests.
 
 ## Quick start
 
@@ -51,7 +51,7 @@ What to expect on a cold start (empty volumes), measured on this stack:
 
 - `trivy-server` downloads its vulnerability database first, and the scanner waits for it to become healthy before it scans anything. The download first tries `mirror.gcr.io`. In the latest clean-clone run that worked and took about 20 seconds; in an earlier run the mirror failed, Trivy fell back to `ghcr.io`, and the download took about 4 minutes. The error lines from the fallback are harmless.
 - The first scan cycle then starts immediately; it generates an SBOM for every image, which takes about 3 minutes. In the latest clean-clone run all 10 images were `succeeded` 3.5 minutes after `docker compose up --build` started. With the slow DB download it took 7–8 minutes.
-- Later cycles take about 1.4 seconds per image, because the expensive step is cached (see [Two-stage scan](#two-stage-scan)).
+- Later cycles take about 0.5–1 second per image (about 2.3 seconds for all 10), because the expensive step is cached (see [Two-stage scan](#two-stage-scan)).
 
 Check progress with `curl localhost:3000/health` or `curl localhost:3000/api/images`. To run the end-to-end check against the running stack: `npm run smoke` (or `node scripts/smoke.mjs`, which needs no `npm install`). It prints `SMOKE OK` when all 10 images are scanned and every endpoint answers as expected.
 
@@ -99,14 +99,14 @@ A Trivy image scan does two different things:
 
 Most of these 10 tags have not changed in years, but the vulnerability database is refreshed about once a day. So re-running analysis every 15 minutes repeats the same work, and it costs Docker Hub pulls: every `trivy image` run makes at least one manifest GET, which counts against the anonymous limit of 100 pulls per window per IP. 10 images × 4 cycles per hour would use 40–80 pulls per hour.
 
-So every job does this:
+So every scan does this:
 
 1. **Resolve the current digest** with a manifest `HEAD` request to Docker Hub (anonymous token, or authenticated when `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` are set; cached for under 300s). A `HEAD` does not count as a pull.
 2. **If there is no stored SBOM for that digest**, run `trivy image --format cyclonedx` once on `name@<that digest>` (not the tag, which could move in between) and store the SBOM in Postgres. This is the only step that downloads layers. It runs on the first scan and when a tag moves to a new digest.
 3. **Always** run `trivy sbom --server http://trivy-server:4954` on the stored SBOM. This is a real vulnerability scan against the current database, every 15 minutes, for every image.
 4. Record the Trivy DB version reported by the server.
 
-If the `HEAD` fails with a transient error but an SBOM exists for the last known digest, the job continues with that SBOM and records `digest_check_error` on the run. The scan still happens, against possibly outdated contents.
+If the `HEAD` fails with a transient error but an SBOM exists for the last known digest, the scan continues with that SBOM and records `digest_check_error` on the run. The scan still happens, against possibly outdated contents.
 
 **Evidence that scanning an SBOM finds the same vulnerabilities as scanning the image.** Before committing to this design, both routes were run with Trivy 0.77.0 in an isolated container and compared row by row on (CVE, package, installed version, path), plus fixed version, severity and severity source:
 
@@ -121,10 +121,10 @@ If the `HEAD` fails with a transient error but an SBOM exists for the last known
 **Measured on the running stack:**
 
 - First cycle: all 10 runs had `sbom_generated = true`.
-- Second cycle: every job logged `"sbomGenerated": false` and took about 1.4 seconds.
+- Second cycle: every scan logged `"sbomGenerated": false` and took 0.5–1 second; the whole cycle took 2.3 seconds.
 - The `ratelimit-remaining` header from Docker Hub stayed at `97` across both cycles, for every `HEAD`. The digest checks don't consume the pull quota. (The 3 pulls already used probably came from earlier activity on the same IP.)
-- With 3 scanner replicas, `scan_runs` had 0 duplicate jobs for any (image, slot); the second cycle's 10 jobs were spread 4/3/3 across the replicas.
-- `docker compose stop scanner` during a running scan took 13 seconds: the in-flight scan finished and was saved, and the process exited inside its 45-second grace period.
+- With a second scanner started next to the first, the second logged `another scanner is running; standing by` and scanned nothing. After `docker stop` on the first, the standby took the lock within 30 seconds and ran a full cycle.
+- `docker compose stop scanner` while two SBOMs were being generated took 27 seconds: both in-flight scans finished and were saved, and the process exited inside its 45-second grace period.
 
 ## API reference
 
