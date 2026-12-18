@@ -7,7 +7,7 @@ const INT8_OID = 20;
 pg.types.setTypeParser(INT8_OID, Number);
 
 export type Severity = 'UNKNOWN' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-export type ScanStatus = 'pending' | 'running' | 'succeeded' | 'failed';
+export type ScanStatus = 'running' | 'succeeded' | 'failed';
 
 /** Column that has a DB default: optional on insert, always present on select. */
 type Timestamp = ColumnType<Date, Date | undefined, Date>;
@@ -59,15 +59,9 @@ export interface FindingsTable {
 export interface ScanRunsTable {
   id: Generated<number>;
   image_id: number;
-  scheduled_for: Date;
   status: Generated<ScanStatus>;
-  attempt: Generated<number>;
-  max_attempts: Generated<number>;
-  run_after: Timestamp;
-  locked_by: string | null;
-  locked_at: Date | null;
-  heartbeat_at: Date | null;
-  started_at: Date | null;
+  attempts: Generated<number>;
+  started_at: Timestamp;
   finished_at: Date | null;
   error_code: string | null;
   error_message: string | null;
@@ -77,7 +71,6 @@ export interface ScanRunsTable {
   trivy_db_version: string | null;
   findings_count: number | null;
   changed: boolean | null;
-  created_at: Timestamp;
 }
 
 export interface Database {

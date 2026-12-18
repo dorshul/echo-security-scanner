@@ -8,8 +8,7 @@ export type ScanErrorCode =
   | 'NETWORK'
   | 'REGISTRY_ERROR'
   | 'TRIVY_SERVER_UNAVAILABLE'
-  | 'WORKER_LOST'
-  | 'IMAGE_INACTIVE'
+  | 'INTERRUPTED'
   | 'UNKNOWN';
 
 /**

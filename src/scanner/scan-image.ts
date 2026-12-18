@@ -4,11 +4,11 @@ import type { Database } from '../db/database.js';
 import { formatImageRef } from '../shared/image-ref.js';
 import { toScanError } from './errors.js';
 import type { ScanOutcome } from './persist.js';
-import type { ScanJob } from './queue.js';
 import type { DigestResolver } from './registry.js';
 import { getSbom, saveSbom } from './sbom-store.js';
 import type { TrivyClient } from './trivy-client.js';
 import { parseTrivyReport } from './trivy-report.js';
+import type { ScanTarget } from './types.js';
 
 export interface ScanDeps {
   db: Kysely<Database>;
@@ -20,12 +20,12 @@ export interface ScanDeps {
 
 /**
  * Two-stage scan (spec 6.3). Pure orchestration: it reads `images.current_digest` and reads/writes
- * `image_sboms`, but never persists findings or touches run/image status (the worker does that
+ * `image_sboms`, but never persists findings or touches run/image status (the cycle does that
  * with the returned outcome). Throws `ScanError`.
  */
-export async function scanImage(deps: ScanDeps, job: ScanJob): Promise<ScanOutcome> {
+export async function scanImage(deps: ScanDeps, job: ScanTarget): Promise<ScanOutcome> {
   const { db, resolver, trivy, platform } = deps;
-  const log = deps.logger.child({ jobId: job.id, image: formatImageRef(job) });
+  const log = deps.logger.child({ image: formatImageRef(job) });
 
   // Stage 1: current digest (a free manifest HEAD), with graceful degradation.
   let digest: string;

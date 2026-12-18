@@ -14,3 +14,10 @@ export interface Finding {
   title: string | null;
   primaryUrl: string | null;
 }
+
+/** The image one scan is about. */
+export interface ScanTarget {
+  imageId: number;
+  name: string;
+  tag: string;
+}

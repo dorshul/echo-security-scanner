@@ -3,7 +3,6 @@ import type { Database } from '../db/database.js';
 import type { ScanError } from './errors.js';
 import { hashFindings } from './findings-hash.js';
 import { findingKey } from './trivy-report.js';
-import type { ScanJob } from './queue.js';
 import type { Finding } from './types.js';
 
 export interface ScanOutcome {
@@ -12,6 +11,12 @@ export interface ScanOutcome {
   sbomGenerated: boolean;
   digestCheckError: string | null;
   trivyDbVersion: string | null;
+}
+
+/** The scan run being closed, and the image it belongs to. */
+export interface RunRef {
+  runId: number;
+  imageId: number;
 }
 
 const CHUNK_SIZE = 1000;
@@ -54,26 +59,17 @@ function uniqueVulnerabilities(findings: Finding[]) {
 }
 
 /**
- * Persists a successful scan atomically (spec 6.5). Lock order is `scan_runs` row, then `images`
- * row, the same as `reapStaleJobs`, so the two cannot deadlock.
- *
- * Steps: (0) ownership-guarded run update; (0b) lock the image row and refuse if inactive;
- * (1) upsert CVEs; (2) compare findings hash; (3) replace findings when changed; (4) run + image
- * summary columns.
- *
- * Returns `applied: false` when this worker no longer owns the job (reaped / re-claimed): nothing
- * is written. An inactive image yields `applied: true, changed: false, status: 'failed'` with the
- * run marked failed `IMAGE_INACTIVE`: the worker did own the job, but its results must not be
- * stored. `status` is the run's resulting status (`succeeded` when not applied, as attempted).
+ * Persists a successful scan atomically: (1) upsert CVEs; (2) compare the findings hash with the
+ * image's current one; (3) replace the image's findings only when it changed; (4) close the run
+ * and update the image's summary columns. Readers never see a half-written image.
  */
 export async function persistScanSuccess(
   db: Kysely<Database>,
-  job: ScanJob,
+  run: RunRef,
   outcome: ScanOutcome,
   now: Date,
-): Promise<{ applied: boolean; changed: boolean; status: 'succeeded' | 'failed' }> {
-  // Defensive dedupe on the DB unique key (first wins): one duplicate must never fail a scan,
-  // even if the caller forgot to dedupe.
+): Promise<{ changed: boolean }> {
+  // Defensive dedupe on the DB unique key (first wins): one duplicate must never fail a scan.
   const seen = new Set<string>();
   const findings = outcome.findings.filter((f) => {
     const key = findingKey(f);
@@ -83,39 +79,14 @@ export async function persistScanSuccess(
   });
 
   return db.transaction().execute(async (trx) => {
-    // Step 0: ownership guard. Also takes the scan_runs row lock first (lock order).
-    const owned = await trx
-      .updateTable('scan_runs')
-      .set({ status: 'succeeded', finished_at: now, error_code: null, error_message: null })
-      .where('id', '=', job.id)
-      .where('status', '=', 'running')
-      .where('locked_by', '=', job.workerId)
-      .executeTakeFirst();
-    if (Number(owned.numUpdatedRows) === 0)
-      return { applied: false, changed: false, status: 'succeeded' as const };
-
-    // Step 0b: lock the image row. This serializes with syncImages' `SET active = false`: if sync
-    // committed first we see inactive here; if we commit first, sync deletes our findings after.
+    // Lock the image row: if two writers ever met on one image, they would serialize here
+    // instead of interleaving their delete+insert.
     const image = await trx
       .selectFrom('images')
-      .select(['active', 'current_findings_hash'])
-      .where('id', '=', job.imageId)
+      .select('current_findings_hash')
+      .where('id', '=', run.imageId)
       .forUpdate()
       .executeTakeFirstOrThrow();
-
-    if (!image.active) {
-      await trx
-        .updateTable('scan_runs')
-        .set({
-          status: 'failed',
-          error_code: 'IMAGE_INACTIVE',
-          error_message:
-            'Image was removed from the configuration during the scan; results discarded',
-        })
-        .where('id', '=', job.id)
-        .execute();
-      return { applied: true, changed: false, status: 'failed' as const };
-    }
 
     // Step 1: CVE metadata. Title/URL refresh keeps an existing value if this scan has none.
     for (const batch of chunks(uniqueVulnerabilities(findings), CHUNK_SIZE)) {
@@ -149,13 +120,13 @@ export async function persistScanSuccess(
 
     // Step 3: replace findings (also for [] after findings existed: a fixed image becomes clean).
     if (changed) {
-      await trx.deleteFrom('findings').where('image_id', '=', job.imageId).execute();
+      await trx.deleteFrom('findings').where('image_id', '=', run.imageId).execute();
       for (const batch of chunks(findings, CHUNK_SIZE)) {
         await trx
           .insertInto('findings')
           .values(
             batch.map((f) => ({
-              image_id: job.imageId,
+              image_id: run.imageId,
               vulnerability_id: f.vulnerabilityId,
               package_name: f.packageName,
               installed_version: f.installedVersion,
@@ -164,17 +135,21 @@ export async function persistScanSuccess(
               severity_source: f.severitySource,
               target: f.target,
               package_path: f.packagePath,
-              scan_run_id: job.id,
+              scan_run_id: run.runId,
             })),
           )
           .execute();
       }
     }
 
-    // Step 4: summaries.
+    // Step 4: close the run and update the image summary.
     await trx
       .updateTable('scan_runs')
       .set({
+        status: 'succeeded',
+        finished_at: now,
+        error_code: null,
+        error_message: null,
         findings_count: findings.length,
         image_digest: outcome.digest,
         sbom_generated: outcome.sbomGenerated,
@@ -182,7 +157,7 @@ export async function persistScanSuccess(
         trivy_db_version: outcome.trivyDbVersion,
         changed,
       })
-      .where('id', '=', job.id)
+      .where('id', '=', run.runId)
       .execute();
     await trx
       .updateTable('images')
@@ -194,105 +169,39 @@ export async function persistScanSuccess(
         last_scan_error: null,
         last_success_at: now,
       })
-      .where('id', '=', job.imageId)
+      .where('id', '=', run.imageId)
       .execute();
 
-    return { applied: true, changed, status: 'succeeded' as const };
+    return { changed };
   });
 }
 
 /**
- * Records a failed attempt. Transient errors with attempts left go back to `pending` with a
- * jittered backoff (the last backoff value is reused for later attempts); everything else is
- * `failed` and updates the image's `last_scan_*`. Never touches findings: "could not check" is not
- * "clean". Ownership-guarded like the success path, so a late worker writes nothing.
+ * Records a final failure (retries, if any, already happened in the cycle). Closes the run and
+ * marks the image failed. Never touches findings: "could not check" is not "clean", so the last
+ * good findings stay and the API reports them as stale.
  */
 export async function persistScanFailure(
   db: Kysely<Database>,
-  job: ScanJob,
+  run: RunRef,
   error: ScanError,
   now: Date,
-  opts: { backoffMs: number[]; random?: () => number },
-): Promise<{ applied: boolean; status: 'pending' | 'failed' }> {
-  const random = opts.random ?? Math.random;
+): Promise<void> {
   const message = errorMessage(error);
-  const willRetry = error.transient && job.attempt < job.maxAttempts;
-
-  return db.transaction().execute(async (trx) => {
-    // Step 0: ownership-guarded update (takes the scan_runs lock first).
-    let status: 'pending' | 'failed';
-    if (willRetry) {
-      const base = opts.backoffMs[Math.min(job.attempt - 1, opts.backoffMs.length - 1)] ?? 0;
-      const runAfter = new Date(now.getTime() + base * (0.8 + 0.4 * random()));
-      const res = await trx
-        .updateTable('scan_runs')
-        .set({
-          status: 'pending',
-          locked_by: null,
-          locked_at: null,
-          run_after: runAfter,
-          error_code: error.code,
-          error_message: message,
-        })
-        .where('id', '=', job.id)
-        .where('status', '=', 'running')
-        .where('locked_by', '=', job.workerId)
-        .executeTakeFirst();
-      if (Number(res.numUpdatedRows) === 0) return { applied: false, status: 'pending' as const };
-      status = 'pending';
-    } else {
-      const res = await trx
-        .updateTable('scan_runs')
-        .set({ status: 'failed', finished_at: now, error_code: error.code, error_message: message })
-        .where('id', '=', job.id)
-        .where('status', '=', 'running')
-        .where('locked_by', '=', job.workerId)
-        .executeTakeFirst();
-      if (Number(res.numUpdatedRows) === 0) return { applied: false, status: 'failed' as const };
-      status = 'failed';
-    }
-
-    // Then lock the image (scan_runs -> images, the reaper's order) and check it is still active.
-    const image = await trx
-      .selectFrom('images')
-      .select('active')
-      .where('id', '=', job.imageId)
-      .forUpdate()
-      .executeTakeFirstOrThrow();
-
-    if (!image.active) {
-      // Claiming skips inactive images, so a requeued job would never run and would occupy the
-      // image's active-job slot forever. Fail it instead; the image's last_scan_* stays untouched.
-      await trx
-        .updateTable('scan_runs')
-        .set({
-          status: 'failed',
-          finished_at: now,
-          locked_by: null,
-          locked_at: null,
-          error_code: 'IMAGE_INACTIVE',
-          error_message:
-            `Image was removed from the configuration; scan abandoned after: ${message}`.slice(
-              0,
-              MAX_ERROR_CHARS,
-            ),
-        })
-        .where('id', '=', job.id)
-        .execute();
-      return { applied: true, status: 'failed' as const };
-    }
-
-    if (status === 'failed') {
-      await trx
-        .updateTable('images')
-        .set({
-          last_scan_at: now,
-          last_scan_status: 'failed',
-          last_scan_error: `${error.code}: ${message}`.slice(0, MAX_ERROR_CHARS),
-        })
-        .where('id', '=', job.imageId)
-        .execute();
-    }
-    return { applied: true, status };
+  await db.transaction().execute(async (trx) => {
+    await trx
+      .updateTable('scan_runs')
+      .set({ status: 'failed', finished_at: now, error_code: error.code, error_message: message })
+      .where('id', '=', run.runId)
+      .execute();
+    await trx
+      .updateTable('images')
+      .set({
+        last_scan_at: now,
+        last_scan_status: 'failed',
+        last_scan_error: `${error.code}: ${message}`.slice(0, MAX_ERROR_CHARS),
+      })
+      .where('id', '=', run.imageId)
+      .execute();
   });
 }

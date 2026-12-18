@@ -24,10 +24,6 @@ describe('loadConfig', () => {
       scanPlatform: 'linux/amd64',
       trivyBinary: 'trivy',
       imagesConfigPath: 'config/images.json',
-      schedulerTickMs: 30_000,
-      heartbeatIntervalMs: 30_000,
-      staleAfterMs: 120_000,
-      pollIntervalMs: 2_000,
     });
   });
 
@@ -36,9 +32,9 @@ describe('loadConfig', () => {
       ...required,
       PORT: '8080',
       SCAN_CONCURRENCY: '5',
-      STALE_AFTER_MS: '90000',
+      SCAN_MAX_ATTEMPTS: '4',
     });
-    expect(c).toMatchObject({ port: 8080, scanConcurrency: 5, staleAfterMs: 90_000 });
+    expect(c).toMatchObject({ port: 8080, scanConcurrency: 5, scanMaxAttempts: 4 });
   });
 
   it('treats empty optional credentials as unset', () => {
@@ -94,16 +90,6 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...required, TRIVY_SERVER_URL: 'ftp://t:4954' })).toThrow(
       /TRIVY_SERVER_URL/,
     );
-  });
-
-  it('requires two heartbeats to fit inside STALE_AFTER_MS', () => {
-    expect(() =>
-      loadConfig({ ...required, HEARTBEAT_INTERVAL_MS: '60000', STALE_AFTER_MS: '120000' }),
-    ).toThrow(/HEARTBEAT_INTERVAL_MS \* 2 must be less than STALE_AFTER_MS/);
-    expect(
-      loadConfig({ ...required, HEARTBEAT_INTERVAL_MS: '59999', STALE_AFTER_MS: '120000' })
-        .heartbeatIntervalMs,
-    ).toBe(59_999);
   });
 
   it('lists all invalid variables at once', () => {

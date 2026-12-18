@@ -5,16 +5,16 @@ import pino from 'pino';
 import type { Database } from '../../src/db/database.js';
 import { ScanError } from '../../src/scanner/errors.js';
 import { syncImages } from '../../src/scanner/image-sync.js';
-import type { ScanJob } from '../../src/scanner/queue.js';
 import type { DigestResolver } from '../../src/scanner/registry.js';
 import { getSbom, saveSbom } from '../../src/scanner/sbom-store.js';
 import { scanImage } from '../../src/scanner/scan-image.js';
 import type { TrivyClient } from '../../src/scanner/trivy-client.js';
+import type { ScanTarget } from '../../src/scanner/types.js';
 import { createTestDb } from '../helpers/test-db.js';
 
 let db: Kysely<Database>;
 let destroy: () => Promise<void>;
-let job: ScanJob;
+let job: ScanTarget;
 
 const P = 'linux/amd64';
 const D1 = 'sha256:' + '1'.repeat(64);
@@ -77,15 +77,7 @@ beforeEach(async () => {
   await db.deleteFrom('images').execute();
   await syncImages(db, [{ name: 'nginx', tag: '1.19' }]);
   const img = await db.selectFrom('images').select('id').executeTakeFirstOrThrow();
-  job = {
-    id: 1,
-    imageId: img.id,
-    name: 'nginx',
-    tag: '1.19',
-    attempt: 1,
-    maxAttempts: 3,
-    workerId: 'w',
-  };
+  job = { imageId: img.id, name: 'nginx', tag: '1.19' };
 });
 
 async function setCurrentDigest(digest: string): Promise<void> {

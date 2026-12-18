@@ -27,7 +27,7 @@ async function app(useDb: Kysely<Database> = db): Promise<FastifyInstance> {
 async function seedImage(
   name: string,
   values: Partial<{
-    last_scan_status: 'pending' | 'running' | 'succeeded' | 'failed' | null;
+    last_scan_status: 'running' | 'succeeded' | 'failed' | null;
     last_success_at: Date | null;
     active: boolean;
   }>,
@@ -68,7 +68,6 @@ describe('GET /health', () => {
           last_success_at: minutesAgo(10).toISOString(),
           images_ok: 3,
           images_failing: 0,
-          pending_jobs: 0,
         },
       },
     });
@@ -106,22 +105,6 @@ describe('GET /health', () => {
     expect(res.json().checks.scanner.last_success_at).toBeNull();
   });
 
-  it('counts pending scan_runs as pending_jobs', async () => {
-    await seedImage('a', { last_scan_status: 'succeeded', last_success_at: minutesAgo(1) });
-    await seedImage('b', { last_scan_status: 'succeeded', last_success_at: minutesAgo(1) });
-    const images = await db.selectFrom('images').select('id').orderBy('id').execute();
-    // At most one active (pending/running) run per image, so: one pending each, plus history.
-    await db
-      .insertInto('scan_runs')
-      .values([
-        ...images.map((i) => ({ image_id: i.id, scheduled_for: now, status: 'pending' as const })),
-        { image_id: images[0]!.id, scheduled_for: minutesAgo(30), status: 'succeeded' as const },
-      ])
-      .execute();
-    const res = await (await app()).inject({ method: 'GET', url: '/health' });
-    expect(res.json().checks.scanner.pending_jobs).toBe(2);
-  });
-
   it('is degraded when there are no active images', async () => {
     await seedImage('gone', {
       last_scan_status: 'succeeded',
@@ -132,14 +115,6 @@ describe('GET /health', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json().status).toBe('degraded');
     expect(res.json().checks.scanner).toMatchObject({ images_ok: 0, images_failing: 0 });
-  });
-
-  it('does not count pending runs of inactive images', async () => {
-    await seedImage('gone', { active: false });
-    const image = await db.selectFrom('images').select('id').executeTakeFirstOrThrow();
-    await db.insertInto('scan_runs').values({ image_id: image.id, scheduled_for: now }).execute();
-    const res = await (await app()).inject({ method: 'GET', url: '/health' });
-    expect(res.json().checks.scanner.pending_jobs).toBe(0);
   });
 
   it('returns 503 quickly when the database accepts connections but never answers', async () => {

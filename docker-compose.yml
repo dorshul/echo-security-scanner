@@ -74,7 +74,7 @@ services:
       SCAN_PLATFORM: ${SCAN_PLATFORM:-linux/amd64}
       DOCKERHUB_USERNAME: ${DOCKERHUB_USERNAME:-}
       DOCKERHUB_TOKEN: ${DOCKERHUB_TOKEN:-}
-    # No container_name and no ports, so `--scale scanner=3` works.
+    # Only one scanner scans at a time (Postgres advisory lock); a second replica stands by.
     # The scanner's shutdown deadline is 30s; Docker's default 10s would SIGKILL it mid-drain.
     stop_grace_period: 45s
     depends_on:

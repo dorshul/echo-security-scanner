@@ -24,10 +24,6 @@ export interface Config {
   logLevel: string;
   dockerhubUsername?: string;
   dockerhubToken?: string;
-  schedulerTickMs: number;
-  heartbeatIntervalMs: number;
-  staleAfterMs: number;
-  pollIntervalMs: number;
 }
 
 const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
@@ -63,22 +59,8 @@ const envSchema = z
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
     DOCKERHUB_USERNAME: optionalString,
     DOCKERHUB_TOKEN: optionalString,
-    SCHEDULER_TICK_MS: positiveInt(30_000),
-    HEARTBEAT_INTERVAL_MS: positiveInt(30_000),
-    STALE_AFTER_MS: positiveInt(120_000),
-    POLL_INTERVAL_MS: positiveInt(2_000),
   })
   .superRefine((e, ctx) => {
-    // A live job must be able to miss one heartbeat without being reaped.
-    if (e.HEARTBEAT_INTERVAL_MS * 2 >= e.STALE_AFTER_MS) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['HEARTBEAT_INTERVAL_MS'],
-        message:
-          `HEARTBEAT_INTERVAL_MS * 2 must be less than STALE_AFTER_MS (got ` +
-          `${e.HEARTBEAT_INTERVAL_MS} and ${e.STALE_AFTER_MS}), or live jobs get reaped`,
-      });
-    }
     // The same credentials authenticate the digest check and Trivy's layer pull; one without the
     // other would silently fall back to anonymous pulls.
     if ((e.DOCKERHUB_USERNAME === undefined) !== (e.DOCKERHUB_TOKEN === undefined)) {
@@ -113,10 +95,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     scanPlatform: e.SCAN_PLATFORM,
     imagesConfigPath: e.IMAGES_CONFIG_PATH,
     logLevel: e.LOG_LEVEL,
-    schedulerTickMs: e.SCHEDULER_TICK_MS,
-    heartbeatIntervalMs: e.HEARTBEAT_INTERVAL_MS,
-    staleAfterMs: e.STALE_AFTER_MS,
-    pollIntervalMs: e.POLL_INTERVAL_MS,
   };
   if (e.DOCKERHUB_USERNAME !== undefined) config.dockerhubUsername = e.DOCKERHUB_USERNAME;
   if (e.DOCKERHUB_TOKEN !== undefined) config.dockerhubToken = e.DOCKERHUB_TOKEN;

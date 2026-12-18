@@ -12,7 +12,6 @@ const okResponse = z.object({
       last_success_at: z.string().nullable(),
       images_ok: z.number().int(),
       images_failing: z.number().int(),
-      pending_jobs: z.number().int(),
     }),
   }),
 });
@@ -60,7 +59,6 @@ export function healthRoutes({ db, config, now }: AppContext): FastifyPluginAsyn
               last_success_at: health.lastSuccessAt?.toISOString() ?? null,
               images_ok: health.imagesOk,
               images_failing: health.imagesFailing,
-              pending_jobs: health.pendingJobs,
             },
           },
         };

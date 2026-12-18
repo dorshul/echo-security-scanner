@@ -2,7 +2,7 @@ import { sql, type Kysely } from 'kysely';
 
 export async function up(db: Kysely<unknown>): Promise<void> {
   await sql`CREATE TYPE severity AS ENUM ('UNKNOWN','LOW','MEDIUM','HIGH','CRITICAL')`.execute(db);
-  await sql`CREATE TYPE scan_status AS ENUM ('pending','running','succeeded','failed')`.execute(db);
+  await sql`CREATE TYPE scan_status AS ENUM ('running','succeeded','failed')`.execute(db);
 
   // One row per tracked image (name:tag). The current_* and last_* columns are a denormalized
   // summary of the latest scans so the API can answer without touching scan_runs.
@@ -72,47 +72,28 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     db,
   );
 
-  // Scan runs double as the job queue (claimed with FOR UPDATE SKIP LOCKED).
-  //  - UNIQUE (image_id, scheduled_for): the scheduler can insert the same 15-minute slot twice
-  //    (restart, two schedulers) and only one row survives.
-  //  - locked_by/locked_at/heartbeat_at: a worker's claim; a job with no heartbeat for too long
-  //    is reaped and retried.
+  // One row per scan of one image: an audit log, not a queue. The scanner inserts it as
+  // 'running' when the scan starts and closes it as succeeded/failed. A row still 'running' at
+  // scanner startup belongs to a crashed process and is closed as failed INTERRUPTED; the next
+  // cycle rescans the image anyway, since every image is rescanned every interval.
   await sql`
     CREATE TABLE scan_runs (
-      id               bigserial PRIMARY KEY,
-      image_id         bigint NOT NULL REFERENCES images(id) ON DELETE CASCADE,
-      scheduled_for    timestamptz NOT NULL,
-      status           scan_status NOT NULL DEFAULT 'pending',
-      attempt          int NOT NULL DEFAULT 0,
-      max_attempts     int NOT NULL DEFAULT 3,
-      run_after        timestamptz NOT NULL DEFAULT now(),
-      locked_by        text,
-      locked_at        timestamptz,
-      heartbeat_at     timestamptz,
-      started_at       timestamptz,
-      finished_at      timestamptz,
-      error_code       text,
-      error_message    text,
+      id                 bigserial PRIMARY KEY,
+      image_id           bigint NOT NULL REFERENCES images(id) ON DELETE CASCADE,
+      status             scan_status NOT NULL DEFAULT 'running',
+      attempts           int NOT NULL DEFAULT 0,
+      started_at         timestamptz NOT NULL DEFAULT now(),
+      finished_at        timestamptz,
+      error_code         text,
+      error_message      text,
       digest_check_error text,
-      sbom_generated   boolean,
-      image_digest     text,
-      trivy_db_version text,
-      findings_count   int,
-      changed          boolean,
-      created_at       timestamptz NOT NULL DEFAULT now(),
-      UNIQUE (image_id, scheduled_for)
+      sbom_generated     boolean,
+      image_digest       text,
+      trivy_db_version   text,
+      findings_count     int,
+      changed            boolean
     )`.execute(db);
-  // Partial index: workers only ever look for pending jobs, so the index stays tiny.
-  await sql`CREATE INDEX scan_runs_claim_idx ON scan_runs (run_after) WHERE status = 'pending'`.execute(
-    db,
-  );
-  await sql`CREATE INDEX scan_runs_image_idx ON scan_runs (image_id, created_at DESC)`.execute(db);
-  // At most one pending-or-running job per image, enforced by the database. If a scan takes
-  // longer than the interval, the next slot's insert is skipped (ON CONFLICT DO NOTHING) instead
-  // of piling up a backlog or scanning the same image concurrently.
-  await sql`
-    CREATE UNIQUE INDEX scan_runs_one_active_per_image
-      ON scan_runs (image_id) WHERE status IN ('pending','running')`.execute(db);
+  await sql`CREATE INDEX scan_runs_image_idx ON scan_runs (image_id, started_at DESC)`.execute(db);
 }
 
 export async function down(db: Kysely<unknown>): Promise<void> {

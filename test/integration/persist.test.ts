@@ -5,8 +5,7 @@ import { buildApp } from '../../src/api/app.js';
 import { ScanError } from '../../src/scanner/errors.js';
 import { syncImages } from '../../src/scanner/image-sync.js';
 import { persistScanFailure, persistScanSuccess } from '../../src/scanner/persist.js';
-import { claimNextJob, reapStaleJobs, type ScanJob } from '../../src/scanner/queue.js';
-import { enqueueDueScans } from '../../src/scanner/scheduler.js';
+import { startRun } from '../../src/scanner/run-log.js';
 import type { Finding } from '../../src/scanner/types.js';
 import { createTestDb } from '../helpers/test-db.js';
 
@@ -55,14 +54,13 @@ function outcome(findings: Finding[], over: Record<string, unknown> = {}) {
   };
 }
 
-/** Seeds one image with a fresh pending run and claims it; `slot` varies the run's schedule. */
-async function claim(worker = 'w1', slot = NOW): Promise<ScanJob> {
+/** Seeds one image (once) and opens a new running scan run for it. */
+async function claim(at = NOW): Promise<{ id: number; imageId: number; runId: number }> {
   const existing = await db.selectFrom('images').select('id').executeTakeFirst();
   if (!existing) await syncImages(db, [{ name: 'img', tag: 'latest' }]);
-  await enqueueDueScans(db, slot, 15, 3);
-  const job = await claimNextJob(db, worker);
-  if (!job) throw new Error('no job claimed');
-  return job;
+  const img = await db.selectFrom('images').select('id').executeTakeFirstOrThrow();
+  const runId = await startRun(db, img.id, at);
+  return { id: runId, runId, imageId: img.id };
 }
 
 const findingsOf = (imageId: number) =>
@@ -81,7 +79,7 @@ describe('persistScanSuccess', () => {
       outcome([finding('CVE-1'), finding('CVE-2'), finding('CVE-3')]),
       NOW,
     );
-    expect(res).toEqual({ applied: true, changed: true, status: 'succeeded' });
+    expect(res).toEqual({ changed: true });
     const rows = await findingsOf(job.imageId);
     expect(rows).toHaveLength(3);
     expect(rows.every((r) => r.scan_run_id === job.id)).toBe(true);
@@ -109,14 +107,14 @@ describe('persistScanSuccess', () => {
     const before = await findingsOf(job1.imageId);
 
     const t2 = new Date(NOW.getTime() + 15 * 60_000);
-    const job2 = await claim('w1', t2);
+    const job2 = await claim(t2);
     const res = await persistScanSuccess(
       db,
       job2,
       outcome([finding('CVE-2'), finding('CVE-1')]),
       t2,
     );
-    expect(res).toEqual({ applied: true, changed: false, status: 'succeeded' });
+    expect(res).toEqual({ changed: false });
     const after = await findingsOf(job1.imageId);
     expect(after.map((f) => f.id)).toEqual(before.map((f) => f.id));
     expect(after.every((f) => f.scan_run_id === job1.id)).toBe(true);
@@ -132,45 +130,11 @@ describe('persistScanSuccess', () => {
   it('success with no findings deletes the previous findings (Review Focus 4)', async () => {
     const job1 = await claim();
     await persistScanSuccess(db, job1, outcome([finding('CVE-1')]), NOW);
-    const job2 = await claim('w1', new Date(NOW.getTime() + 15 * 60_000));
+    const job2 = await claim(new Date(NOW.getTime() + 15 * 60_000));
     const res = await persistScanSuccess(db, job2, outcome([]), NOW);
-    expect(res).toEqual({ applied: true, changed: true, status: 'succeeded' });
+    expect(res).toEqual({ changed: true });
     expect(await findingsOf(job1.imageId)).toHaveLength(0);
     expect((await runOf(job2.id)).findings_count).toBe(0);
-  });
-
-  it('a late worker whose job was reaped and re-claimed writes nothing (Review Focus 5)', async () => {
-    const job = await claim('w1');
-    const later = new Date(NOW.getTime() + 10 * 60_000);
-    await db
-      .updateTable('scan_runs')
-      .set({ heartbeat_at: new Date(NOW.getTime() - 60_000) })
-      .execute();
-    await reapStaleJobs(db, later, 120_000);
-    const reclaimed = await claimNextJob(db, 'w2');
-    expect(reclaimed?.id).toBe(job.id);
-
-    const res = await persistScanSuccess(db, job, outcome([finding('CVE-1')]), later);
-    expect(res).toEqual({ applied: false, changed: false, status: 'succeeded' });
-    expect(await findingsOf(job.imageId)).toHaveLength(0);
-    expect(await db.selectFrom('vulnerabilities').selectAll().execute()).toHaveLength(0);
-    const run = await runOf(job.id);
-    expect(run.status).toBe('running');
-    expect(run.locked_by).toBe('w2');
-    expect((await imageOf(job.imageId)).last_scan_status).toBeNull();
-  });
-
-  it('an image deactivated mid-scan gets no findings and the run fails IMAGE_INACTIVE', async () => {
-    const job = await claim();
-    await syncImages(db, []);
-    const res = await persistScanSuccess(db, job, outcome([finding('CVE-1')]), NOW);
-    expect(res).toEqual({ applied: true, changed: false, status: 'failed' });
-    expect(await findingsOf(job.imageId)).toHaveLength(0);
-    expect(await db.selectFrom('vulnerabilities').selectAll().execute()).toHaveLength(0);
-    const run = await runOf(job.id);
-    expect(run).toMatchObject({ status: 'failed', error_code: 'IMAGE_INACTIVE' });
-    expect(run.error_message).toBeTruthy();
-    expect((await imageOf(job.imageId)).last_scan_status).toBeNull();
   });
 
   it('a removed then re-added image rescans from scratch: same findings are re-inserted', async () => {
@@ -194,10 +158,10 @@ describe('persistScanSuccess', () => {
     });
 
     const t2 = new Date(NOW.getTime() + 15 * 60_000);
-    const job2 = await claim('w1', t2);
+    const job2 = await claim(t2);
     expect(job2.imageId).toBe(job1.imageId);
     const res = await persistScanSuccess(db, job2, outcome(same), t2);
-    expect(res).toMatchObject({ applied: true, changed: true, status: 'succeeded' });
+    expect(res).toEqual({ changed: true });
     expect(await findingsOf(job1.imageId)).toHaveLength(2);
 
     const app = await buildApp({
@@ -222,7 +186,7 @@ describe('persistScanSuccess', () => {
     const job1 = await claim();
     await persistScanSuccess(db, job1, outcome([finding('CVE-1', { title: 'old' })]), NOW);
     const t2 = new Date(NOW.getTime() + 15 * 60_000);
-    const job2 = await claim('w1', t2);
+    const job2 = await claim(t2);
     await persistScanSuccess(
       db,
       job2,
@@ -252,7 +216,7 @@ describe('persistScanSuccess', () => {
       ]),
       NOW,
     );
-    expect(res.applied).toBe(true);
+    expect(res.changed).toBe(true);
     const v = await db
       .selectFrom('vulnerabilities')
       .select('title')
@@ -270,7 +234,7 @@ describe('persistScanSuccess', () => {
       outcome([finding('CVE-1', { severity: 'LOW' }), finding('CVE-1', { severity: 'CRITICAL' })]),
       NOW,
     );
-    expect(res).toEqual({ applied: true, changed: true, status: 'succeeded' });
+    expect(res).toEqual({ changed: true });
     const rows = await findingsOf(job.imageId);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.severity).toBe('LOW');
@@ -286,149 +250,44 @@ describe('persistScanSuccess', () => {
 });
 
 describe('persistScanFailure', () => {
-  const opts = { backoffMs: [30_000, 120_000], random: () => 0.5 };
-
-  it('transient with attempts left: back to pending with backoff, image untouched', async () => {
-    const job = await claim();
-    const res = await persistScanFailure(
-      db,
-      job,
-      new ScanError('NETWORK', 'boom', { transient: true, detail: 'stderr text' }),
-      NOW,
-      opts,
-    );
-    expect(res).toEqual({ applied: true, status: 'pending' });
-    const run = await runOf(job.id);
-    expect(run).toMatchObject({ status: 'pending', locked_by: null, error_code: 'NETWORK' });
-    expect(run.error_message).toBe('boom\nstderr text');
-    expect(run.run_after).toEqual(new Date(NOW.getTime() + 30_000));
-    expect((await imageOf(job.imageId)).last_scan_status).toBeNull();
-  });
-
-  it('reuses the last backoff value for attempts beyond the list', async () => {
-    const job = { ...(await claim()), attempt: 4, maxAttempts: 5 };
-    await db.updateTable('scan_runs').set({ attempt: 4, max_attempts: 5 }).execute();
-    await persistScanFailure(
-      db,
-      job,
-      new ScanError('NETWORK', 'x', { transient: true }),
-      NOW,
-      opts,
-    );
-    expect((await runOf(job.id)).run_after).toEqual(new Date(NOW.getTime() + 120_000));
-  });
-
-  it('applies +-20% jitter', async () => {
-    const job = await claim();
-    await persistScanFailure(db, job, new ScanError('NETWORK', 'x', { transient: true }), NOW, {
-      backoffMs: [30_000],
-      random: () => 1,
+  it('fails the run and the image, keeping the last good findings', async () => {
+    const run1 = await claim();
+    await persistScanSuccess(db, run1, outcome([finding('CVE-1')]), NOW);
+    const run2 = await claim(new Date(NOW.getTime() + 15 * 60_000));
+    await persistScanFailure(db, run2, new ScanError('TIMEOUT', 'slow', { transient: true }), NOW);
+    expect(await findingsOf(run1.imageId)).toHaveLength(1);
+    expect(await runOf(run2.runId)).toMatchObject({
+      status: 'failed',
+      error_code: 'TIMEOUT',
+      finished_at: NOW,
     });
-    expect((await runOf(job.id)).run_after).toEqual(new Date(NOW.getTime() + 36_000));
-  });
-
-  it('applies minimum jitter at random=0', async () => {
-    const job = await claim();
-    await persistScanFailure(db, job, new ScanError('NETWORK', 'x', { transient: true }), NOW, {
-      backoffMs: [30_000],
-      random: () => 0,
-    });
-    expect((await runOf(job.id)).run_after).toEqual(new Date(NOW.getTime() + 24_000));
-  });
-
-  it('transient failure on an inactive image fails the run IMAGE_INACTIVE instead of requeuing', async () => {
-    const job = await claim();
-    await syncImages(db, []);
-    const res = await persistScanFailure(
-      db,
-      job,
-      new ScanError('NETWORK', 'x', { transient: true }),
-      NOW,
-      opts,
-    );
-    expect(res).toEqual({ applied: true, status: 'failed' });
-    expect(await runOf(job.id)).toMatchObject({ status: 'failed', error_code: 'IMAGE_INACTIVE' });
-    expect((await imageOf(job.imageId)).last_scan_status).toBeNull();
-  });
-
-  it('transient on the last attempt fails the run and the image, keeping findings', async () => {
-    const job1 = await claim();
-    await persistScanSuccess(db, job1, outcome([finding('CVE-1')]), NOW);
-    const job2 = await claim('w1', new Date(NOW.getTime() + 15 * 60_000));
-    const last = { ...job2, attempt: 3, maxAttempts: 3 };
-    await db.updateTable('scan_runs').set({ attempt: 3 }).where('id', '=', job2.id).execute();
-    const res = await persistScanFailure(
-      db,
-      last,
-      new ScanError('TIMEOUT', 'slow', { transient: true }),
-      NOW,
-      opts,
-    );
-    expect(res).toEqual({ applied: true, status: 'failed' });
-    expect(await findingsOf(job1.imageId)).toHaveLength(1);
-    expect(await imageOf(job1.imageId)).toMatchObject({
+    expect(await imageOf(run1.imageId)).toMatchObject({
       last_scan_status: 'failed',
       last_scan_error: 'TIMEOUT: slow',
+      last_success_at: NOW,
     });
   });
 
-  it('permanent error fails immediately', async () => {
-    const job = await claim();
-    const res = await persistScanFailure(
+  it('records a permanent error', async () => {
+    const run = await claim();
+    await persistScanFailure(
       db,
-      job,
+      run,
       new ScanError('IMAGE_NOT_FOUND', 'gone', { transient: false }),
       NOW,
-      opts,
     );
-    expect(res.status).toBe('failed');
-    expect((await runOf(job.id)).status).toBe('failed');
-    expect((await imageOf(job.imageId)).last_scan_error).toBe('IMAGE_NOT_FOUND: gone');
+    expect((await runOf(run.runId)).status).toBe('failed');
+    expect((await imageOf(run.imageId)).last_scan_error).toBe('IMAGE_NOT_FOUND: gone');
   });
 
   it('truncates the stored message to 4096 characters', async () => {
-    const job = await claim();
+    const run = await claim();
     await persistScanFailure(
       db,
-      job,
+      run,
       new ScanError('UNKNOWN', 'm', { transient: false, detail: 'x'.repeat(9000) }),
       NOW,
-      opts,
     );
-    expect((await runOf(job.id)).error_message).toHaveLength(4096);
-  });
-
-  it('a late worker writes nothing', async () => {
-    const job = await claim('w1');
-    await db
-      .updateTable('scan_runs')
-      .set({ heartbeat_at: new Date(NOW.getTime() - 60_000) })
-      .execute();
-    await reapStaleJobs(db, new Date(NOW.getTime() + 600_000), 120_000);
-    await claimNextJob(db, 'w2');
-    const res = await persistScanFailure(
-      db,
-      job,
-      new ScanError('NETWORK', 'x', { transient: false }),
-      NOW,
-      opts,
-    );
-    expect(res.applied).toBe(false);
-    expect((await runOf(job.id)).status).toBe('running');
-  });
-
-  it('records the run failure but leaves an inactive image last_scan_* alone', async () => {
-    const job = await claim();
-    await syncImages(db, []);
-    const res = await persistScanFailure(
-      db,
-      job,
-      new ScanError('IMAGE_NOT_FOUND', 'gone', { transient: false }),
-      NOW,
-      opts,
-    );
-    expect(res).toEqual({ applied: true, status: 'failed' });
-    expect((await runOf(job.id)).status).toBe('failed');
-    expect((await imageOf(job.imageId)).last_scan_status).toBeNull();
+    expect((await runOf(run.runId)).error_message).toHaveLength(4096);
   });
 });

@@ -42,21 +42,16 @@ async function waitForScans(deadline) {
     if (line !== last) console.log(`[${new Date().toISOString()}] scans: ${line}`);
     last = line;
     if (data.length === EXPECTED_IMAGES && succeeded === EXPECTED_IMAGES) return;
-    // Fail fast on a final failure instead of waiting out the timeout. `images.last_scan_status`
-    // only reads "failed" once attempts are exhausted; a retry waiting out its backoff is a
-    // `pending` job (counted in /health pending_jobs). So: some image failed, every image has
-    // been scanned at least once, and no job is queued. Checked on two consecutive polls so a
-    // job being claimed between the two reads cannot trip it.
+    // Fail fast on a final failure instead of waiting out the timeout. Retries happen inside the
+    // scanner before anything is written, so `failed` here is already final for this cycle. Once
+    // every image has a result and one of them failed, the first cycle is over and has failed.
     const failed = data.filter((i) => i.scan.status === 'failed');
-    let settledFailure = false;
-    if (failed.length > 0 && !data.some((i) => i.scan.status === 'never_scanned')) {
-      const { checks } = await getJson('/health');
-      settledFailure = checks.scanner.pending_jobs === 0;
-    }
+    const settledFailure =
+      failed.length > 0 && !data.some((i) => i.scan.status === 'never_scanned');
     stuckPolls = settledFailure ? stuckPolls + 1 : 0;
     if (stuckPolls >= 2) {
       const detail = failed.map((i) => `${i.image}: ${i.scan.last_error}`).join('; ');
-      throw new SmokeError(`scan failed with no retry pending (${line}): ${detail}`);
+      throw new SmokeError(`scan failed after its retries (${line}): ${detail}`);
     }
     await sleep(10_000);
   }
