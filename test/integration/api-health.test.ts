@@ -161,6 +161,17 @@ describe('error model and docs', () => {
     });
   });
 
+  it('keeps the status of other router errors, as REQUEST_REJECTED', async () => {
+    const res = await (
+      await app()
+    ).inject({
+      method: 'GET',
+      url: `/api/cves/${'A'.repeat(150)}/images`,
+    });
+    expect(res.statusCode).toBe(414);
+    expect(res.json().error.code).toBe('REQUEST_REJECTED');
+  });
+
   it('returns 404 NOT_FOUND for an unknown route', async () => {
     const res = await (await app()).inject({ method: 'GET', url: '/nope' });
     expect(res.statusCode).toBe(404);

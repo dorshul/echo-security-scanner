@@ -73,9 +73,9 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   );
 
   // One row per scan of one image: an audit log, not a queue. The scanner inserts it as
-  // 'running' when the scan starts and closes it as succeeded/failed. A row still 'running' at
-  // scanner startup belongs to a crashed process and is closed as failed INTERRUPTED; the next
-  // cycle rescans the image anyway, since every image is rescanned every interval.
+  // 'running' when the scan starts and closes it as succeeded/failed. A row still 'running' when
+  // a cycle starts (a crashed process, or a result that could not be saved) is closed as failed
+  // INTERRUPTED; that cycle rescans the image anyway.
   await sql`
     CREATE TABLE scan_runs (
       id                 bigserial PRIMARY KEY,

@@ -96,7 +96,10 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
     let body: unknown;
     try {
       body = await res.json();
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.name === 'TimeoutError') {
+        throw networkError('Docker Hub token request', err);
+      }
       throw new ScanError('REGISTRY_ERROR', 'Docker Hub token response was not valid JSON', {
         transient: true,
       });

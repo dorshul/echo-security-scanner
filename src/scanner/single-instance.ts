@@ -18,7 +18,7 @@ export interface ScannerLock {
  * A second scanner waits on standby, retrying every `retryMs`, and takes over when the first one
  * goes away. Returns null if `signal` aborts while waiting.
  *
- * `onLost` is called once if the lock connection breaks, or stops answering a heartbeat (a
+ * `onLost` is called once if the held lock's connection breaks, or stops answering a heartbeat (a
  * connection dropped silently by the network raises no error by itself). The caller should stop
  * scanning at once, because a standby may take the lock.
  */
@@ -32,19 +32,18 @@ export async function acquireScannerLock(opts: {
   onLost: (err: Error) => void;
 }): Promise<ScannerLock | null> {
   const heartbeatMs = opts.heartbeatMs ?? 15_000;
-  const client = new pg.Client({
-    connectionString: opts.databaseUrl,
-    keepAlive: true,
-    // A heartbeat on a dead connection would otherwise wait for TCP to give up (hours).
-    query_timeout: heartbeatMs,
-  });
+  const client = new pg.Client({ connectionString: opts.databaseUrl });
   await client.connect();
+  let held = false;
   let done = false;
   let heartbeat: NodeJS.Timeout | undefined;
+  // While on standby there is no lock to lose: a broken connection makes the next lock query
+  // throw out of this function instead.
   const lost = (err: Error): void => {
-    if (done) return;
+    if (done || !held) return;
     done = true;
     clearInterval(heartbeat);
+    void client.end().catch(() => {});
     opts.onLost(err);
   };
   client.on('error', lost);
@@ -56,8 +55,20 @@ export async function acquireScannerLock(opts: {
       SCANNER_LOCK_KEY,
     ]);
     if (rows[0]?.ok) {
+      held = true;
+      // The timeout is what catches a silently dropped connection: the query never answers,
+      // and TCP alone would take hours to give up.
       heartbeat = setInterval(() => {
-        client.query('SELECT 1').catch((err: Error) => lost(err));
+        let timer: NodeJS.Timeout | undefined;
+        const timeout = new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error('scanner lock heartbeat timed out')),
+            heartbeatMs,
+          );
+        });
+        Promise.race([client.query('SELECT 1'), timeout])
+          .catch((err: Error) => lost(err))
+          .finally(() => clearTimeout(timer));
       }, heartbeatMs);
       heartbeat.unref();
       return {

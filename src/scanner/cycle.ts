@@ -67,8 +67,8 @@ async function forEachLimit<T>(
 /**
  * Scans one image: opens a run, tries up to `maxAttempts` times (retrying only temporary errors,
  * after a jittered backoff), then records the outcome. Never throws: a database error while
- * recording is logged and returns 'error' (the run stays `running` and is closed as INTERRUPTED at
- * the next startup; the next cycle rescans the image anyway).
+ * recording is logged and returns 'error' (the run stays `running` until the next cycle closes it
+ * as INTERRUPTED, and rescans the image).
  */
 export async function scanWithRetries(deps: CycleDeps, image: ScanTarget): Promise<ImageResult> {
   const { db, logger, signal } = deps;

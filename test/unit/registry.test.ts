@@ -257,6 +257,19 @@ describe('createDockerHubResolver', () => {
       }) as typeof fetch;
     };
 
+    it('a token body that stalls past the timeout is a TIMEOUT too', async () => {
+      const fetchFn = (async (_input: string | URL | Request, init?: RequestInit) => {
+        const body = new ReadableStream({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () => controller.error(init.signal?.reason));
+          },
+        });
+        return new Response(body, { status: 200 });
+      }) as typeof fetch;
+      const r = createDockerHubResolver({ fetchFn, requestTimeoutMs: 20 });
+      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'TIMEOUT' });
+    });
+
     it.each(['token', 'head'] as const)(
       'a %s request that never answers fails as a temporary TIMEOUT',
       async (on) => {

@@ -1,6 +1,11 @@
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
-import Fastify, { type FastifyBaseLogger, type FastifyInstance, type FastifyReply } from 'fastify';
+import Fastify, {
+  type FastifyBaseLogger,
+  type FastifyError,
+  type FastifyInstance,
+  type FastifyReply,
+} from 'fastify';
 import {
   jsonSchemaTransform,
   serializerCompiler,
@@ -43,9 +48,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     now: deps.now ?? (() => new Date()),
   };
 
-  // Errors raised by the router before any handler runs (a malformed URL) skip setErrorHandler.
-  const frameworkErrors = (error: Error, _req: unknown, reply: FastifyReply): void => {
-    void reply.code(400).send(errorBody('VALIDATION_ERROR', error.message));
+  // Errors raised by the router before any handler runs (a malformed URL, a path parameter over
+  // the length limit) skip setErrorHandler. They are mapped the same way: 400 is a validation
+  // problem, other 4xx keep their status.
+  const frameworkErrors = (error: FastifyError, _req: unknown, reply: FastifyReply): void => {
+    const status = error.statusCode ?? 400;
+    void reply
+      .code(status)
+      .send(errorBody(status === 400 ? 'VALIDATION_ERROR' : 'REQUEST_REJECTED', error.message));
   };
   const app: FastifyInstance = deps.logger
     ? Fastify({ loggerInstance: deps.logger as FastifyBaseLogger, frameworkErrors })

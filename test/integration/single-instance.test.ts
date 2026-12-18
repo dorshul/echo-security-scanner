@@ -1,3 +1,4 @@
+import { createServer, connect, type Socket } from 'node:net';
 import { sql } from 'kysely';
 import { describe, expect, inject, it } from 'vitest';
 import { createDb } from '../../src/db/database.js';
@@ -109,5 +110,45 @@ describe('acquireScannerLock', () => {
     await lock!.release();
     await new Promise((r) => setTimeout(r, 100));
     expect(lost).toEqual([]);
+  });
+
+  it('notices a connection the network drops silently (no error, no close), via the heartbeat', async () => {
+    // A TCP proxy to Postgres that can stop forwarding without closing anything, as a dropped
+    // network path does. Only the heartbeat timing out can notice that.
+    const target = new URL(inject('pgAdminUrl'));
+    const sockets: Socket[] = [];
+    let blackholed = false;
+    const proxy = createServer((client) => {
+      const upstream = connect(Number(target.port), target.hostname);
+      sockets.push(client, upstream);
+      client.on('data', (d) => blackholed || upstream.write(d));
+      upstream.on('data', (d) => blackholed || client.write(d));
+      client.on('error', () => {});
+      upstream.on('error', () => {});
+    });
+    await new Promise<void>((r) => proxy.listen(0, '127.0.0.1', r));
+    const via = new URL(target);
+    via.hostname = '127.0.0.1';
+    via.port = String((proxy.address() as { port: number }).port);
+
+    const lost: Error[] = [];
+    const lock = await acquireScannerLock({
+      databaseUrl: via.toString(),
+      retryMs: 50,
+      heartbeatMs: 100,
+      signal: new AbortController().signal,
+      logger,
+      onLost: (err) => lost.push(err),
+    });
+    try {
+      expect(lock).not.toBeNull();
+      blackholed = true;
+      await new Promise((r) => setTimeout(r, 500));
+      expect(lost).toHaveLength(1);
+    } finally {
+      await lock!.release();
+      for (const s of sockets) s.destroy();
+      await new Promise((r) => proxy.close(r));
+    }
   });
 });
