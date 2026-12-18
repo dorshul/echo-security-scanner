@@ -86,7 +86,9 @@ async function main() {
     crit.data.every((r) => r.packages.some((p) => p.severity === 'CRITICAL')),
     'nginx:1.19 severity=CRITICAL returned a CVE with no CRITICAL package',
   );
-  console.log(`ok  nginx:1.19 CRITICAL: ${crit.pagination.total} CVEs, each with a CRITICAL package`);
+  console.log(
+    `ok  nginx:1.19 CRITICAL: ${crit.pagination.total} CVEs, each with a CRITICAL package`,
+  );
 
   // The per-image endpoint and the image list must count the same CVEs.
   const all = await getJson('/api/images/nginx/1.19/cves?limit=1');

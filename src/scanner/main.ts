@@ -113,7 +113,8 @@ async function main(): Promise<void> {
       const started = Date.now();
       const result = await runCycle({
         db,
-        scan: (image) => scanImage({ db, resolver, trivy, platform: config.scanPlatform, logger }, image),
+        scan: (image) =>
+          scanImage({ db, resolver, trivy, platform: config.scanPlatform, logger }, image),
         concurrency: config.scanConcurrency,
         maxAttempts: config.scanMaxAttempts,
         backoffMs: BACKOFF_MS,

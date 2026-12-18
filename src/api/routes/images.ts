@@ -123,7 +123,7 @@ export function imageRoutes({ db, config, now }: AppContext): FastifyPluginAsync
           summary: 'CVEs of one image',
           description:
             'One row per CVE, with the affected packages nested. `severity` keeps CVEs with at ' +
-            'least one finding at a listed severity; `packages` still lists all of the CVE\'s ' +
+            "least one finding at a listed severity; `packages` still lists all of the CVE's " +
             'findings in the image, so the filter never hides another rating (same rule as ' +
             '`/api/cves`). Pagination counts CVEs, matching `cves.total` in `/api/images`. ' +
             'Ordered by max severity desc, then CVE id. Image names ' +

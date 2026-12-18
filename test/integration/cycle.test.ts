@@ -2,12 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Kysely } from 'kysely';
 import pino from 'pino';
 import type { Database } from '../../src/db/database.js';
-import {
-  runCycle,
-  runScanLoop,
-  scanWithRetries,
-  type CycleDeps,
-} from '../../src/scanner/cycle.js';
+import { runCycle, runScanLoop, scanWithRetries, type CycleDeps } from '../../src/scanner/cycle.js';
 import { ScanError } from '../../src/scanner/errors.js';
 import { syncImages } from '../../src/scanner/image-sync.js';
 import type { ScanOutcome } from '../../src/scanner/persist.js';
@@ -162,7 +157,10 @@ describe('scanWithRetries', () => {
 describe('runCycle', () => {
   it('scans every active image with at most `concurrency` in flight', async () => {
     await seed(5);
-    await syncImages(db, [0, 1, 2, 3].map((i) => ({ name: `img${i}`, tag: 'latest' }))); // img4 inactive
+    await syncImages(
+      db,
+      [0, 1, 2, 3].map((i) => ({ name: `img${i}`, tag: 'latest' })),
+    ); // img4 inactive
     let inFlight = 0;
     let maxInFlight = 0;
     const scanned: string[] = [];

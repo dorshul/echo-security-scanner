@@ -108,7 +108,10 @@ export async function scanWithRetries(deps: CycleDeps, image: ScanTarget): Promi
       if (canRetry && !signal.aborted) {
         const base = deps.backoffMs[Math.min(attempt - 1, deps.backoffMs.length - 1)] ?? 0;
         const waitMs = Math.round(base * (0.8 + 0.4 * random()));
-        logger.warn({ image: ref, errorCode: error.code, attempt, waitMs }, 'scan failed, retrying');
+        logger.warn(
+          { image: ref, errorCode: error.code, attempt, waitMs },
+          'scan failed, retrying',
+        );
         await sleep(waitMs, signal);
         if (!signal.aborted) continue;
       }
