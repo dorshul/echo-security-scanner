@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Every third-party image is pinned by digest (tag kept for readability). Tags are mutable and
 # Trivy itself had a tag-hijack incident in 2026, so a tag alone is never trusted.
 

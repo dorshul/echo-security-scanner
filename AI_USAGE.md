@@ -3,6 +3,11 @@
 This file records how AI tools were used on this project, where they went wrong, and how the
 results were checked. It is updated as the work progresses.
 
+Everything before [After the build: simplifying](#after-the-build-simplifying) describes the
+project as it was first built, with a durable Postgres job queue (scheduler, workers, heartbeats,
+a reaper, several scanner replicas). That queue was removed afterwards; those entries are kept as
+history, and their wording (jobs, workers, the reaper) refers to it.
+
 ## Tools used
 
 - **Claude Code** for design discussion, research and writing the implementation plan. A design
@@ -38,8 +43,8 @@ Each task: a fresh implementer subagent writes tests first, then code, and commi
 reviewer subagent then checks the diff against the task's requirements and for code quality.
 Every finding is fixed and re-checked before the next task starts.
 
-Tasks 6, 7 and 9 describe the Postgres job queue as it was built. It was removed afterwards; see
-[After the build: simplifying](#after-the-build-simplifying). Those entries are kept as history.
+Tasks 2, 6, 7, 9 and 13 and the final review describe the job queue as it was built (see the note
+at the top).
 
 ### Task 1: scaffold and shared utilities
 
@@ -249,6 +254,31 @@ Reading the finished branch end to end, two things stood out.
   package-level findings. Every task-level test passed; the mismatch only showed when the two
   outputs were read side by side on real data. The per-image endpoint now returns one row per CVE
   with its packages nested, and the smoke test checks that the two counts agree.
+
+### A second independent review
+
+After the simplification, four fresh reviewer subagents (API, scanner, docs, comments) checked the
+branch against the original assignment. None found a critical issue; the findings I confirmed and
+fixed, each test first:
+
+- **An idle database connection ended by Postgres crashed the process.** pg-pool emits `'error'`
+  for it, and nothing listened. Reproduced with `pg_terminate_backend`; now logged, and the next
+  query reconnects.
+- **The scanner lock could be lost silently.** Its connection had no keepalive or heartbeat, and
+  on a reported loss the scanner drained for 30 seconds while a standby could take over. It now
+  heartbeats, reports a loss once, and exits at once.
+- **Docker Hub requests had no timeout**, and a missing repository (which Docker Hub answers with
+  401, checked live) was reported as `UNAUTHORIZED` instead of `IMAGE_NOT_FOUND`.
+- Smaller: Trivy children survived the shutdown deadline, a run whose result could not be saved
+  stayed `running` until the next restart, a malformed URL returned Fastify's own error body, and
+  GHSA ids were uppercased against their canonical form.
+- About ten documentation gaps: a truncated log line quoted in the README, compose not forwarding
+  every variable the README listed, `INTERRUPTED` missing from the failure table, an unpinned
+  Dockerfile syntax line against the "every image pinned" claim, missing host-run prerequisites, a
+  weak argument against SQLite, and queue-era wording here.
+
+The lesson was the same as before: reviews by a fresh context find what the author's context has
+stopped seeing.
 
 ## Workflow summary
 
