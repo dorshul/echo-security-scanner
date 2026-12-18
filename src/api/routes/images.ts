@@ -4,9 +4,10 @@ import type { AppContext } from '../app.js';
 import { NotFoundError } from '../errors.js';
 import {
   countActiveImages,
-  countImageFindings,
+  countImageCves,
   findActiveImage,
-  listImageFindings,
+  listImageCveFindings,
+  listImageCves,
   listImageSummaries,
 } from '../repositories/images-repo.js';
 import { toScanStatus } from '../scan-status.js';
@@ -37,21 +38,27 @@ const imageListItem = z.object({
   }),
 });
 
+const severityEnum = z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNKNOWN']);
+
 const imageCvesResponse = z.object({
   image: z.string(),
   scan: scanStatusSchema,
   data: z.array(
     z.object({
       cve_id: z.string(),
-      severity: z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNKNOWN']),
-      severity_source: z.string().nullable(),
+      /** The highest severity among this CVE's findings in the image. */
+      max_severity: severityEnum,
       title: z.string().nullable(),
-      package: z.object({
-        name: z.string(),
-        installed_version: z.string(),
-        fixed_version: z.string().nullable(),
-        target: z.string(),
-      }),
+      packages: z.array(
+        z.object({
+          name: z.string(),
+          installed_version: z.string(),
+          fixed_version: z.string().nullable(),
+          severity: severityEnum,
+          severity_source: z.string().nullable(),
+          target: z.string(),
+        }),
+      ),
     }),
   ),
   pagination: paginationResponse,
@@ -113,9 +120,13 @@ export function imageRoutes({ db, config, now }: AppContext): FastifyPluginAsync
       {
         schema: {
           tags: ['images'],
-          summary: 'Findings of one image',
+          summary: 'CVEs of one image',
           description:
-            'Filtered by finding severity, ordered by severity desc, CVE id, package. Image names ' +
+            'One row per CVE, with the affected packages nested. `severity` keeps CVEs with at ' +
+            'least one finding at a listed severity; `packages` still lists all of the CVE\'s ' +
+            'findings in the image, so the filter never hides another rating (same rule as ' +
+            '`/api/cves`). Pagination counts CVEs, matching `cves.total` in `/api/images`. ' +
+            'Ordered by max severity desc, then CVE id. Image names ' +
             'containing `/` must be URL-encoded (`bitnami%2Fnginx`). A tracked image that was never ' +
             'scanned returns 200 with empty `data` and the scan status explaining why.',
           params: z.object({ image_name: z.string().min(1), tag: z.string().min(1) }),
@@ -129,24 +140,32 @@ export function imageRoutes({ db, config, now }: AppContext): FastifyPluginAsync
         const image = await findActiveImage(db, image_name, tag);
         if (!image) throw new NotFoundError(`Image ${image_name}:${tag} is not tracked`);
 
-        const [rows, total] = await Promise.all([
-          listImageFindings(db, image.id, severity, { limit, offset }),
-          countImageFindings(db, image.id, severity),
+        const [cves, total] = await Promise.all([
+          listImageCves(db, image.id, severity, { limit, offset }),
+          countImageCves(db, image.id, severity),
         ]);
+        const findings = await listImageCveFindings(
+          db,
+          image.id,
+          cves.map((c) => c.vulnerability_id),
+        );
         return {
           image: `${image.name}:${image.tag}`,
           scan: toScanStatus(image, now(), config.scanIntervalMinutes),
-          data: rows.map((r) => ({
-            cve_id: r.vulnerability_id,
-            severity: r.severity,
-            severity_source: r.severity_source,
-            title: r.title,
-            package: {
-              name: r.package_name,
-              installed_version: r.installed_version,
-              fixed_version: r.fixed_version,
-              target: r.target,
-            },
+          data: cves.map((c) => ({
+            cve_id: c.vulnerability_id,
+            max_severity: c.max_severity,
+            title: c.title,
+            packages: findings
+              .filter((f) => f.vulnerability_id === c.vulnerability_id)
+              .map((f) => ({
+                name: f.package_name,
+                installed_version: f.installed_version,
+                fixed_version: f.fixed_version,
+                severity: f.severity,
+                severity_source: f.severity_source,
+                target: f.target,
+              })),
           })),
           pagination: { limit, offset, total },
         };

@@ -83,10 +83,19 @@ async function main() {
   const crit = await getJson('/api/images/nginx/1.19/cves?severity=CRITICAL');
   assert(crit.data.length >= 1, 'nginx:1.19 has no CRITICAL findings');
   assert(
-    crit.data.every((r) => r.severity === 'CRITICAL'),
-    'nginx:1.19 severity=CRITICAL returned a non-CRITICAL row',
+    crit.data.every((r) => r.packages.some((p) => p.severity === 'CRITICAL')),
+    'nginx:1.19 severity=CRITICAL returned a CVE with no CRITICAL package',
   );
-  console.log(`ok  nginx:1.19 CRITICAL: ${crit.pagination.total} findings, all CRITICAL`);
+  console.log(`ok  nginx:1.19 CRITICAL: ${crit.pagination.total} CVEs, each with a CRITICAL package`);
+
+  // The per-image endpoint and the image list must count the same CVEs.
+  const all = await getJson('/api/images/nginx/1.19/cves?limit=1');
+  const nginx = images.data.find((i) => i.image === 'nginx:1.19');
+  assert(
+    all.pagination.total === nginx.cves.total,
+    `nginx:1.19 CVE count differs: ${all.pagination.total} vs /api/images ${nginx.cves.total}`,
+  );
+  console.log(`ok  nginx:1.19 CVE count matches /api/images (${nginx.cves.total})`);
 
   const high = await getJson('/api/cves?severity=HIGH');
   assert(high.pagination.total > 0, '/api/cves?severity=HIGH has pagination.total == 0');

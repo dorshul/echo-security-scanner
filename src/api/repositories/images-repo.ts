@@ -103,61 +103,95 @@ export function findActiveImage(
     .executeTakeFirst();
 }
 
+export interface ImageCveRow {
+  vulnerability_id: string;
+  max_severity: Severity;
+  title: string | null;
+}
+
 export interface ImageFindingRow {
   vulnerability_id: string;
   severity: Severity;
   severity_source: string | null;
-  title: string | null;
   package_name: string;
   installed_version: string;
   fixed_version: string | null;
   target: string;
 }
 
-function filtered(db: Kysely<Database>, imageId: number, severities: Severity[] | undefined) {
-  let query = db.selectFrom('findings as f').where('f.image_id', '=', imageId);
-  if (severities && severities.length > 0) query = query.where('f.severity', 'in', severities);
+/**
+ * The image's CVEs that have at least one finding matching `severities` (any match; no filter
+ * means all). One row per CVE, so it counts CVEs the same way `/api/images` does.
+ */
+function matchingCves(db: Kysely<Database>, imageId: number, severities: Severity[] | undefined) {
+  let query = db
+    .selectFrom('findings as f')
+    .where('f.image_id', '=', imageId)
+    .groupBy('f.vulnerability_id');
+  if (severities && severities.length > 0) {
+    query = query.having(sql<boolean>`bool_or(f.severity IN (${sql.join(severities)}))`);
+  }
   return query;
 }
 
-export async function countImageFindings(
+export async function countImageCves(
   db: Kysely<Database>,
   imageId: number,
   severities: Severity[] | undefined,
 ): Promise<number> {
-  const row = await filtered(db, imageId, severities)
+  const row = await db
+    .selectFrom(matchingCves(db, imageId, severities).select('f.vulnerability_id').as('m'))
     .select(sql<number>`count(*)`.as('total'))
     .executeTakeFirstOrThrow();
   return Number(row.total);
 }
 
-/** Ordered by severity desc (enum order), CVE id, package; the rest is a unique tie-break. */
-export function listImageFindings(
+/** One page of the image's CVEs, ordered by their highest severity in the image desc, then id. */
+export function listImageCves(
   db: Kysely<Database>,
   imageId: number,
   severities: Severity[] | undefined,
   page: { limit: number; offset: number },
-): Promise<ImageFindingRow[]> {
-  return filtered(db, imageId, severities)
+): Promise<ImageCveRow[]> {
+  return matchingCves(db, imageId, severities)
     .innerJoin('vulnerabilities as v', 'v.id', 'f.vulnerability_id')
+    .groupBy('v.title')
+    .select(['f.vulnerability_id', 'v.title', sql<Severity>`max(f.severity)`.as('max_severity')])
+    .orderBy(sql`max(f.severity)`, 'desc')
+    .orderBy('f.vulnerability_id')
+    .limit(page.limit)
+    .offset(page.offset)
+    .execute();
+}
+
+/**
+ * Every finding of the given CVEs in the image, matching or not, so the filter never hides
+ * another package's rating (same rule as `/api/cves`).
+ */
+export function listImageCveFindings(
+  db: Kysely<Database>,
+  imageId: number,
+  cveIds: string[],
+): Promise<ImageFindingRow[]> {
+  if (cveIds.length === 0) return Promise.resolve([]);
+  return db
+    .selectFrom('findings as f')
+    .where('f.image_id', '=', imageId)
+    .where('f.vulnerability_id', 'in', cveIds)
     .select([
       'f.vulnerability_id',
       'f.severity',
       'f.severity_source',
-      'v.title',
       'f.package_name',
       'f.installed_version',
       'f.fixed_version',
       'f.target',
     ])
     .orderBy('f.severity', 'desc')
-    .orderBy('f.vulnerability_id')
     .orderBy('f.package_name')
     .orderBy('f.installed_version')
     .orderBy('f.target')
     .orderBy('f.package_path')
     .orderBy('f.id')
-    .limit(page.limit)
-    .offset(page.offset)
     .execute();
 }

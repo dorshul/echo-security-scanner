@@ -152,45 +152,88 @@ describe('GET /api/images', () => {
 });
 
 describe('GET /api/images/:image_name/:tag/cves', () => {
-  it('filters by severity and orders by severity desc, CVE id, package', async () => {
-    const res = await get('/api/images/nginx/1.19/cves?severity=high,critical');
+  it('returns one row per CVE with its packages nested, counted like /api/images', async () => {
+    const res = await get('/api/images/nginx/1.19/cves');
     expect(res.image).toBe('nginx:1.19');
     expect(res.scan.status).toBe('succeeded');
-    expect(
-      res.data.map((r: { cve_id: string; package: { name: string } }) => [
-        r.cve_id,
-        r.package.name,
-      ]),
-    ).toEqual([
-      [CVE.C, 'zlib1g'],
-      [CVE.A, 'libssl1.1'],
-      [CVE.A, 'openssl'],
-    ]);
+    expect(res.data.map((r: { cve_id: string }) => r.cve_id)).toEqual([CVE.C, CVE.A, CVE.B]);
+    // Same number as cves.total for nginx in GET /api/images.
     expect(res.pagination).toEqual({ limit: 50, offset: 0, total: 3 });
+    const a = res.data[1];
+    expect(a).toMatchObject({ cve_id: CVE.A, max_severity: 'HIGH' });
+    expect(a.packages.map((p: { name: string }) => p.name)).toEqual(['libssl1.1', 'openssl']);
   });
 
-  it('returns finding details, with a null fix when none exists', async () => {
+  it('returns package details, with a null fix when none exists', async () => {
     const res = await get('/api/images/nginx/1.19/cves');
-    expect(res.data).toHaveLength(4);
-    const c = res.data.find(
-      (r: { cve_id: string; package: { name: string } }) => r.cve_id === CVE.C,
-    );
+    const c = res.data.find((r: { cve_id: string }) => r.cve_id === CVE.C);
     expect(c).toMatchObject({
-      severity: 'CRITICAL',
-      severity_source: 'debian',
+      max_severity: 'CRITICAL',
       title: 'Example critical zlib flaw',
-      package: { name: 'zlib1g', installed_version: '1:1.2.11', target: 'os-pkgs/debian' },
+      packages: [
+        {
+          name: 'zlib1g',
+          installed_version: '1:1.2.11',
+          fixed_version: null,
+          severity: 'CRITICAL',
+          severity_source: 'debian',
+          target: 'os-pkgs/debian',
+        },
+      ],
     });
-    expect(c.package.fixed_version).toBeNull();
-    // Lowest severity last.
-    expect(res.data.at(-1).severity).toBe('LOW');
+    expect(res.data.at(-1).max_severity).toBe('LOW');
   });
 
-  it('paginates findings with the total of the filtered set', async () => {
+  it('filters by severity: a CVE matches if any of its findings does', async () => {
+    const res = await get('/api/images/nginx/1.19/cves?severity=high,critical');
+    expect(res.data.map((r: { cve_id: string }) => r.cve_id)).toEqual([CVE.C, CVE.A]);
+    expect(res.pagination.total).toBe(2);
+  });
+
+  it('lists all packages of a matching CVE, including ones at other severities', async () => {
+    const nginx = await db
+      .selectFrom('images')
+      .select('id')
+      .where('name', '=', 'nginx')
+      .executeTakeFirstOrThrow();
+    const extra = await db
+      .insertInto('findings')
+      .values({
+        image_id: nginx.id,
+        vulnerability_id: CVE.A,
+        package_name: 'libssl-dev',
+        installed_version: '1.1.1d',
+        severity: 'LOW',
+        target: 'os-pkgs/debian',
+        scan_run_id: 0,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    try {
+      const res = await get('/api/images/nginx/1.19/cves?severity=high');
+      expect(res.data).toHaveLength(1);
+      expect(res.data[0].max_severity).toBe('HIGH');
+      expect(
+        res.data[0].packages.map((p: { name: string; severity: string }) => [p.name, p.severity]),
+      ).toEqual([
+        ['libssl1.1', 'HIGH'],
+        ['openssl', 'HIGH'],
+        ['libssl-dev', 'LOW'],
+      ]);
+      // A LOW filter now also finds CVE.A, through its LOW package.
+      const low = await get('/api/images/nginx/1.19/cves?severity=low');
+      expect(low.data.map((r: { cve_id: string }) => r.cve_id)).toEqual([CVE.A, CVE.B]);
+    } finally {
+      await db.deleteFrom('findings').where('id', '=', extra.id).execute();
+    }
+  });
+
+  it('paginates CVEs, not packages', async () => {
     const res = await get('/api/images/nginx/1.19/cves?limit=1&offset=1');
     expect(res.data).toHaveLength(1);
     expect(res.data[0].cve_id).toBe(CVE.A);
-    expect(res.pagination).toEqual({ limit: 1, offset: 1, total: 4 });
+    expect(res.data[0].packages).toHaveLength(2);
+    expect(res.pagination).toEqual({ limit: 1, offset: 1, total: 3 });
   });
 
   it('rejects an empty or unknown severity with VALIDATION_ERROR', async () => {
@@ -217,9 +260,7 @@ describe('GET /api/images/:image_name/:tag/cves', () => {
   it('serves a failed image with its last findings, flagged stale', async () => {
     const res = await get('/api/images/mongo/4.4/cves');
     expect(res.scan).toMatchObject({ status: 'failed', stale: true });
-    expect(res.data.map((r: { cve_id: string; package: { name: string } }) => r.cve_id)).toEqual([
-      CVE.B,
-    ]);
+    expect(res.data.map((r: { cve_id: string }) => r.cve_id)).toEqual([CVE.B]);
   });
 
   it('resolves an encoded slash in the image name', async () => {
