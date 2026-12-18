@@ -29,6 +29,7 @@ function client(
     fetchFn?: typeof fetch;
     registryUsername?: string;
     registryPassword?: string;
+    signal?: AbortSignal;
   } = {},
 ) {
   if (mode) vi.stubEnv('FAKE_TRIVY_MODE', mode);
@@ -123,6 +124,16 @@ describe('generateSbom', () => {
       code: 'TIMEOUT',
       transient: true,
     });
+  });
+
+  it('stops a running trivy when the kill signal aborts, as INTERRUPTED', async () => {
+    const kill = new AbortController();
+    const started = Date.now();
+    setTimeout(() => kill.abort(), 100);
+    await expect(
+      client('sleep', { signal: kill.signal }).generateSbom('x:y', 'linux/amd64'),
+    ).rejects.toMatchObject({ code: 'INTERRUPTED' });
+    expect(Date.now() - started).toBeLessThan(5_000);
   });
 
   it('does not report maxBuffer overflow as TIMEOUT', async () => {

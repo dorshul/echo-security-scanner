@@ -6,7 +6,11 @@ import { buildApp } from './app.js';
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
   const logger = createLogger(config.logLevel);
-  const db = createDb(config.databaseUrl, { queryTimeoutMillis: 10_000 });
+  const db = createDb(config.databaseUrl, {
+    queryTimeoutMillis: 10_000,
+    onIdleError: (err) =>
+      logger.warn({ err }, 'database connection lost; the next query reconnects'),
+  });
   const app = await buildApp({ db, config, logger });
 
   let shuttingDown = false;

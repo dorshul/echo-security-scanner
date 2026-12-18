@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { inject } from 'vitest';
+import { sql } from 'kysely';
+import { describe, expect, inject, it } from 'vitest';
+import { createDb } from '../../src/db/database.js';
 import pino from 'pino';
-import { acquireScannerLock } from '../../src/scanner/single-instance.js';
+import { acquireScannerLock, SCANNER_LOCK_KEY } from '../../src/scanner/single-instance.js';
 
 const logger = pino({ level: 'silent' });
 
@@ -59,5 +60,54 @@ describe('acquireScannerLock', () => {
     setTimeout(() => stop.abort(), 100);
     expect(await waiting).toBeNull();
     await holder!.release();
+  });
+
+  it('reports a lost lock connection once, and lets a standby take over', async () => {
+    const databaseUrl = inject('pgAdminUrl');
+    const lost: Error[] = [];
+    const lock = await acquireScannerLock({
+      databaseUrl,
+      retryMs: 50,
+      heartbeatMs: 50,
+      signal: new AbortController().signal,
+      logger,
+      onLost: (err) => lost.push(err),
+    });
+    const admin = createDb(databaseUrl);
+    try {
+      await sql`
+        SELECT pg_terminate_backend(pid) FROM pg_locks
+        WHERE locktype = 'advisory' AND objid = ${SCANNER_LOCK_KEY} AND granted`.execute(admin);
+      await new Promise((r) => setTimeout(r, 300));
+      expect(lost).toHaveLength(1);
+
+      const standby = await acquireScannerLock({
+        databaseUrl,
+        retryMs: 50,
+        signal: new AbortController().signal,
+        logger,
+        onLost: () => {},
+      });
+      expect(standby).not.toBeNull();
+      await standby!.release();
+    } finally {
+      await lock!.release();
+      await admin.destroy();
+    }
+  });
+
+  it('does not report a loss after a normal release', async () => {
+    const lost: Error[] = [];
+    const lock = await acquireScannerLock({
+      databaseUrl: inject('pgAdminUrl'),
+      retryMs: 50,
+      heartbeatMs: 20,
+      signal: new AbortController().signal,
+      logger,
+      onLost: (err) => lost.push(err),
+    });
+    await lock!.release();
+    await new Promise((r) => setTimeout(r, 100));
+    expect(lost).toEqual([]);
   });
 });

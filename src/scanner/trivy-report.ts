@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { SEVERITIES } from '../shared/severity.js';
 import { MAX_DETAIL_CHARS, ScanError } from './errors.js';
 import type { Finding } from './types.js';
+import { normalizeVulnerabilityId } from '../shared/vulnerability-id.js';
 
 // Only the fields we use. Trivy's Go structs use `omitempty`, so the optional
 // ones are often absent (and `Results` / `Vulnerabilities` may be missing or
@@ -56,7 +57,7 @@ export function parseTrivyReport(json: unknown): Finding[] {
     const target = `${result.Class}/${result.Type}`;
     for (const v of result.Vulnerabilities ?? []) {
       const finding: Finding = {
-        vulnerabilityId: v.VulnerabilityID.toUpperCase(),
+        vulnerabilityId: normalizeVulnerabilityId(v.VulnerabilityID),
         packageName: v.PkgName,
         installedVersion: v.InstalledVersion,
         fixedVersion: v.FixedVersion ? v.FixedVersion : null,

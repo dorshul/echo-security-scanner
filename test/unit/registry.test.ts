@@ -161,7 +161,8 @@ describe('createDockerHubResolver', () => {
   describe('HEAD error mapping', () => {
     it.each([
       [404, 'IMAGE_NOT_FOUND', false],
-      [401, 'UNAUTHORIZED', false],
+      // Docker Hub answers a manifest request for a repository that doesn't exist with 401.
+      [401, 'IMAGE_NOT_FOUND', false],
       [403, 'UNAUTHORIZED', false],
       [429, 'RATE_LIMITED', true],
       [503, 'REGISTRY_ERROR', true],
@@ -189,9 +190,16 @@ describe('createDockerHubResolver', () => {
     it('evicts the cached token on HEAD 401 so the next call fetches a new one', async () => {
       const { calls, fetchFn } = fake({ headStatus: 401 });
       const r = createDockerHubResolver({ fetchFn, now: () => 0 });
-      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
-      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'IMAGE_NOT_FOUND' });
+      await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({ code: 'IMAGE_NOT_FOUND' });
       expect(tokenCalls(calls)).toHaveLength(2);
+    });
+
+    it('says a HEAD 401 means the repository was not found or access was denied', async () => {
+      const { fetchFn } = fake({ headStatus: 401 });
+      await expect(createDockerHubResolver({ fetchFn }).resolveDigest(NGINX)).rejects.toThrow(
+        /not found or access denied/,
+      );
     });
 
     it('keeps the cached token on HEAD 404', async () => {
@@ -234,6 +242,31 @@ describe('createDockerHubResolver', () => {
         },
       );
     });
+  });
+
+  describe('request timeout', () => {
+    /** A fetch that never answers, but rejects like undici when its signal aborts. */
+    const hanging = (on: 'token' | 'head') => {
+      const { fetchFn: answer } = fake();
+      return (async (input: string | URL | Request, init?: RequestInit) => {
+        const isToken = String(input).startsWith('https://auth.docker.io/');
+        if ((on === 'token') !== isToken) return answer(input, init);
+        return new Promise<Response>((_, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        });
+      }) as typeof fetch;
+    };
+
+    it.each(['token', 'head'] as const)(
+      'a %s request that never answers fails as a temporary TIMEOUT',
+      async (on) => {
+        const r = createDockerHubResolver({ fetchFn: hanging(on), requestTimeoutMs: 20 });
+        await expect(r.resolveDigest(NGINX)).rejects.toMatchObject({
+          code: 'TIMEOUT',
+          transient: true,
+        });
+      },
+    );
   });
 
   describe('token error mapping', () => {

@@ -12,6 +12,8 @@ export interface DockerHubResolverOptions {
   username?: string;
   token?: string;
   logger?: Logger;
+  /** Per-request limit. Without one, a stalled Docker Hub holds a scan for minutes. */
+  requestTimeoutMs?: number;
 }
 
 const AUTH_URL = 'https://auth.docker.io/token';
@@ -27,6 +29,7 @@ const ACCEPT = [
 const SAFETY_MARGIN_MS = 30_000;
 const MAX_TTL_MS = 270_000; // keep anonymous tokens well under 300s
 const DEFAULT_EXPIRES_IN_S = 60; // Docker's documented default when omitted
+const DEFAULT_REQUEST_TIMEOUT_MS = 15_000;
 
 const noopLogger = { debug: () => undefined } as unknown as Logger;
 
@@ -44,6 +47,9 @@ function statusError(what: string, status: number, opts: { notFoundIsImage: bool
 }
 
 function networkError(what: string, err: unknown): ScanError {
+  if (err instanceof Error && err.name === 'TimeoutError') {
+    return new ScanError('TIMEOUT', `${what} timed out`, { transient: true, detail: err.message });
+  }
   return new ScanError('NETWORK', `${what} failed`, {
     transient: true,
     detail: err instanceof Error ? err.message : String(err),
@@ -59,6 +65,7 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
   const fetchFn = opts.fetchFn ?? fetch;
   const now = opts.now ?? Date.now;
   const logger = opts.logger ?? noopLogger;
+  const timeoutMs = opts.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
   const basicAuth =
     opts.username && opts.token
       ? `Basic ${Buffer.from(`${opts.username}:${opts.token}`).toString('base64')}`
@@ -73,7 +80,10 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
     const url = `${AUTH_URL}?service=registry.docker.io&scope=repository:${repo}:pull`;
     let res: Response;
     try {
-      res = await fetchFn(url, basicAuth ? { headers: { authorization: basicAuth } } : {});
+      res = await fetchFn(url, {
+        signal: AbortSignal.timeout(timeoutMs),
+        ...(basicAuth && { headers: { authorization: basicAuth } }),
+      });
     } catch (err) {
       throw networkError('Docker Hub token request', err);
     }
@@ -124,6 +134,7 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
         res = await fetchFn(`${REGISTRY_URL}/${repo}/manifests/${ref.tag}`, {
           method: 'HEAD',
           headers: { authorization: `Bearer ${token}`, accept: ACCEPT },
+          signal: AbortSignal.timeout(timeoutMs),
         });
       } catch (err) {
         throw networkError('Docker Hub manifest request', err);
@@ -136,7 +147,15 @@ export function createDockerHubResolver(opts: DockerHubResolverOptions = {}): Di
       if (!res.ok) {
         await res.body?.cancel().catch(() => {});
         // A rejected bearer token may be stale; force a fresh one on the next attempt.
-        if (res.status === 401) tokenCache.delete(repo);
+        if (res.status === 401) {
+          tokenCache.delete(repo);
+          // Docker Hub answers 401, not 404, for a repository that doesn't exist (checked live).
+          throw new ScanError(
+            'IMAGE_NOT_FOUND',
+            `Docker Hub manifest request returned HTTP 401: repository not found or access denied`,
+            { transient: false },
+          );
+        }
         throw statusError('Docker Hub manifest request', res.status, { notFoundIsImage: true });
       }
       await res.body?.cancel().catch(() => {});

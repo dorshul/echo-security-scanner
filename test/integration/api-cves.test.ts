@@ -128,6 +128,22 @@ describe('edge cases with temporary rows', () => {
     }
   });
 
+  it('looks up a GHSA id in any case and returns its canonical form', async () => {
+    const { db } = testDb;
+    const ghsa = 'GHSA-537c-gmf6-5ccf';
+    await db.insertInto('vulnerabilities').values({ id: ghsa }).execute();
+    const id = await addImageWithFindings('ghsa', true, [{ cve: ghsa, pkg: 'p', severity: 'LOW' }]);
+    try {
+      for (const asked of ['GHSA-537C-GMF6-5CCF', 'ghsa-537c-gmf6-5ccf']) {
+        const res = await get(`/api/cves/${asked}/images`);
+        expect(res.cve_id).toBe(ghsa);
+      }
+    } finally {
+      await db.deleteFrom('images').where('id', '=', id).execute();
+      await db.deleteFrom('vulnerabilities').where('id', '=', ghsa).execute();
+    }
+  });
+
   it('breaks ties on max severity and image count by CVE id', async () => {
     const { db } = testDb;
     // Inserted in reverse id order; both tie with CVE.C (CRITICAL, 1 image) and sort before it.

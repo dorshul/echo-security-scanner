@@ -43,10 +43,10 @@ export async function markRunInterrupted(
 }
 
 /**
- * Called once at scanner startup: any run still `running` belongs to a scanner process that
- * crashed or was killed. Nothing needs recovering, because the next cycle rescans every image, so
- * these rows are only closed so the log stays truthful. Safe because only one scanner runs at a
- * time (see single-instance.ts).
+ * Closes every run still `running`. Called at the start of each cycle, when no scan is in flight:
+ * such a run belongs to a crashed process or to a scan whose result could not be saved. Nothing
+ * needs recovering, because the cycle rescans every image; the rows are closed so the log stays
+ * truthful. Safe because only one scanner runs at a time (see single-instance.ts).
  */
 export async function closeInterruptedRuns(db: Kysely<Database>, now: Date): Promise<number> {
   const result = await db
@@ -55,7 +55,7 @@ export async function closeInterruptedRuns(db: Kysely<Database>, now: Date): Pro
       status: 'failed',
       finished_at: now,
       error_code: 'INTERRUPTED',
-      error_message: 'Scanner process ended before this scan finished',
+      error_message: 'The scan ended without recording a result',
     })
     .where('status', '=', 'running')
     .executeTakeFirst();

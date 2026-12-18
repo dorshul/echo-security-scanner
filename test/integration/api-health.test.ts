@@ -153,6 +153,14 @@ describe('GET /health', () => {
 });
 
 describe('error model and docs', () => {
+  it('answers a malformed URL with the standard error body', async () => {
+    const res = await (await app()).inject({ method: 'GET', url: '/api/cves/%E0%A4%A/images' });
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({
+      error: { code: 'VALIDATION_ERROR', message: expect.stringContaining('not a valid url') },
+    });
+  });
+
   it('returns 404 NOT_FOUND for an unknown route', async () => {
     const res = await (await app()).inject({ method: 'GET', url: '/nope' });
     expect(res.statusCode).toBe(404);

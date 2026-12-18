@@ -22,7 +22,7 @@ export class NotFoundError extends Error {
   }
 }
 
-function body(code: ErrorCode, message: string): ErrorBody {
+export function errorBody(code: ErrorCode, message: string): ErrorBody {
   return { error: { code, message } };
 }
 
@@ -44,28 +44,30 @@ export function registerErrorHandling(app: FastifyInstance): void {
   app.setNotFoundHandler((request: FastifyRequest, reply: FastifyReply) => {
     return reply
       .code(404)
-      .send(body('NOT_FOUND', `Route ${request.method} ${request.url.split('?')[0]} not found`));
+      .send(
+        errorBody('NOT_FOUND', `Route ${request.method} ${request.url.split('?')[0]} not found`),
+      );
   });
 
   app.setErrorHandler((error: FastifyError | Error, request, reply) => {
     if (hasZodFastifySchemaValidationErrors(error)) {
-      return reply.code(400).send(body('VALIDATION_ERROR', validationMessage(error)));
+      return reply.code(400).send(errorBody('VALIDATION_ERROR', validationMessage(error)));
     }
 
     if (error instanceof NotFoundError) {
-      return reply.code(404).send(body('NOT_FOUND', error.message));
+      return reply.code(404).send(errorBody('NOT_FOUND', error.message));
     }
 
     // Client mistakes Fastify detects itself: malformed JSON is a plain 400, the rest keep their code.
     const statusCode = (error as FastifyError).statusCode;
     if (statusCode === 400) {
-      return reply.code(400).send(body('VALIDATION_ERROR', error.message));
+      return reply.code(400).send(errorBody('VALIDATION_ERROR', error.message));
     }
     if (statusCode !== undefined && statusCode > 400 && statusCode < 500) {
-      return reply.code(statusCode).send(body('REQUEST_REJECTED', error.message));
+      return reply.code(statusCode).send(errorBody('REQUEST_REJECTED', error.message));
     }
 
     request.log.error({ err: error }, 'unhandled error');
-    return reply.code(500).send(body('INTERNAL_ERROR', 'Internal server error'));
+    return reply.code(500).send(errorBody('INTERNAL_ERROR', 'Internal server error'));
   });
 }

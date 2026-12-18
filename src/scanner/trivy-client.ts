@@ -31,6 +31,8 @@ export interface TrivyClientOptions {
   fetchFn?: typeof fetch;
   /** TEST ONLY. Overrides the `execFile` kill timeout (ms) to exercise the timeout path quickly. */
   timeoutMsOverride?: number;
+  /** Aborting it kills any running trivy process (used when shutdown runs out of time). */
+  signal?: AbortSignal;
   /** TEST ONLY. Overrides the stdout/stderr `maxBuffer` (bytes) to exercise overflow handling. */
   maxBufferOverride?: number;
   /**
@@ -83,11 +85,21 @@ export function createTrivyClient(opts: TrivyClientOptions): TrivyClient {
           maxBuffer,
           encoding: 'utf8',
           ...(env ? { env } : {}),
+          ...(opts.signal ? { signal: opts.signal } : {}),
         },
       );
       return stdout;
     } catch (e) {
       const err = e as ExecFailure;
+      if (opts.signal?.aborted) {
+        throw new ScanError(
+          'INTERRUPTED',
+          'Trivy was stopped because the scanner is shutting down',
+          {
+            transient: false,
+          },
+        );
+      }
       // Node also sets `killed` on maxBuffer overflow; that is not a timeout.
       if (err.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
         throw new ScanError('PARSE_ERROR', 'Trivy output exceeded the maximum buffer size', {

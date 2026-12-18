@@ -18,22 +18,37 @@ export interface ScannerLock {
  * A second scanner waits on standby, retrying every `retryMs`, and takes over when the first one
  * goes away. Returns null if `signal` aborts while waiting.
  *
- * `onLost` is called if the lock connection breaks; the caller should exit, because another
- * scanner may now take the lock.
+ * `onLost` is called once if the lock connection breaks, or stops answering a heartbeat (a
+ * connection dropped silently by the network raises no error by itself). The caller should stop
+ * scanning at once, because a standby may take the lock.
  */
 export async function acquireScannerLock(opts: {
   databaseUrl: string;
   retryMs: number;
+  /** How often the held lock's connection is checked. */
+  heartbeatMs?: number;
   signal: AbortSignal;
   logger: Logger;
   onLost: (err: Error) => void;
 }): Promise<ScannerLock | null> {
-  const client = new pg.Client({ connectionString: opts.databaseUrl });
-  await client.connect();
-  let released = false;
-  client.on('error', (err) => {
-    if (!released) opts.onLost(err);
+  const heartbeatMs = opts.heartbeatMs ?? 15_000;
+  const client = new pg.Client({
+    connectionString: opts.databaseUrl,
+    keepAlive: true,
+    // A heartbeat on a dead connection would otherwise wait for TCP to give up (hours).
+    query_timeout: heartbeatMs,
   });
+  await client.connect();
+  let done = false;
+  let heartbeat: NodeJS.Timeout | undefined;
+  const lost = (err: Error): void => {
+    if (done) return;
+    done = true;
+    clearInterval(heartbeat);
+    opts.onLost(err);
+  };
+  client.on('error', lost);
+  client.on('end', () => lost(new Error('scanner lock connection closed')));
 
   let waitingLogged = false;
   while (!opts.signal.aborted) {
@@ -41,11 +56,17 @@ export async function acquireScannerLock(opts: {
       SCANNER_LOCK_KEY,
     ]);
     if (rows[0]?.ok) {
+      heartbeat = setInterval(() => {
+        client.query('SELECT 1').catch((err: Error) => lost(err));
+      }, heartbeatMs);
+      heartbeat.unref();
       return {
         release: async () => {
-          released = true;
+          if (done) return;
+          done = true;
+          clearInterval(heartbeat);
           await client.query('SELECT pg_advisory_unlock($1)', [SCANNER_LOCK_KEY]).catch(() => {});
-          await client.end();
+          await client.end().catch(() => {});
         },
       };
     }
@@ -55,7 +76,7 @@ export async function acquireScannerLock(opts: {
     }
     await abortableSleep(opts.retryMs, opts.signal);
   }
-  released = true;
+  done = true;
   await client.end();
   return null;
 }

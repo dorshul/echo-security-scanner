@@ -87,7 +87,7 @@ describe('parseTrivyReport', () => {
     ).toEqual([]);
   });
 
-  it('dedupes on the unique key, keeping the first occurrence, and uppercases the id', () => {
+  it('dedupes on the unique key, keeping the first occurrence, and normalizes the id', () => {
     const f = parseTrivyReport(load('duplicates.json'));
     expect(f).toHaveLength(1);
     expect(f[0]?.vulnerabilityId).toBe('CVE-2024-0001');

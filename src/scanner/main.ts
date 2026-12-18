@@ -4,7 +4,7 @@ import { createLogger } from '../shared/logger.js';
 import { runCycle, runScanLoop } from './cycle.js';
 import { syncImages } from './image-sync.js';
 import { createDockerHubResolver } from './registry.js';
-import { closeInterruptedRuns, pruneScanRuns } from './run-log.js';
+import { pruneScanRuns } from './run-log.js';
 import { scanImage } from './scan-image.js';
 import { acquireScannerLock, type ScannerLock } from './single-instance.js';
 import { waitForTrivyServer } from './startup.js';
@@ -20,30 +20,42 @@ const SHUTDOWN_DEADLINE_MS = 30_000;
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
   const logger = createLogger(config.logLevel);
-  const db = createDb(config.databaseUrl, { connectionTimeoutMillis: 10_000 });
+  const db = createDb(config.databaseUrl, {
+    connectionTimeoutMillis: 10_000,
+    onIdleError: (err) =>
+      logger.warn({ err }, 'database connection lost; the next query reconnects'),
+  });
 
-  // Aborted on SIGTERM/SIGINT: stops waiting, stops starting new scans, ends retry waits early.
+  // `stop` (on shutdown): no new scans, retry and startup waits end early. `kill` (when the
+  // shutdown deadline passes, or the lock is lost): running trivy processes are killed too.
   const stop = new AbortController();
+  const kill = new AbortController();
   let lock: ScannerLock | null = null;
   let loop: Promise<void> | null = null;
   let shuttingDown = false;
 
-  const shutdown = async (signal: string, code = 0): Promise<void> => {
+  const exitNow = (code: number): never => {
+    kill.abort();
+    process.exit(code);
+  };
+
+  const shutdown = async (reason: string, code = 0): Promise<void> => {
     if (shuttingDown) {
-      logger.warn({ signal }, 'second signal received, exiting immediately');
-      process.exit(1);
+      logger.warn({ reason }, 'stopping immediately');
+      exitNow(1);
     }
     shuttingDown = true;
-    logger.info({ signal }, 'shutting down');
+    logger.info({ reason }, 'shutting down');
     stop.abort();
-    // Let scans already running finish (bounded); unfinished runs are closed as INTERRUPTED at the
-    // next startup and rescanned by the next cycle.
+    // Let scans already running finish (bounded). Runs left unfinished are closed as INTERRUPTED
+    // by the next cycle, and the images are rescanned.
     let deadline: NodeJS.Timeout | undefined;
     await Promise.race([
       loop ?? Promise.resolve(),
       new Promise<void>((resolve) => (deadline = setTimeout(resolve, SHUTDOWN_DEADLINE_MS))),
     ]);
     clearTimeout(deadline);
+    kill.abort();
     await lock?.release().catch(() => {});
     await db.destroy().catch(() => {});
     process.exit(code);
@@ -57,14 +69,13 @@ async function main(): Promise<void> {
     signal: stop.signal,
     logger,
     onLost: (err) => {
+      // No draining: a standby may already hold the lock, so this process must stop writing.
       logger.fatal({ err }, 'lost the scanner lock connection; exiting');
-      void shutdown('LOCK_LOST', 1);
+      exitNow(1);
     },
   });
   if (!lock) return; // shutdown began while on standby
 
-  const closed = await closeInterruptedRuns(db, new Date());
-  if (closed > 0) logger.info({ closed }, 'closed runs left open by a previous scanner process');
   const staleTmp = await cleanupStaleTrivyTmp();
   if (staleTmp > 0) logger.info({ removed: staleTmp }, 'removed stale trivy temp dirs');
 
@@ -95,6 +106,7 @@ async function main(): Promise<void> {
     binary: config.trivyBinary,
     serverUrl: config.trivyServerUrl,
     timeoutSeconds: config.scanTimeoutSeconds,
+    signal: kill.signal,
     // Same credentials as the digest check, so the layer pull is not anonymous either.
     ...(credentials
       ? { registryUsername: credentials.username, registryPassword: credentials.token }

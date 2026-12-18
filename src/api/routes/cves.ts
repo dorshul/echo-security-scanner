@@ -16,6 +16,7 @@ import {
   scanStatusSchema,
   severityQuery,
 } from '../schemas.js';
+import { normalizeVulnerabilityId } from '../../shared/vulnerability-id.js';
 
 const severityEnum = z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNKNOWN']);
 
@@ -97,8 +98,7 @@ export function cveRoutes({ db, config, now }: AppContext): FastifyPluginAsyncZo
         },
       },
       async (request) => {
-        // Ids are stored uppercase (parseTrivyReport uppercases vulnerabilityId, GHSA ids included).
-        const cveId = request.params.cve_id.toUpperCase();
+        const cveId = normalizeVulnerabilityId(request.params.cve_id);
         const cve = await findActiveCve(db, cveId);
         if (!cve) throw new NotFoundError(`No active image is affected by ${cveId}`);
 

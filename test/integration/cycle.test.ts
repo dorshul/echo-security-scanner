@@ -138,6 +138,21 @@ describe('scanWithRetries', () => {
     expect((await runs())[0]).toMatchObject({ error_code: 'UNKNOWN', attempts: 2 });
   });
 
+  it('a scan killed by shutdown is closed as INTERRUPTED, not recorded as a failure', async () => {
+    const [img] = await seed(1);
+    const stop = new AbortController();
+    const d = deps({
+      signal: stop.signal,
+      scan: async () => {
+        stop.abort();
+        throw new ScanError('INTERRUPTED', 'killed', { transient: false });
+      },
+    });
+    expect(await scanWithRetries(d, img!)).toBe('interrupted');
+    expect(await runs()).toMatchObject([{ status: 'failed', error_code: 'INTERRUPTED' }]);
+    expect((await imageOf(img!.imageId)).last_scan_status).toBeNull();
+  });
+
   it('on shutdown during a retry wait, closes the run as INTERRUPTED without failing the image', async () => {
     const [img] = await seed(1);
     const stop = new AbortController();
@@ -155,6 +170,23 @@ describe('scanWithRetries', () => {
 });
 
 describe('runCycle', () => {
+  it('first closes runs a previous scan left open (e.g. its result could not be saved)', async () => {
+    const [img] = await seed(1);
+    const left = await db
+      .insertInto('scan_runs')
+      .values({ image_id: img!.imageId })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    await runCycle(deps({ scan: async () => ok() }));
+    const row = await db
+      .selectFrom('scan_runs')
+      .selectAll()
+      .where('id', '=', left.id)
+      .executeTakeFirstOrThrow();
+    expect(row).toMatchObject({ status: 'failed', error_code: 'INTERRUPTED' });
+    expect((await runs()).filter((r) => r.status === 'running')).toEqual([]);
+  });
+
   it('scans every active image with at most `concurrency` in flight', async () => {
     await seed(5);
     await syncImages(

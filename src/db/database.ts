@@ -86,6 +86,11 @@ export interface CreateDbOptions {
   connectionTimeoutMillis?: number;
   /** Client-side cap per query; unset means unbounded. */
   queryTimeoutMillis?: number;
+  /**
+   * Called when the server ends an idle pooled connection (Postgres restart, failover). pg-pool
+   * already discards that connection, but with no listener the 'error' event crashes the process.
+   */
+  onIdleError?: (err: Error) => void;
 }
 
 export function createDb(databaseUrl: string, options: CreateDbOptions = {}): Kysely<Database> {
@@ -94,5 +99,6 @@ export function createDb(databaseUrl: string, options: CreateDbOptions = {}): Ky
     connectionTimeoutMillis: options.connectionTimeoutMillis ?? 5_000,
     ...(options.queryTimeoutMillis !== undefined && { query_timeout: options.queryTimeoutMillis }),
   });
+  pool.on('error', (err) => options.onIdleError?.(err));
   return new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
 }

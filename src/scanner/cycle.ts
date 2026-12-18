@@ -4,7 +4,7 @@ import type { Database } from '../db/database.js';
 import { formatImageRef } from '../shared/image-ref.js';
 import { toScanError, type ScanError } from './errors.js';
 import { persistScanFailure, persistScanSuccess, type ScanOutcome } from './persist.js';
-import { markRunInterrupted, setAttempts, startRun } from './run-log.js';
+import { closeInterruptedRuns, markRunInterrupted, setAttempts, startRun } from './run-log.js';
 import type { ScanTarget } from './types.js';
 
 export interface CycleDeps {
@@ -115,7 +115,9 @@ export async function scanWithRetries(deps: CycleDeps, image: ScanTarget): Promi
         await sleep(waitMs, signal);
         if (!signal.aborted) continue;
       }
-      if (signal.aborted && canRetry) {
+      // Shutdown cut this scan short (a pending retry, or Trivy killed): that says nothing about
+      // the image, so the run is closed as interrupted and the image's status is left alone.
+      if (signal.aborted && (canRetry || error.code === 'INTERRUPTED')) {
         await markRunInterrupted(db, runId, now());
         logger.info({ image: ref }, 'scan interrupted by shutdown');
         return 'interrupted';
@@ -140,8 +142,15 @@ export async function scanWithRetries(deps: CycleDeps, image: ScanTarget): Promi
   }
 }
 
-/** One cycle: every active image, `concurrency` at a time. */
+/**
+ * One cycle: every active image, `concurrency` at a time. It first closes runs still `running`
+ * (from a crashed process, or a scan whose result could not be saved). That is safe because
+ * no scan is in flight between cycles, and the single-scanner lock rules out another process.
+ */
 export async function runCycle(deps: CycleDeps): Promise<CycleResult> {
+  const closed = await closeInterruptedRuns(deps.db, (deps.now ?? (() => new Date()))());
+  if (closed > 0) deps.logger.info({ closed }, 'closed scan runs left open');
+
   const images = await deps.db
     .selectFrom('images')
     .select(['id as imageId', 'name', 'tag'])
